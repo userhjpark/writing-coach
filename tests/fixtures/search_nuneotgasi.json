@@ -1,0 +1,42 @@
+{
+  "channel": {
+    "item": [
+      {
+        "sense": [
+          {
+            "target_code": "311",
+            "pos": "명사",
+            "syntacticAnnotation": "",
+            "sense_no": "001",
+            "cat": "",
+            "origin": "",
+            "link": "https://opendict.korean.go.kr/dictionary/view?sense_no=311",
+            "definition": "몹시 밉거나 싫어 늘 눈에 거슬리는 사람.",
+            "type": "",
+            "syntacticArgument": ""
+          },
+          {
+            "target_code": "36347",
+            "pos": "명사",
+            "syntacticAnnotation": "",
+            "sense_no": "002",
+            "cat": "",
+            "origin": "",
+            "link": "https://opendict.korean.go.kr/dictionary/view?sense_no=36347",
+            "definition": "남편의 첩을 이르는 말.",
+            "type": "",
+            "syntacticArgument": ""
+          }
+        ],
+        "word": "눈엣-가시"
+      }
+    ],
+    "total": 1,
+    "num": 1,
+    "link": "https://opendict.korean.go.kr",
+    "start": 1,
+    "description": "우리말샘 개발 지원(Open API) - 사전 어휘 검색 결과",
+    "lastbuilddate": "20261203130505",
+    "title": "우리말샘 개발 지원(Open API) - 사전 어휘 검색"
+  }
+}
