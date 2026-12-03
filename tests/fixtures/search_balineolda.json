@@ -1,0 +1,26 @@
+{
+  "channel": {
+    "item": [
+      {
+        "sense": [
+          {
+            "target_code": "603249",
+            "pos": "",
+            "sense_no": "001",
+            "link": "https://opendict.korean.go.kr/dictionary/view?sense_no=603249",
+            "definition": "사귀어 아는 사람이 많아 활동하는 범위가 넓다.",
+            "type": "일반어"
+          }
+        ],
+        "word": "발(이) 넓다[너르다]"
+      }
+    ],
+    "total": 1,
+    "num": 1,
+    "link": "https://opendict.korean.go.kr",
+    "start": 1,
+    "description": "우리말샘 개발 지원(Open API) – 사전 검색 결과",
+    "lastbuilddate": "20261203135015",
+    "title": "우리말샘 개발 지원(Open API) - 사전 검색"
+  }
+}

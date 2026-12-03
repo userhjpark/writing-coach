@@ -1,0 +1,65 @@
+{
+  "channel": {
+    "item": [
+      {
+        "sense": [
+          {
+            "target_code": "600498",
+            "pos": "",
+            "sense_no": "001",
+            "link": "https://opendict.korean.go.kr/dictionary/view?sense_no=600498",
+            "definition": "일을 보러 가니 공교롭게 장이 서는 날이라는 뜻으로, 어떤 일을 하려고 하는데 뜻하지 않은 일을 공교롭게 당함을 비유적으로 이르는 말. &lt;동의 속담&gt; ‘가는 날이 생일’ ‘오는 날이 장날’",
+            "type": "일반어"
+          }
+        ],
+        "word": "가는[가던] 날이 장날"
+      },
+      {
+        "sense": [
+          {
+            "target_code": "604969",
+            "pos": "",
+            "sense_no": "001",
+            "link": "https://opendict.korean.go.kr/dictionary/view?sense_no=604969",
+            "definition": "여자는 집 안에서 살림이나 하고 사는 것이 가장 행복한 것임을 비유적으로 이르는 말.",
+            "type": "일반어"
+          }
+        ],
+        "word": "여자는 제 고을 장날을 몰라야 팔자가 좋다"
+      },
+      {
+        "sense": [
+          {
+            "target_code": "605086",
+            "pos": "",
+            "sense_no": "001",
+            "link": "https://opendict.korean.go.kr/dictionary/view?sense_no=605086",
+            "definition": "일을 보러 오니 공교롭게 장이 서는 날이라는 뜻으로, 어떤 일을 하려고 하는데 뜻하지 않은 일을 공교롭게 당함을 비유적으로 이르는 말. &lt;동의 속담&gt; ‘가는[가던] 날이 장날’ ‘가는 날이 생일’",
+            "type": "일반어"
+          }
+        ],
+        "word": "오는 날이 장날"
+      },
+      {
+        "sense": [
+          {
+            "target_code": "614217",
+            "pos": "",
+            "sense_no": "001",
+            "link": "https://opendict.korean.go.kr/dictionary/view?sense_no=614217",
+            "definition": "많은 것을 구할 수 있는 장날이 아들의 손을 빌어 무언가를 얻는 것보다 나음을 이르는 말.",
+            "type": "북한어"
+          }
+        ],
+        "word": "장날이 맏아들보다 낫다"
+      }
+    ],
+    "total": 4,
+    "num": 4,
+    "link": "https://opendict.korean.go.kr",
+    "start": 1,
+    "description": "우리말샘 개발 지원(Open API) – 사전 검색 결과",
+    "lastbuilddate": "20261203135015",
+    "title": "우리말샘 개발 지원(Open API) - 사전 검색"
+  }
+}
