@@ -41,3 +41,8 @@
 - Reviewed the slang/habit list: added 개꿀, 레전드, 미쳤다 (meaning "great"), 존맛, and one rule for the "개 + adjective" intensifier; removed 중꺾마 and 알잘딱깔센; kept the rest, with habits flagged every time
 - Repetition decisions: count only the noun in words like 걱정되다 and 약속하다; do not count pronouns or numbers; do not count 있다, 하다, 되다, 없다 even as main verbs (`data/stopwords.json`)
 - Marking answers with nth positions was hard for me, so I mark with brackets in `data/examples/marking.txt`. `scripts/convert_marking.py` (test written first) turns it into `answers.json` by reading only the brackets, with no detection logic
+
+## 12/6
+- Before marking, worked the new slang entries into the R2 drafts across bundles (`posts.json`, `marking.txt`): 개꿀, 레전드, 미쳤다 (one "great" use, one absurd-situation use), 존맛, 개좋다, 개웃기다. Reason: none of them appeared, so R2 would not have tested them
+- 미쳤다 rule: detect 미쳤다/미쳤어/미친 as slang for both the "great" and the crazy or absurd meaning. Reason: both are casual expressions the coach can improve, and the agent picks a better expression from context. The verb meaning "to reach or affect" (영향을 미쳤다, 기대에 미치지 못했다) is not detected; the drafts include such sentences as traps
+- Approved the overlap rule for R2: a detection counts when it overlaps a mark and has the same type
