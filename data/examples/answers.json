@@ -1,0 +1,131 @@
+{
+  "_설명": [
+    "R2 정답지. 내가 직접 표시하고, 탐지 코드를 만들기 전에 커밋한다. 글은 posts.json의 같은 id를 본다.",
+    "marks에 표시 하나당 항목 하나: {\"surface\": 글에 나온 그대로, \"base\": 기본형, \"type\": \"slang\"(유행어) 또는 \"repeat\"(반복), \"nth\": 그 글에서 surface가 몇 번째로 나온 것인지(1부터)}",
+    "repeat: 같은 묶음(bundle)의 글을 모두 합쳐 같은 기본형이 3번 이상 나온 것. 나온 곳마다 모두 표시한다.",
+    "유행어이면서 반복이면 slang으로 한 번만 표시한다.",
+    "글을 다 봤으면 checked를 true로 바꾼다. 표시할 것이 없으면 marks는 빈 채로 둔다."
+  ],
+  "bundles": [
+    {
+      "bundle_id": "b1",
+      "posts": [
+        {
+          "post_id": "t01",
+          "checked": false,
+          "marks": []
+        },
+        {
+          "post_id": "t02",
+          "checked": false,
+          "marks": []
+        },
+        {
+          "post_id": "t03",
+          "checked": false,
+          "marks": []
+        },
+        {
+          "post_id": "t04",
+          "checked": false,
+          "marks": []
+        },
+        {
+          "post_id": "t05",
+          "checked": false,
+          "marks": []
+        }
+      ]
+    },
+    {
+      "bundle_id": "b2",
+      "posts": [
+        {
+          "post_id": "t06",
+          "checked": false,
+          "marks": []
+        },
+        {
+          "post_id": "t07",
+          "checked": false,
+          "marks": []
+        },
+        {
+          "post_id": "t08",
+          "checked": false,
+          "marks": []
+        },
+        {
+          "post_id": "t09",
+          "checked": false,
+          "marks": []
+        },
+        {
+          "post_id": "t10",
+          "checked": false,
+          "marks": []
+        }
+      ]
+    },
+    {
+      "bundle_id": "b3",
+      "posts": [
+        {
+          "post_id": "t11",
+          "checked": false,
+          "marks": []
+        },
+        {
+          "post_id": "t12",
+          "checked": false,
+          "marks": []
+        },
+        {
+          "post_id": "t13",
+          "checked": false,
+          "marks": []
+        },
+        {
+          "post_id": "t14",
+          "checked": false,
+          "marks": []
+        },
+        {
+          "post_id": "t15",
+          "checked": false,
+          "marks": []
+        }
+      ]
+    },
+    {
+      "bundle_id": "b4",
+      "posts": [
+        {
+          "post_id": "t16",
+          "checked": false,
+          "marks": []
+        },
+        {
+          "post_id": "t17",
+          "checked": false,
+          "marks": []
+        },
+        {
+          "post_id": "t18",
+          "checked": false,
+          "marks": []
+        },
+        {
+          "post_id": "t19",
+          "checked": false,
+          "marks": []
+        },
+        {
+          "post_id": "t20",
+          "checked": false,
+          "marks": []
+        }
+      ]
+    }
+  ]
+}
