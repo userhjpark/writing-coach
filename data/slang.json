@@ -1,6 +1,6 @@
 {
   "_description": "Slang/habit list, reviewed by the user. Habit and slang entries are detected every time, regardless of count. In answers.json both are marked as slang.",
-  "status": "reviewed 2026-12-05",
+  "status": "reviewed 2026-12-06",
   "entries": [
     {
       "expression": "것 같다",
@@ -49,7 +49,8 @@
       "expression": "그냥",
       "type": "habit",
       "forms": [
-        "그냥"
+        "그냥",
+        "걍"
       ],
       "note": ""
     },
@@ -214,6 +215,38 @@
       "forms": [],
       "note": "One rule: the intensifier 개 before an adjective or descriptive verb, e.g. 개좋다, 개웃기다, 개맛있다. Not 개 meaning dog or a counting unit.",
       "rule": "intensifier_gae"
+    },
+    {
+      "expression": "살짝",
+      "type": "habit",
+      "forms": [
+        "살짝"
+      ],
+      "note": ""
+    },
+    {
+      "expression": "근데",
+      "type": "habit",
+      "forms": [
+        "근데"
+      ],
+      "note": "Spoken form; writing would use 그런데 or 하지만."
+    },
+    {
+      "expression": "헐",
+      "type": "slang",
+      "forms": [
+        "헐"
+      ],
+      "note": ""
+    },
+    {
+      "expression": "멘붕",
+      "type": "slang",
+      "forms": [
+        "멘붕"
+      ],
+      "note": ""
     }
   ]
 }

@@ -2,6 +2,7 @@
 #   [[ ]]  slang and habit expressions (see data/slang.json). Mark them every time they appear.
 #   {{ }}  repeated expressions: the same base form 3 or more times across the 5 posts of one bundle.
 #          Mark every occurrence. Bundles are never added together.
+# Do not mark ㅋㅋ or ㅠㅠ. They are handled separately.
 # Repetition counts nouns, verbs, adjectives, and adverbs only.
 #   Do not count pronouns, numbers, auxiliary verbs, dependent nouns, or 있다, 하다, 되다, 없다.
 #   For words like 걱정되다 or 약속하다, wrap the noun only: {{걱정}}

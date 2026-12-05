@@ -48,3 +48,7 @@
 - Approved the overlap rule for R2: a detection counts when it overlaps a mark and has the same type
 - Rewrote the 20 R2 sample texts because they were too clean to represent casual writing by teens and people in their early 20s. Each bundle now has 2 heavy posts (one in chat style with little spacing and ㅅ for ㅆ), 2 medium, and 1 almost clean to test false hits; a few off-list expressions are included for me to decide on
 - On 12/7, test whether kiwipiepy's typo and spacing options handle the chat-style posts before writing the detector
+- Off-list decisions: added 헐 and 멘붕 as slang; added 살짝 and 근데 as habits (근데 is a spoken form where writing would use 그런데 or 하지만); added 걍 as a form of 그냥
+- Left off the list: 좀 (too common; the repetition rule still catches it at 3), -가지고, 맨날, 팀플, 고딩
+- The R2 pass line stays at 90%
+- New agent rule for ㅋㅋ and ㅠㅠ, outside the R2 slang list and R4 counts: detect by pattern; leave them in casual (일상) writing; for 어른스럽게 or 멋드러지게 writing, ask whether to keep them or describe the feeling, and do not ask again in that session after "keep"; if the situation is unknown, ask first. Test cases are in PLAN.md
