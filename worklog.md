@@ -38,3 +38,6 @@
 - Added my level criteria (`data/levels.md`) and 50 writing prompts (`data/prompts.md`, converted to `data/prompts.json`) without changing the wording
 - Detection order: match habit expressions as morpheme sequences before excluding dependent nouns, and do not count the matched morphemes (such as 같 in "것 같다") again as repetitions. Reason: kiwipiepy tags 것 as a dependent noun and 같 as an adjective
 - AI drafted 20 fictional R2 sample texts (`data/examples/posts.json`, 4 bundles of 5 days) and proposed a slang/habit list (`data/slang.json`). No OpenRouter calls were made. Both await my review; answers are not marked yet
+- Reviewed the slang/habit list: added 개꿀, 레전드, 미쳤다 (meaning "great"), 존맛, and one rule for the "개 + adjective" intensifier; removed 중꺾마 and 알잘딱깔센; kept the rest, with habits flagged every time
+- Repetition decisions: count only the noun in words like 걱정되다 and 약속하다; do not count pronouns or numbers; do not count 있다, 하다, 되다, 없다 even as main verbs (`data/stopwords.json`)
+- Marking answers with nth positions was hard for me, so I mark with brackets in `data/examples/marking.txt`. `scripts/convert_marking.py` (test written first) turns it into `answers.json` by reading only the brackets, with no detection logic

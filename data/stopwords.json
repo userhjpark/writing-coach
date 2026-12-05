@@ -1,0 +1,9 @@
+{
+  "_description": "Basic verbs and adjectives that are never counted as repetitions, even as main verbs. Does not affect slang/habit matching.",
+  "base_forms": [
+    "있다",
+    "하다",
+    "되다",
+    "없다"
+  ]
+}

@@ -1,6 +1,6 @@
 {
-  "_description": "Proposed slang/habit list, pending user review. Habit and slang entries are detected every time, regardless of count. In answers.json both are marked as slang.",
-  "status": "proposed",
+  "_description": "Slang/habit list, reviewed by the user. Habit and slang entries are detected every time, regardless of count. In answers.json both are marked as slang.",
+  "status": "reviewed 2026-12-05",
   "entries": [
     {
       "expression": "것 같다",
@@ -159,14 +159,6 @@
       "note": ""
     },
     {
-      "expression": "중꺾마",
-      "type": "slang",
-      "forms": [
-        "중꺾마"
-      ],
-      "note": ""
-    },
-    {
       "expression": "럭키비키",
       "type": "slang",
       "forms": [
@@ -184,12 +176,44 @@
       "note": ""
     },
     {
-      "expression": "알잘딱깔센",
+      "expression": "개꿀",
       "type": "slang",
       "forms": [
-        "알잘딱깔센"
+        "개꿀"
       ],
       "note": ""
+    },
+    {
+      "expression": "레전드",
+      "type": "slang",
+      "forms": [
+        "레전드"
+      ],
+      "note": ""
+    },
+    {
+      "expression": "미쳤다",
+      "type": "slang",
+      "forms": [
+        "미쳤",
+        "미친"
+      ],
+      "note": "Only when used to mean 'great'. The literal or negative use does not count."
+    },
+    {
+      "expression": "존맛",
+      "type": "slang",
+      "forms": [
+        "존맛"
+      ],
+      "note": ""
+    },
+    {
+      "expression": "개- 강조",
+      "type": "slang",
+      "forms": [],
+      "note": "One rule: the intensifier 개 before an adjective or descriptive verb, e.g. 개좋다, 개웃기다, 개맛있다. Not 개 meaning dog or a counting unit.",
+      "rule": "intensifier_gae"
     }
   ]
 }
