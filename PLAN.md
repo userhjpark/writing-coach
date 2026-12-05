@@ -24,7 +24,8 @@ writing-coach/
 │  │  └─ stats.py         100어절당 수, 서로 다른 어휘 비율
 │  └─ web/                server.py, templates/, static/ (Flask)
 ├─ data/                  커밋함
-│  ├─ prompts.json        글감 50개 (감정·경험·의견·묘사)
+│  ├─ prompts.md          글감 50개 원본 (내가 작성)
+│  ├─ prompts.json        글감 50개 (감정·경험·의견·묘사), prompts.md를 옮긴 것
 │  ├─ slang.json          유행어·말버릇 목록
 │  ├─ levels.md           수준별 판정 기준
 │  ├─ examples/

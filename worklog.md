@@ -34,3 +34,5 @@
   - Changed: habitual expressions such as "것 같다", "진짜", and "너무" go on the slang/habit list and are always detected. Reason: excluding dependent nouns alone would miss "것 같다", one of the most common speech habits
   - R3 judge calls: 30 per day on 12/13, 12/14, and 12/15, failed calls retried on 12/16. Reason: 45 calls a day leaves only 5, not enough for the daily writing session (about 10 calls)
   - Push to GitHub after every commit. Reason: the commit history should show the process
+- Setup: added requirements.txt (pinned) and installed it in .venv; ignored records/, cache/, and *:Zone.Identifier
+- Added my level criteria (`data/levels.md`) and 50 writing prompts (`data/prompts.md`, converted to `data/prompts.json`) without changing the wording

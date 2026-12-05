@@ -1,0 +1,252 @@
+[
+  {
+    "id": "E01",
+    "category": "emotion",
+    "text": "요즘 가장 설렜던 순간은?"
+  },
+  {
+    "id": "E02",
+    "category": "emotion",
+    "text": "최근에 괜히 마음이 무거웠던 날은 언제였고, 왜 그랬을까?"
+  },
+  {
+    "id": "E03",
+    "category": "emotion",
+    "text": "오늘 하루 중 가장 기분이 좋았던 순간은?"
+  },
+  {
+    "id": "E04",
+    "category": "emotion",
+    "text": "누군가에게 고마웠지만 말하지 못한 일이 있다면?"
+  },
+  {
+    "id": "E05",
+    "category": "emotion",
+    "text": "최근에 서운했던 일과 그때 하고 싶었던 말은?"
+  },
+  {
+    "id": "E06",
+    "category": "emotion",
+    "text": "요즘 나를 가장 불안하게 만드는 것은?"
+  },
+  {
+    "id": "E07",
+    "category": "emotion",
+    "text": "오랜만에 마음이 편안했던 순간은 언제였나?"
+  },
+  {
+    "id": "E08",
+    "category": "emotion",
+    "text": "최근에 뿌듯했던 일은?"
+  },
+  {
+    "id": "E09",
+    "category": "emotion",
+    "text": "누군가가 부러웠던 순간과 그 이유는?"
+  },
+  {
+    "id": "E10",
+    "category": "emotion",
+    "text": "요즘 가장 그리운 사람이나 시절은?"
+  },
+  {
+    "id": "E11",
+    "category": "emotion",
+    "text": "최근에 화가 났던 일을 차분하게 다시 떠올려 본다면?"
+  },
+  {
+    "id": "E12",
+    "category": "emotion",
+    "text": "혼자 있을 때 가장 자주 드는 감정은?"
+  },
+  {
+    "id": "E13",
+    "category": "emotion",
+    "text": "최근에 웃음이 터졌던 순간은?"
+  },
+  {
+    "id": "X01",
+    "category": "experience",
+    "text": "최근에 처음 해 본 일은?"
+  },
+  {
+    "id": "X02",
+    "category": "experience",
+    "text": "이번 주에 가장 기억에 남는 대화는?"
+  },
+  {
+    "id": "X03",
+    "category": "experience",
+    "text": "최근에 계획대로 되지 않았던 일과 그때 어떻게 했는지는?"
+  },
+  {
+    "id": "X04",
+    "category": "experience",
+    "text": "요즘 새로 생긴 습관이 있다면?"
+  },
+  {
+    "id": "X05",
+    "category": "experience",
+    "text": "최근에 누군가를 도와준 일, 혹은 도움을 받은 일은?"
+  },
+  {
+    "id": "X06",
+    "category": "experience",
+    "text": "최근에 실수했던 일과 거기서 배운 점은?"
+  },
+  {
+    "id": "X07",
+    "category": "experience",
+    "text": "지난 주말을 어떻게 보냈는지 친구에게 말한다면?"
+  },
+  {
+    "id": "X08",
+    "category": "experience",
+    "text": "최근에 먹은 음식 중 가장 기억에 남는 것은?"
+  },
+  {
+    "id": "X09",
+    "category": "experience",
+    "text": "요즘 가장 시간을 많이 쓰는 일은?"
+  },
+  {
+    "id": "X10",
+    "category": "experience",
+    "text": "최근에 마음을 바꾼 일이 있다면?"
+  },
+  {
+    "id": "X11",
+    "category": "experience",
+    "text": "수업이나 과제에서 최근에 새로 알게 된 것은?"
+  },
+  {
+    "id": "X12",
+    "category": "experience",
+    "text": "최근에 오래 고민한 결정은?"
+  },
+  {
+    "id": "X13",
+    "category": "experience",
+    "text": "오늘 가장 기억에 남는 순간은?"
+  },
+  {
+    "id": "O01",
+    "category": "opinion",
+    "text": "최근에 본 영상 중 남에게 추천하고 싶은 것과 그 이유는?"
+  },
+  {
+    "id": "O02",
+    "category": "opinion",
+    "text": "요즘 사람들이 너무 쉽게 하는 말이 있다면?"
+  },
+  {
+    "id": "O03",
+    "category": "opinion",
+    "text": "좋은 친구의 조건을 하나만 꼽는다면?"
+  },
+  {
+    "id": "O04",
+    "category": "opinion",
+    "text": "SNS가 나에게 주는 좋은 점과 나쁜 점은?"
+  },
+  {
+    "id": "O05",
+    "category": "opinion",
+    "text": "대학생에게 가장 필요한 능력은 무엇이라고 생각하는가?"
+  },
+  {
+    "id": "O06",
+    "category": "opinion",
+    "text": "최근에 본 뉴스나 이슈 중 생각이 많아진 것은?"
+  },
+  {
+    "id": "O07",
+    "category": "opinion",
+    "text": "혼자 하는 공부와 같이 하는 공부 중 어느 쪽이 나은가?"
+  },
+  {
+    "id": "O08",
+    "category": "opinion",
+    "text": "요즘 유행하는 것 중 이해가 안 가는 것은?"
+  },
+  {
+    "id": "O09",
+    "category": "opinion",
+    "text": "AI가 내 생활을 어떻게 바꾸고 있다고 느끼는가?"
+  },
+  {
+    "id": "O10",
+    "category": "opinion",
+    "text": "실패를 대하는 나만의 방식이 있다면?"
+  },
+  {
+    "id": "O11",
+    "category": "opinion",
+    "text": "돈과 시간 중 지금 나에게 더 중요한 것은?"
+  },
+  {
+    "id": "O12",
+    "category": "opinion",
+    "text": "내가 바꾸고 싶은 우리 학교의 한 가지는?"
+  },
+  {
+    "id": "D01",
+    "category": "description",
+    "text": "지금 있는 곳을 처음 온 사람에게 설명한다면?"
+  },
+  {
+    "id": "D02",
+    "category": "description",
+    "text": "내 방에서 가장 나다운 물건은?"
+  },
+  {
+    "id": "D03",
+    "category": "description",
+    "text": "오늘 날씨를 색깔이나 소리로 표현한다면?"
+  },
+  {
+    "id": "D04",
+    "category": "description",
+    "text": "가장 좋아하는 장소의 분위기를 설명한다면?"
+  },
+  {
+    "id": "D05",
+    "category": "description",
+    "text": "친한 친구 한 명을 이름 없이 소개한다면?"
+  },
+  {
+    "id": "D06",
+    "category": "description",
+    "text": "최근에 본 풍경 중 기억에 남는 장면은?"
+  },
+  {
+    "id": "D07",
+    "category": "description",
+    "text": "가장 좋아하는 계절의 냄새나 느낌은?"
+  },
+  {
+    "id": "D08",
+    "category": "description",
+    "text": "자주 가는 카페나 식당을 가 보지 않은 사람에게 설명한다면?"
+  },
+  {
+    "id": "D09",
+    "category": "description",
+    "text": "오늘 아침 등굣길에 본 것들은?"
+  },
+  {
+    "id": "D10",
+    "category": "description",
+    "text": "나를 세 단어로 표현하고, 그 이유를 말한다면?"
+  },
+  {
+    "id": "D11",
+    "category": "description",
+    "text": "좋아하는 노래가 주는 느낌을 설명한다면?"
+  },
+  {
+    "id": "D12",
+    "category": "description",
+    "text": "어린 시절 기억나는 장소 하나를 묘사한다면?"
+  }
+]
