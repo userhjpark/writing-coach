@@ -1,0 +1,195 @@
+{
+  "_description": "Proposed slang/habit list, pending user review. Habit and slang entries are detected every time, regardless of count. In answers.json both are marked as slang.",
+  "status": "proposed",
+  "entries": [
+    {
+      "expression": "것 같다",
+      "type": "habit",
+      "forms": [
+        "것 같",
+        "거 같",
+        "것만 같",
+        "것 같기"
+      ],
+      "note": "All endings count, e.g. 것 같아, 거 같은."
+    },
+    {
+      "expression": "진짜",
+      "type": "habit",
+      "forms": [
+        "진짜"
+      ],
+      "note": "Also matches the literal noun, as in 진짜와 가짜."
+    },
+    {
+      "expression": "너무",
+      "type": "habit",
+      "forms": [
+        "너무"
+      ],
+      "note": ""
+    },
+    {
+      "expression": "약간",
+      "type": "habit",
+      "forms": [
+        "약간"
+      ],
+      "note": ""
+    },
+    {
+      "expression": "뭔가",
+      "type": "habit",
+      "forms": [
+        "뭔가"
+      ],
+      "note": "Filler use. 뭔가를 meaning 'something' is hard to separate."
+    },
+    {
+      "expression": "그냥",
+      "type": "habit",
+      "forms": [
+        "그냥"
+      ],
+      "note": ""
+    },
+    {
+      "expression": "되게",
+      "type": "habit",
+      "forms": [
+        "되게"
+      ],
+      "note": "Only the adverb, not a form of the verb 되다."
+    },
+    {
+      "expression": "완전",
+      "type": "habit",
+      "forms": [
+        "완전"
+      ],
+      "note": "Not 완전하다 or 완전히."
+    },
+    {
+      "expression": "대박",
+      "type": "slang",
+      "forms": [
+        "대박"
+      ],
+      "note": ""
+    },
+    {
+      "expression": "레알",
+      "type": "slang",
+      "forms": [
+        "레알",
+        "ㄹㅇ"
+      ],
+      "note": ""
+    },
+    {
+      "expression": "찐",
+      "type": "slang",
+      "forms": [
+        "찐"
+      ],
+      "note": "Not a form of 찌다, as in 찐 감자."
+    },
+    {
+      "expression": "꿀잼",
+      "type": "slang",
+      "forms": [
+        "꿀잼"
+      ],
+      "note": ""
+    },
+    {
+      "expression": "노잼",
+      "type": "slang",
+      "forms": [
+        "노잼"
+      ],
+      "note": ""
+    },
+    {
+      "expression": "갓생",
+      "type": "slang",
+      "forms": [
+        "갓생"
+      ],
+      "note": ""
+    },
+    {
+      "expression": "킹받다",
+      "type": "slang",
+      "forms": [
+        "킹받"
+      ],
+      "note": ""
+    },
+    {
+      "expression": "현타",
+      "type": "slang",
+      "forms": [
+        "현타"
+      ],
+      "note": ""
+    },
+    {
+      "expression": "개이득",
+      "type": "slang",
+      "forms": [
+        "개이득"
+      ],
+      "note": ""
+    },
+    {
+      "expression": "갑분싸",
+      "type": "slang",
+      "forms": [
+        "갑분싸"
+      ],
+      "note": ""
+    },
+    {
+      "expression": "억텐",
+      "type": "slang",
+      "forms": [
+        "억텐"
+      ],
+      "note": ""
+    },
+    {
+      "expression": "중꺾마",
+      "type": "slang",
+      "forms": [
+        "중꺾마"
+      ],
+      "note": ""
+    },
+    {
+      "expression": "럭키비키",
+      "type": "slang",
+      "forms": [
+        "럭키비키"
+      ],
+      "note": ""
+    },
+    {
+      "expression": "폼 미쳤다",
+      "type": "slang",
+      "forms": [
+        "폼 미쳤",
+        "폼 미친"
+      ],
+      "note": ""
+    },
+    {
+      "expression": "알잘딱깔센",
+      "type": "slang",
+      "forms": [
+        "알잘딱깔센"
+      ],
+      "note": ""
+    }
+  ]
+}

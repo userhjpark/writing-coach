@@ -37,3 +37,4 @@
 - Setup: added requirements.txt (pinned) and installed it in .venv; ignored records/, cache/, and *:Zone.Identifier
 - Added my level criteria (`data/levels.md`) and 50 writing prompts (`data/prompts.md`, converted to `data/prompts.json`) without changing the wording
 - Detection order: match habit expressions as morpheme sequences before excluding dependent nouns, and do not count the matched morphemes (such as 같 in "것 같다") again as repetitions. Reason: kiwipiepy tags 것 as a dependent noun and 같 as an adjective
+- AI drafted 20 fictional R2 sample texts (`data/examples/posts.json`, 4 bundles of 5 days) and proposed a slang/habit list (`data/slang.json`). No OpenRouter calls were made. Both await my review; answers are not marked yet
