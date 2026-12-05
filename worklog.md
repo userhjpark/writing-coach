@@ -53,3 +53,6 @@
 - The R2 pass line stays at 90%
 - New agent rule for ㅋㅋ and ㅠㅠ, outside the R2 slang list and R4 counts: detect by pattern; leave them in casual (일상) writing; for 어른스럽게 or 멋드러지게 writing, ask whether to keep them or describe the feeling, and do not ask again in that session after "keep"; if the situation is unknown, ask first. Test cases are in PLAN.md
 - I will keep my marked answer files outside this repository so the AI never sees them; the repository's `marking.txt` and `answers.json` stay unmarked. Added `--input` and `--output` options to `scripts/convert_marking.py` (same defaults)
+- The R2 answer key was drafted in a separate Claude chat and reviewed by me. It is kept outside the repository until scoring, and only its hashes (`data/examples/answers.sha256`) are committed now, before any detector code exists
+- Scoring plan (not written yet): `scripts/eval_r2.py` takes `--answers`, prints only totals, and I run it myself with `./score`
+- Added deny rules in `.claude/settings.json` so the AI cannot read `.env` or `my_writing/`
