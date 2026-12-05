@@ -222,3 +222,8 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 my_writing/
+
+# Project: personal records, raw dictionary responses, Windows download metadata
+records/
+cache/
+*:Zone.Identifier
