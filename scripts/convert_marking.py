@@ -1,10 +1,14 @@
-"""Convert data/examples/marking.txt into data/examples/answers.json.
+"""Convert a bracket marking file into an answers JSON file.
 
 Run from the project root:   .venv/bin/python scripts/convert_marking.py
+Other files:                 .venv/bin/python scripts/convert_marking.py --input FILE --output FILE
+Defaults are data/examples/marking.txt and data/examples/answers.json.
+The posts are always read from data/examples/posts.json.
 
 This script only reads the brackets: [[slang or habit]] and {{repeated}}.
 It does not detect anything and does not import any detection code.
 """
+import argparse
 import json
 import re
 import sys
@@ -101,19 +105,28 @@ def read_marks(post_id, marked):
     return plain, marks
 
 
-def main():
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(description="Convert bracket marks into answers.")
+    parser.add_argument("--input", type=Path, default=EXAMPLES / "marking.txt", help="marking file to read")
+    parser.add_argument("--output", type=Path, default=EXAMPLES / "answers.json", help="answers file to write")
+    return parser.parse_args(argv)
+
+
+def main(argv=None):
+    args = parse_args(argv)
+    if args.input.resolve() == args.output.resolve():
+        sys.exit("error: --input and --output must be different files")
     posts = json.loads((EXAMPLES / "posts.json").read_text(encoding="utf-8"))
-    marking_text = (EXAMPLES / "marking.txt").read_text(encoding="utf-8")
     try:
-        answers = convert(marking_text, posts)
-    except MarkingError as error:
+        answers = convert(args.input.read_text(encoding="utf-8"), posts)
+        output = json.dumps(answers, ensure_ascii=False, indent=2) + "\n"
+        args.output.write_text(output, encoding="utf-8")
+    except (MarkingError, OSError, UnicodeError) as error:
         sys.exit(f"error: {error}")
-    output = json.dumps(answers, ensure_ascii=False, indent=2) + "\n"
-    (EXAMPLES / "answers.json").write_text(output, encoding="utf-8")
     all_posts = [post for bundle in answers["bundles"] for post in bundle["posts"]]
     count = sum(len(post["marks"]) for post in all_posts)
     checked = sum(post["checked"] for post in all_posts)
-    print(f"answers.json written: {count} marks, {checked} of {len(all_posts)} posts checked")
+    print(f"{args.output} written: {count} marks, {checked} of {len(all_posts)} posts checked")
 
 
 if __name__ == "__main__":

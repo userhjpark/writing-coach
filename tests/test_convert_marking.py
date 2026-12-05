@@ -1,11 +1,12 @@
 """The converter turns bracket marks into answers. It must not detect anything itself."""
+import json
 import sys
 from pathlib import Path
 
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
-from convert_marking import MarkingError, convert  # noqa: E402
+from convert_marking import EXAMPLES, MarkingError, convert, main, parse_args  # noqa: E402
 
 POSTS = {"bundles": [{"bundle_id": "b1", "posts": [
     {"post_id": "t01", "text": "진짜 좋다. 진짜 걱정됐다."},
@@ -57,3 +58,36 @@ def test_bad_marking_is_rejected(first):
 def test_missing_post_is_rejected():
     with pytest.raises(MarkingError, match="t02"):
         convert("=== bundle b1 | done: no\n[t01] 진짜 좋다. 진짜 걱정됐다.\n", POSTS)
+
+
+# Command line. These use only the unmarked marking.txt in the repository.
+
+def test_input_and_output_options(tmp_path):
+    source = tmp_path / "in.txt"
+    source.write_text((EXAMPLES / "marking.txt").read_text(encoding="utf-8"), encoding="utf-8")
+    target = tmp_path / "out.json"
+    before = (EXAMPLES / "answers.json").read_bytes()
+
+    main(["--input", str(source), "--output", str(target)])
+
+    assert len(json.loads(target.read_text(encoding="utf-8"))["bundles"]) == 4
+    assert (EXAMPLES / "answers.json").read_bytes() == before
+
+
+def test_default_paths_stay_in_the_repository():
+    args = parse_args([])
+    assert (args.input, args.output) == (EXAMPLES / "marking.txt", EXAMPLES / "answers.json")
+
+
+def test_output_must_not_overwrite_input(tmp_path):
+    source = tmp_path / "in.txt"
+    source.write_text("unchanged", encoding="utf-8")
+    with pytest.raises(SystemExit):
+        main(["--input", str(source), "--output", str(source)])
+    assert source.read_text(encoding="utf-8") == "unchanged"
+
+
+def test_missing_input_is_reported(tmp_path):
+    with pytest.raises(SystemExit, match="error"):
+        main(["--input", str(tmp_path / "none.txt"), "--output", str(tmp_path / "out.json")])
+    assert not (tmp_path / "out.json").exists()
