@@ -46,3 +46,5 @@
 - Before marking, worked the new slang entries into the R2 drafts across bundles (`posts.json`, `marking.txt`): 개꿀, 레전드, 미쳤다 (one "great" use, one absurd-situation use), 존맛, 개좋다, 개웃기다. Reason: none of them appeared, so R2 would not have tested them
 - 미쳤다 rule: detect 미쳤다/미쳤어/미친 as slang for both the "great" and the crazy or absurd meaning. Reason: both are casual expressions the coach can improve, and the agent picks a better expression from context. The verb meaning "to reach or affect" (영향을 미쳤다, 기대에 미치지 못했다) is not detected; the drafts include such sentences as traps
 - Approved the overlap rule for R2: a detection counts when it overlaps a mark and has the same type
+- Rewrote the 20 R2 sample texts because they were too clean to represent casual writing by teens and people in their early 20s. Each bundle now has 2 heavy posts (one in chat style with little spacing and ㅅ for ㅆ), 2 medium, and 1 almost clean to test false hits; a few off-list expressions are included for me to decide on
+- On 12/7, test whether kiwipiepy's typo and spacing options handle the chat-style posts before writing the detector
