@@ -27,4 +27,10 @@
   - 모델은 OpenRouter 무료 모델(`:free`)만 사용, 에이전트와 판정자는 다른 회사. 이유: 비용을 낼 수 없음
   - 무료 한도(1분 20번, 하루 50번, 실패 포함)에 맞춰 모델 호출 최소화, 재시도 제한, R3 판정 90번은 이틀에 나눔. 모델 최종 선택은 도구 만들기 단계에서 함
   - 내 글이 제공 회사로 전송되므로 모델별 데이터 정책(기록·학습) 확인을 할 일로 추가
-
+- Follow-up decisions and reasons
+  - Daily agent use starts on 12/11. Reason: the baseline period now runs through 12/10 and must be written without the agent
+  - Updated CLAUDE.md to the new schedule (baseline 12/5–12/10, daily use from 12/11). Added a rule: reply in English and write commit messages, worklog entries, and new documents in English; existing Korean documents stay in Korean
+  - Approved: count every occurrence of a base form that reaches 3; exclude auxiliary verbs and dependent nouns from the general repetition count; match text length across the two R4 periods when counting
+  - Changed: habitual expressions such as "것 같다", "진짜", and "너무" go on the slang/habit list and are always detected. Reason: excluding dependent nouns alone would miss "것 같다", one of the most common speech habits
+  - R3 judge calls: 30 per day on 12/13, 12/14, and 12/15, failed calls retried on 12/16. Reason: 45 calls a day leaves only 5, not enough for the daily writing session (about 10 calls)
+  - Push to GitHub after every commit. Reason: the commit history should show the process
