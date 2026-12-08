@@ -65,3 +65,7 @@
 - Deployed to Streamlit Cloud. The page looks too generic/AI-like. Will redesign after the coaching features work (around 12/13)
 - Wrote baseline #1 without the agent
 - The page now shows the draft's eojeol count, computed with kiwipiepy (`coach/text_stats.py`, tests written first), to confirm kiwipiepy works on the server
+- Exams delayed the start. Baseline period moved to 12/8–12/12, final period to 12/13–12/17. Daily writing replaced by a count rule: 5 entries per period (max 2 per day, no backdating), minimum 3. In the final period I write a draft alone first, then use the coach; only drafts count for R4/R5
+- The .claude/settings.json deny rule blocked Claude from writing my baseline into my_writing/, as intended. I saved it myself with nano
+- Deploy issues: Secrets needed TOML format (quoted values); chose Python 3.13 on Streamlit Cloud
+- Updated REQUIREMENTS.md with the new periods and count rule. R4 compares equal-length samples (or MATTR); R5 pairs are fixed by rule (same category, nth entry vs nth entry). Updated the matching dates in PLAN.md
