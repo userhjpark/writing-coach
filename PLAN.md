@@ -22,7 +22,7 @@ writing-coach/
 │  │  ├─ morph.py         kiwipiepy 래퍼
 │  │  ├─ overused.py      유행어·반복 탐지
 │  │  └─ stats.py         100어절당 수, 서로 다른 어휘 비율
-│  └─ web/                server.py, templates/, static/ (Flask)
+│  └─ config.py           키 읽기: 배포 시 st.secrets, 로컬은 .env (12/8 변경)
 ├─ data/                  커밋함
 │  ├─ prompts.md          글감 50개 원본 (내가 작성)
 │  ├─ prompts.json        글감 50개 (감정·경험·의견·묘사), prompts.md를 옮긴 것
@@ -41,6 +41,8 @@ writing-coach/
 ├─ records/               커밋 안 함: 내 글, 제안 기록, 판단 로그, 말버릇 메모리
 ├─ cache/                 커밋 안 함: 우리말샘 원본 응답
 ├─ my_writing/            커밋 안 함
+├─ app.py                 웹페이지 (Streamlit, 12/8 Flask에서 변경)
+├─ .streamlit/            config.toml, secrets.toml.example (secrets.toml은 커밋 안 함)
 ├─ requirements.txt
 └─ .env                   커밋 안 함: OPENDICT_KEY, OPENROUTER_API_KEY
 ```
@@ -182,7 +184,7 @@ pytest는 코드가 맞게 동작하는지 API 없이 확인하고, `scripts/`�
 | 12/9 | `pick_prompt`, `ask_question`, `judge_sentence`, `save_record`, 모델 선택과 데이터 정책 확인 | 도구 테스트 통과 |
 | 12/10 | 에이전트 루프, 가드, 초고 저장. 시험은 예시 글로만 | 한 흐름이 끝까지 돌아감 |
 | 12/11 | 터미널로 매일 사용 시작 (12/10까지는 기준 글 기간) | 첫 실사용 기록 |
-| 12/11~12/12 | 웹페이지(Flask), 메모리, 판단 로그, 인젝션 테스트 | 웹에서 한 흐름 완료 |
+| 12/11~12/12 | 웹페이지(Streamlit), 메모리, 판단 로그, 인젝션 테스트 | 웹에서 한 흐름 완료 |
 | 12/12~12/17 | 매일 사용 (초고 먼저). 12/14는 에세이에 집중 | 6일치 초고 |
 | 12/11~12/12 | R3 판단 대상 30건 준비, 내 판정 커밋 | 12/13 판정자 실행 전 커밋 |
 | 12/13~12/15 | `judge_r3` 하루 30번씩 | 응답 90건 |

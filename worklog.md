@@ -56,3 +56,9 @@
 - The R2 answer key was drafted in a separate Claude chat and reviewed by me. It is kept outside the repository until scoring, and only its hashes (`data/examples/answers.sha256`) are committed now, before any detector code exists
 - Scoring plan (not written yet): `scripts/eval_r2.py` takes `--answers`, prints only totals, and I run it myself with `./score`
 - Added deny rules in `.claude/settings.json` so the AI cannot read `.env` or `my_writing/`
+
+## 12/8
+- Changed the web page from Flask to Streamlit so it can be deployed on Streamlit Community Cloud. `app.py` is a minimal shell for now; the coaching features will be added to it
+- Keys are read by `coach/config.py`: from `st.secrets` when deployed, from `.env` locally (tests use their own values and never read the real `.env`)
+- Privacy rule for the deployed app: other users' writing is never saved on the server. A draft lives only in the browser session (`st.session_state`). Saving to `records/` is allowed only locally and only with `SAVE_RECORDS=1` in `.env`; it is always off when deployed. This narrows the `save_record` plan in PLAN.md
+- Replaced flask with streamlit in `requirements.txt`. Tests check that the app starts and that submitting a draft writes no files

@@ -1,0 +1,6 @@
+[browser]
+gatherUsageStats = false
+
+[server]
+# No file uploads: writing is typed into the page and kept only in the session.
+maxUploadSize = 1
