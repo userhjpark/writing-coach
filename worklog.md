@@ -62,3 +62,6 @@
 - Keys are read by `coach/config.py`: from `st.secrets` when deployed, from `.env` locally (tests use their own values and never read the real `.env`)
 - Privacy rule for the deployed app: other users' writing is never saved on the server. A draft lives only in the browser session (`st.session_state`). Saving to `records/` is allowed only locally and only with `SAVE_RECORDS=1` in `.env`; it is always off when deployed. This narrows the `save_record` plan in PLAN.md
 - Replaced flask with streamlit in `requirements.txt`. Tests check that the app starts and that submitting a draft writes no files
+- Deployed to Streamlit Cloud. The page looks too generic/AI-like. Will redesign after the coaching features work (around 12/13)
+- Wrote baseline #1 without the agent
+- The page now shows the draft's eojeol count, computed with kiwipiepy (`coach/text_stats.py`, tests written first), to confirm kiwipiepy works on the server

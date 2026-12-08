@@ -31,3 +31,11 @@ def test_submitted_draft_is_kept_only_in_the_session():
     assert not at.exception
     assert at.session_state["draft"] == DRAFT
     assert snapshot(ROOT) == before
+
+
+def test_submitted_draft_shows_eojeol_count_from_kiwipiepy():
+    at = AppTest.from_file(APP).run(timeout=60)
+    at.text_area[0].input(DRAFT)
+    at.button[0].click().run(timeout=60)
+    assert not at.exception
+    assert any("어절 수: 8" in m.value for m in at.markdown)
