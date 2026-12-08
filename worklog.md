@@ -69,3 +69,7 @@
 - The .claude/settings.json deny rule blocked Claude from writing my baseline into my_writing/, as intended. I saved it myself with nano
 - Deploy issues: Secrets needed TOML format (quoted values); chose Python 3.13 on Streamlit Cloud
 - Updated REQUIREMENTS.md with the new periods and count rule. R4 compares equal-length samples (or MATTR); R5 pairs are fixed by rule (same category, nth entry vs nth entry). Updated the matching dates in PLAN.md
+- Found an earlier baseline: `my_writing/2026-12-05.md`, written without the agent on the night of 12/5. Original file time: 2026-12-06 00:39, recorded before I add frontmatter. I will add the frontmatter by hand without changing the text
+- Baseline period is now 12/5–12/12: 12/5 is entry #1 (experience), 12/8 is entry #2 (opinion). The final period stays 12/13–12/17
+- Category order, the same in both periods: 1 experience, 2 opinion, 3 emotion, 4 description, 5 emotion. R5 uses pairs 1–3 (nth entry vs nth entry), so 3 entries per period always give 3 pairs
+- Updated CLAUDE.md, REQUIREMENTS.md, and PLAN.md to match
