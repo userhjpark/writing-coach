@@ -73,3 +73,13 @@
 - Baseline period is now 12/5–12/12: 12/5 is entry #1 (experience), 12/8 is entry #2 (opinion). The final period stays 12/13–12/17
 - Category order, the same in both periods: 1 experience, 2 opinion, 3 emotion, 4 description, 5 emotion. R5 uses pairs 1–3 (nth entry vs nth entry), so 3 entries per period always give 3 pairs
 - Updated CLAUDE.md, REQUIREMENTS.md, and PLAN.md to match
+
+## 12/9
+- No work (exam prep)
+
+## 12/10
+- Wrote baseline #3 (emotion) without the agent and saved it by hand
+- Exams are 12/14–12/17; full-time work is possible from 12/17 evening to 12/20
+- Replaced the remaining schedule: basic agent and R5 invitations on 12/11; baseline #4 and the R2 answer key commit (before any detection) on 12/12; daily draft then coach with no development on 12/13–12/17; measurements, web design, and R3–R5 on 12/17 evening–12/19; submission on 12/20
+- Fallback: if the agent isn't usable by 12/13, the final period moves to 12/18–12/20 (min 3 drafts) and is reported as a limitation
+- Updated PLAN.md, CLAUDE.md, and REQUIREMENTS.md to match
