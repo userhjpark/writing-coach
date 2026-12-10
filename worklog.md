@@ -83,3 +83,6 @@
 - Replaced the remaining schedule: basic agent and R5 invitations on 12/11; baseline #4 and the R2 answer key commit (before any detection) on 12/12; daily draft then coach with no development on 12/13–12/17; measurements, web design, and R3–R5 on 12/17 evening–12/19; submission on 12/20
 - Fallback: if the agent isn't usable by 12/13, the final period moves to 12/18–12/20 (min 3 drafts) and is reported as a limitation
 - Updated PLAN.md, CLAUDE.md, and REQUIREMENTS.md to match
+
+## 12/11
+- R3 now runs one round (30 calls) per day: 12/17 evening, 12/18, 12/19, because two rounds on 12/19 would exceed the 50-call free limit. I prepare the 30 items and commit my own judgments before round 1
