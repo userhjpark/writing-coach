@@ -7,6 +7,7 @@ import json
 from coach.agent import prompts
 from coach.agent.guard import check_message
 from coach.agent.model import ModelError
+from coach.metrics.overused import listed_expressions
 from coach.tools import ask_question, search_dictionary
 
 MAX_ROUNDS = 3
@@ -119,6 +120,7 @@ def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str,
         ])},
     ]
     found = {}  # target_code -> dictionary entry; only these can be suggested
+    overused = listed_expressions() | set(expressions)
 
     def handle(name, args):
         reason = safe_reason(args.get("reason"), draft)
@@ -132,12 +134,18 @@ def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str,
                 return {"error": "Search for a word or a short expression."}, None
             output = search_dictionary.search_dictionary(
                 dictionary, query, str(args.get("kind", "word")))
-            found.update({r["target_code"]: r for r in output["results"]})
+            usable = [r for r in output["results"] if not overused & set(r["variants"])]
+            found.update({r["target_code"]: r for r in usable})
             log.add(name, "searched", reason, query=query,
-                    results=len(output["results"]), error=output["error"])
+                    results=len(usable), error=output["error"])
             slim = [{k: r[k] for k in ("target_code", "headword", "definition", "examples")}
-                    for r in output["results"]]
-            return {"results": slim, "error": output["error"]}, None
+                    for r in usable]
+            reply = {"results": slim, "error": output["error"]}
+            if len(usable) < len(output["results"]):
+                log.add(name, "rejected", "A result was an overused word itself, "
+                                          "so it cannot be its own replacement.")
+                reply["note"] = "글에서 너무 많이 쓴 말은 제안할 수 없어요. 대신할 다른 말을 검색하세요."
+            return reply, None
 
         wanted = args.get("suggestions")
         wanted = wanted if isinstance(wanted, list) else []

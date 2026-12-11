@@ -91,3 +91,5 @@
 - Spacing check on the chat-style sample posts (counts only): kiwipiepy splits unspaced text into nearly the same morphemes with or without spacing correction, so detection uses the original text. Eojeol counts do depend on spacing (2 vs. 33–41 per post), which matters for R4 if I write without spaces. posts.json was not used to change the slang list or detection rules
 - The model runs only in the local app; the deployed page only detects, so visitors cannot use up the daily quota
 - The default agent model ID is not yet checked against OpenRouter's list
+- First live run: the dictionary worked; google/gemma-4-31b-it:free returned HTTP 429; nvidia/nemotron-3-ultra-550b-a55b:free completed a session in 3 calls and is now the default agent model, so the R3 judge must come from another company
+- That run suggested 진짜, 너무, and 근데 as replacements for themselves. Fixed (test first): the code now drops dictionary results that are overused words, and the instructions ask for a different word

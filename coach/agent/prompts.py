@@ -17,7 +17,8 @@ def suggestion() -> str:
     levels = LEVELS.read_text(encoding="utf-8") if LEVELS.exists() else ""
     return RULES + """
 지금 할 일: 글의 유행어·반복 표현을 대신할 수 있는 표현을 찾는다.
-1. 후보를 떠올려 search_dictionary로 확인한다. 한 번에 여러 개를 호출해도 된다.
+1. 그 말 자체가 아니라, 문맥에서 대신 쓸 수 있는 다른 말을 후보로 떠올려 search_dictionary로 확인한다.
+   (유행어·반복 표현을 그대로 검색하거나 제안하지 않는다.) 한 번에 여러 개를 호출해도 된다.
    word는 기본형 낱말, idiom과 proverb는 핵심 낱말로 검색한다.
 2. 사전 결과에 있는 target_code만 골라 suggest_expressions를 호출한다. 뜻과 예문은 쓰지 않는다.
 

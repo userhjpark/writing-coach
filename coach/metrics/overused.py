@@ -26,6 +26,11 @@ def _stopwords() -> set:
     return set(json.loads((DATA / "stopwords.json").read_text(encoding="utf-8"))["base_forms"])
 
 
+def listed_expressions() -> set:
+    """Every slang/habit expression and its forms."""
+    return {w for entry in _slang_entries() for w in (entry["expression"], *entry["forms"])}
+
+
 def _surface(text, form):
     return [m.span() for m in re.finditer(re.escape(form), text)]
 
