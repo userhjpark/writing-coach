@@ -128,3 +128,12 @@ def test_missing_prompt_file_shows_a_message(tmp_path, monkeypatch):
     at.button(key="pick").click().run()
     assert not at.exception
     assert "직접 입력" in texts(at)
+
+
+def test_a_blocked_question_is_visible_and_a_fallback_is_asked(tmp_path):
+    blocked = call("ask_question", question="'오늘은 몹시 지치는 하루였다'는 어떤 뜻인가요?",
+                   reason="뜻을 묻는다")
+    at = send(start(fake_services(tmp_path, blocked, blocked, blocked)))
+    assert not at.exception
+    assert "가장 전하고 싶은" in texts(at)
+    assert "막힌 질문: '오늘은 몹시 지치는 하루였다'" in texts(at)

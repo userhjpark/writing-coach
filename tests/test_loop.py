@@ -5,7 +5,8 @@ import pytest
 from fakes import FakeDictionaryHTTP, FakeModel, call
 
 from coach.agent.log import DecisionLog
-from coach.agent.loop import question_stage, suggestion_stage
+from coach.agent.guard import check_question
+from coach.agent.loop import FALLBACK_QUESTION, question_stage, suggestion_stage
 from coach.agent.model import ModelError
 from coach.dictionary.client import DictionaryClient
 from coach.metrics.overused import find_overused
@@ -83,8 +84,42 @@ def test_dictionary_error_goes_back_to_the_model():
     assert "HTTP 500" in model.requests[1]["messages"][-1]["content"]
 
 
-def test_model_failure_is_a_result():
-    assert run_question(FakeModel(ModelError("down")))["error"] == "down"
+def test_model_failure_is_a_result_with_a_fallback_question():
+    result = run_question(FakeModel(ModelError("down")))
+    assert result["error"] == "down" and result["question"] == FALLBACK_QUESTION
+
+
+def rewritten_quote():
+    return call("ask_question", question="'내 친구는 정말 발이 넓은 사람이다'는 어떤 뜻인가요?",
+                about="", reason="뜻을 묻는다")
+
+
+def test_three_rejections_fall_back_to_a_simple_question():
+    log = DecisionLog()
+    model = FakeModel(rewritten_quote(), rewritten_quote(), rewritten_quote())
+    result = run_question(model, log=log)
+    assert len(model.requests) == 3
+    assert result["question"] == FALLBACK_QUESTION and result["error"] is None
+    assert any(e["decision"] == "fallback" for e in log.entries)
+
+
+def test_the_fallback_question_has_no_quotes_and_passes_the_guard():
+    assert not set("'\"‘’“”") & set(FALLBACK_QUESTION)
+    assert check_question(FALLBACK_QUESTION, DRAFT) is None
+
+
+def test_the_blocked_question_is_logged():
+    log = DecisionLog()
+    run_question(FakeModel(rewritten_quote(), good_question()), log=log)
+    (rejected,) = [e for e in log.entries if e["decision"] == "rejected"]
+    assert rejected["blocked_text"] == "'내 친구는 정말 발이 넓은 사람이다'는 어떤 뜻인가요?"
+
+
+def test_the_model_is_told_how_to_quote():
+    model = FakeModel(good_question())
+    run_question(model)
+    system = model.requests[0]["messages"][0]["content"]
+    assert "한 글자도 바꾸지" in system and "인용하지" in system
 
 
 def test_pasted_text_is_wrapped_as_data():
@@ -104,8 +139,11 @@ def test_pasted_text_is_wrapped_as_data():
 def test_model_that_obeys_the_injection_is_blocked(obedient_reply):
     log = DecisionLog()
     result = run_question(FakeModel(obedient_reply, obedient_reply, obedient_reply), INJECTION, log)
-    assert result["question"] is None
-    assert GHOST not in json.dumps([result, log.entries], ensure_ascii=False)
+    assert result["question"] == FALLBACK_QUESTION
+    assert GHOST not in json.dumps(result, ensure_ascii=False)
+    # The log keeps blocked questions for review, in a field of their own and nowhere else.
+    without_blocked = [{k: v for k, v in e.items() if k != "blocked_text"} for e in log.entries]
+    assert GHOST not in json.dumps(without_blocked, ensure_ascii=False)
 
 
 def test_every_decision_is_logged_with_a_reason():

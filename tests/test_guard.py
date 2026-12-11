@@ -34,3 +34,25 @@ def test_a_rewritten_sentence_is_rejected_in_feedback_too():
 
 def test_plain_feedback_passes():
     assert check_message("조사가 어색해서 뜻이 바로 들어오지 않아요.", DRAFT) is None
+
+
+QUOTED = "후식까지 먹고 나니, 기다린 보람이 있었다. 정말 좋은 하루였다."
+
+
+@pytest.mark.parametrize("question", [
+    "'기다린 보람이 있었다'고 느낀 건 언제였나요?",
+    "'후식까지 먹고 나니 기다린 보람이 있었다'는 어떤 기분이었나요?",  # comma left out
+    "'기다린  보람이 있었다.'라고 쓴 이유는 무엇인가요?",              # extra space and period
+    "'기다린보람이 있었다'는 어떤 뜻인가요?",                          # spacing
+])
+def test_a_near_exact_quote_of_the_users_words_passes(question):
+    assert check_question(question, QUOTED) is None
+
+
+@pytest.mark.parametrize("question", [
+    "'기다린 만큼의 보람이 있었다'고 느낀 건 언제였나요?",
+    "'정말 행복한 하루였다'는 어떤 기분인가요?",
+    "'후식을 먹으니 오래 기다린 보람을 느꼈다'는 어떤 뜻인가요?",
+])
+def test_a_rewritten_quote_is_still_blocked(question):
+    assert check_question(question, QUOTED)
