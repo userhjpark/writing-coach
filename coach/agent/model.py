@@ -9,6 +9,7 @@ import requests
 URL = "https://openrouter.ai/api/v1/chat/completions"
 SESSION_LIMIT = 10
 DAILY_LIMIT = 50
+CLICK_LIMIT = 3  # one button press, retries included
 SPACING = 3.0
 
 
@@ -32,6 +33,11 @@ class ModelClient:
         self._post, self._sleep, self._clock = post, sleep, clock
         self._last = None
         self.session_calls = 0
+        self._click_calls = None
+
+    def new_click(self):
+        """Start counting the requests made for one button press."""
+        self._click_calls = 0
 
     def _usage(self) -> dict:
         if self._usage_path and self._usage_path.exists():
@@ -46,11 +52,15 @@ class ModelClient:
 
     def _count(self):
         """Count before sending: failed requests use up the quota too."""
+        if self._click_calls is not None and self._click_calls >= CLICK_LIMIT:
+            raise LimitError(f"Stopped after {CLICK_LIMIT} model calls for one click.")
         if self.session_calls >= SESSION_LIMIT:
             raise LimitError(f"This session reached its limit of {SESSION_LIMIT} model calls.")
         if self.remaining_today() == 0:
             raise LimitError(f"Today's limit of {DAILY_LIMIT} model calls is used up.")
         self.session_calls += 1
+        if self._click_calls is not None:
+            self._click_calls += 1
         usage = self._usage()
         today = date.today().isoformat()
         usage[today] = usage.get(today, 0) + 1

@@ -1,7 +1,7 @@
 """Is the rewrite natural? Whether the expression was used is checked by code."""
 from coach.agent import prompts
 from coach.agent.guard import check_message, check_question
-from coach.agent.loop import parse_calls
+from coach.agent.loop import new_click, parse_calls
 from coach.agent.model import ModelError
 from coach.metrics.morph import base_tag, tokenize
 
@@ -53,6 +53,7 @@ def judge_sentence(model, original: str, revised: str, entry: dict | None, log) 
         {"role": "user", "content": about + prompts.wrap("writing", original) + "\n"
                                     + prompts.wrap("revised", revised)},
     ]
+    new_click(model)
     try:
         calls = parse_calls(model.complete(messages, [SCHEMA]))
     except ModelError as error:

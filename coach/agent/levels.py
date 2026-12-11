@@ -7,6 +7,8 @@ standard for the levels (also used for R3):
   멋드러지게   a less common or literary idiom, or a proverb
 Code checks the kind of expression. How common or literary an idiom is, the model judges.
 """
+import re
+
 from coach.metrics.morph import base_tag, tokenize
 
 HIGHER = {"어른스럽게", "멋드러지게"}
@@ -26,7 +28,12 @@ NEAR_SYNONYMS = {
     "완전": {"완전히", "완전하다", "아주"},
 }
 # Fillers that a sentence usually survives without.
-DROPPABLE = {"진짜", "너무", "약간", "뭔가", "그냥", "살짝", "완전", "되게"}
+DROPPABLE = {"진짜", "너무", "약간", "뭔가", "그냥", "살짝", "완전", "되게", "근데", "것 같다"}
+# These carry no content of their own, so no expression is searched for them.
+FUNCTION_WORDS = {"근데", "것 같다", "뭔가", "그냥", "헐"}
+# These strengthen what follows: the phrase runs up to the next verb or adjective.
+MODIFIERS = {"진짜", "너무", "완전", "되게", "약간", "살짝"}
+MAX_TARGETS = 3
 
 
 def _spans(text: str, part: str):
@@ -104,12 +111,65 @@ def usable_levels(entry: dict) -> list:
     return levels
 
 
+def _phrase_around(draft: str, start: int, word: str) -> str:
+    """The words in the same sentence that the expression at `start` belongs to."""
+    words = []  # (start, end) of each space-separated word in the sentence
+    for sentence in re.finditer(r"[^.!?\n,]+", draft):
+        if sentence.start() <= start < sentence.end():
+            words = [(sentence.start() + m.start(), sentence.start() + m.end())
+                     for m in re.finditer(r"\S+", sentence.group())]
+    index = next((i for i, (s, e) in enumerate(words) if s <= start < e), None)
+    if index is None:
+        return ""
+    first = last = index
+    if word in MODIFIERS:
+        while last + 1 < len(words) and last - index < 2:
+            last += 1
+            tags = {base_tag(t.tag) for t in tokenize(draft[words[last][0] : words[last][1]])}
+            if tags & {"VA", "VV", "XSA", "XSV", "VCP"}:
+                break
+    elif word in FUNCTION_WORDS and word != "것 같다":
+        last = min(index + 1, len(words) - 1)
+    else:  # the expression is the predicate or a noun: take the word before it too
+        first = max(index - 1, 0)
+        if word == "것 같다":
+            last = min(index + 1, len(words) - 1)
+    return draft[words[first][0] : words[last][1]]
+
+
+def target_phrases(draft: str, findings: dict) -> list:
+    """Up to three phrases worth a better expression, content phrases first."""
+    ranked = []
+    for item in findings["items"]:
+        word = item["expression"]
+        if word in FUNCTION_WORDS:
+            continue
+        rank = 0 if word in MODIFIERS else 1 if item["type"] == "slang" else 2
+        start = item["positions"][0][0]
+        ranked.append((rank, start, word))
+    targets = []
+    for _, start, word in sorted(ranked):
+        phrase = _phrase_around(draft, start, word)
+        if phrase and all(phrase != t["phrase"] for t in targets):
+            targets.append({"word": word, "phrase": phrase})
+    return targets[:MAX_TARGETS]
+
+
 def drop_options(phrases: list, draft: str, findings: dict) -> list:
-    """For 일상: the filler in each phrase that could simply be left out."""
-    drops = []
+    """For 일상: what could simply be left out.
+
+    `phrases` are the ones with suggestions. Every other filler gets the hint on its own phrase.
+    """
+    drops, covered = [], set()
     for phrase in phrases:
         for word in overused_in_phrase(phrase, draft, findings):
             drop = {"word": word, "phrase": phrase}
             if word in DROPPABLE and drop not in drops:
                 drops.append(drop)
-    return drops
+                covered.add(word)
+    for item in findings["items"]:
+        word = item["expression"]
+        if word in DROPPABLE and word not in covered:
+            phrase = _phrase_around(draft, item["positions"][0][0], word)
+            drops.append({"word": word, "phrase": phrase})
+    return sorted(drops, key=lambda d: draft.find(d["phrase"]))

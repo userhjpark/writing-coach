@@ -6,7 +6,8 @@ import json
 
 from coach.agent import prompts
 from coach.agent.guard import check_message
-from coach.agent.levels import HIGHER, check_option, drop_options, usable_levels
+from coach.agent.levels import (HIGHER, check_option, drop_options, target_phrases,
+                                usable_levels)
 from coach.agent.model import ModelError
 from coach.metrics.overused import listed_expressions
 from coach.tools import ask_question, search_dictionary
@@ -54,13 +55,19 @@ def parse_calls(message: dict) -> list:
     return calls
 
 
-def _run(model, messages, schemas_for_round, handle, step, log) -> dict | None:
+def new_click(model):
+    """Each stage is one button press, which has its own call limit."""
+    getattr(model, "new_click", lambda: None)()
+
+
+def _run(model, messages, schemas_for_round, handle, step, log, closing=lambda: "") -> dict | None:
     """Call the model until `handle` returns a final result. None if it never does."""
     for number in range(1, MAX_ROUNDS + 1):
         schemas = schemas_for_round(number)
         allowed = {s["function"]["name"] for s in schemas}
-        if allowed == {"suggest_expressions"} and messages[-1].get("content") != CHOOSE_NOW:
-            messages.append({"role": "user", "content": CHOOSE_NOW})
+        if (allowed == {"suggest_expressions"}
+                and not str(messages[-1].get("content")).startswith(CHOOSE_NOW)):
+            messages.append({"role": "user", "content": CHOOSE_NOW + closing()})
         message = model.complete(messages, schemas)
         calls = parse_calls(message)
         if not calls:
@@ -87,6 +94,7 @@ def _run(model, messages, schemas_for_round, handle, step, log) -> dict | None:
 
 def question_stage(model, draft: str, findings: dict, log) -> dict:
     log.add("find_overused", "detected", findings["reason"])
+    new_click(model)
     messages = [
         {"role": "system", "content": prompts.QUESTION},
         {"role": "user", "content": prompts.wrap("writing", draft)},
@@ -117,12 +125,21 @@ def question_stage(model, draft: str, findings: dict, log) -> dict:
 
 def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str, log) -> dict:
     expressions = [i["expression"] for i in findings["items"]]
+    targets = target_phrases(draft, findings)
+    hints = drop_options([], draft, findings)
+    if expressions and not targets:
+        log.add("suggest_expressions", "skipped",
+                "Only function words were found, so there is no expression to look up.")
+        return {"suggestions": [], "drops": hints, "error": None}
+    new_click(model)
     messages = [
         {"role": "system", "content": prompts.suggestion()},
         {"role": "user", "content": "\n".join([
             prompts.wrap("writing", draft),
             prompts.wrap("answer", answer),
-            "코드가 찾은 유행어·반복 표현: " + (", ".join(expressions) or "없음"),
+            "바꿀 구절 (중요한 순서). 괄호 안의 말 자체가 아니라 구절 전체의 뜻을 나타내는 말을 검색한다:",
+            prompts.wrap("phrases", "\n".join(
+                f"- {t['phrase']} ({t['word']})" for t in targets) or "없음"),
         ])},
     ]
     found = {}  # target_code -> dictionary entry; only these can be suggested
@@ -143,6 +160,12 @@ def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str,
         phrases = list(dict.fromkeys(o["replaces"] for o in kept))
         return {"suggestions": kept, "drops": drop_options(phrases, draft, findings)}
 
+    def choices() -> str:
+        """The only codes that can be submitted, so the model does not make any up."""
+        lines = [f"{code} {e['headword']} ({', '.join(usable_levels(e))})"
+                 for code, e in found.items() if usable_levels(e)]
+        return "\n고를 수 있는 target_code:\n" + "\n".join(lines) if lines else ""
+
     def handle(name, args):
         reason = safe_reason(args.get("reason"), draft)
         if not str(args.get("reason") or "").strip():
@@ -150,6 +173,11 @@ def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str,
             return {"error": "A reason is required."}, None
         if name == "search_dictionary":
             query = str(args.get("query", ""))
+            if query.strip() in overused:
+                log.add(name, "rejected", "The query was an overused word itself, not the "
+                                          "meaning of its phrase.")
+                return {"error": "그 말 자체는 검색하지 않습니다. 구절의 뜻(예: 피곤하다, 맛있다)을 "
+                                 "나타내는 다른 말이나 관용구를 검색하세요."}, None
             if len(query) > MAX_QUERY:
                 log.add(name, "rejected", "The query was a sentence, not an expression.")
                 return {"error": "Search for a word or a short expression."}, None
@@ -172,7 +200,7 @@ def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str,
 
         wanted = args.get("suggestions")
         wanted = wanted if isinstance(wanted, list) else []
-        chosen, problems = dict(held), []
+        chosen = dict(held)
         for item in wanted:
             if not isinstance(item, dict):
                 continue
@@ -184,21 +212,16 @@ def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str,
                 problem = check_option(found[code], level, phrase, draft, findings)
             if problem:
                 log.add(name, "rejected", problem, target_code=code, level=str(level))
-                problems.append({"target_code": code, "problem": problem})
                 continue
             chosen[(code, phrase)] = {**found[code], "level": level, "replaces": phrase}
 
-        # A phrase is shown only if it has an option above 일상.
+        # Phrases without an option above 일상 are left out; the rest are kept as they are.
         upgraded = {o["replaces"] for o in chosen.values() if o["level"] in HIGHER}
-        plain_only = {o["replaces"] for o in chosen.values()} - upgraded
         last = rounds["now"] == MAX_ROUNDS
-        if wanted and not last and (plain_only or not upgraded):
-            log.add(name, "rejected", "Every phrase needs a 어른스럽게 or 멋드러지게 option.")
-            return {"error": "Every phrase needs at least one valid 어른스럽게 or 멋드러지게 "
-                             "option. Submit the whole list again.",
-                    "problems": problems, "phrases_missing_one": sorted(plain_only)}, None
         if wanted and not upgraded:
-            return {"error": "No valid 어른스럽게 or 멋드러지게 option."}, None
+            log.add(name, "rejected", "No valid 어른스럽게 or 멋드러지게 option for any phrase.")
+            return {"error": "No valid 어른스럽게 or 멋드러지게 option. Use only the listed "
+                             "target_code values, at a level they are usable for."}, None
 
         fancy = {o["replaces"] for o in chosen.values() if o["level"] == "멋드러지게"}
         used = {o["target_code"] for o in chosen.values()}
@@ -225,16 +248,16 @@ def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str,
         return [search_dictionary.SCHEMA, SUGGEST_SCHEMA]
 
     try:
-        result = _run(model, messages, schemas, handle, "suggest_expressions", log)
+        result = _run(model, messages, schemas, handle, "suggest_expressions", log, choices)
     except ModelError as error:
         log.add("suggest_expressions", "failed", str(error))
         if not held:
-            return {"suggestions": [], "drops": [], "error": str(error)}
+            return {"suggestions": [], "drops": hints, "error": str(error)}
         result = None
     if result is None and held:
         result = finish(held, "No 멋드러지게 option followed, so the earlier choices are shown.")
     if result is None:
         log.add("suggest_expressions", "gave up", "No valid suggestion within three rounds.")
-        return {"suggestions": [], "drops": [],
+        return {"suggestions": [], "drops": hints,
                 "error": "더 나은 표현을 사전에서 찾지 못했어요. 다시 눌러 보세요."}
     return {**result, "error": None}
