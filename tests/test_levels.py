@@ -6,6 +6,7 @@ from fakes import FakeModel, Response, call
 
 from coach.agent.log import DecisionLog
 from coach.agent.loop import suggestion_stage
+from coach.agent.model import ModelError
 from coach.agent.prompts import LEVELS
 from coach.dictionary.client import DictionaryClient
 from coach.metrics.overused import find_overused
@@ -138,7 +139,7 @@ def test_an_everyday_idiom_can_be_offered_below_the_top_level(level):
     options = [option("발이 넓다", level)]
     if level == "일상":  # a phrase still needs an option above 일상
         options.append(option("흡족하다", "어른스럽게"))
-    result, _ = run(ALL, suggest(*options))
+    result, _ = run(ALL, suggest(*options), suggest(*options))
     assert ("발이 넓다", level) in shown(result)
 
 
@@ -163,3 +164,38 @@ def test_search_stays_open_while_nothing_fits_above_casual():
                    suggest(option("녹초가 되다", "멋드러지게")))
     assert "search_dictionary" in model.requests[1]["tools"]
     assert model.requests[2]["tools"] == ["suggest_expressions"]
+
+
+GROWN_UP = option("기진맥진하다", "어른스럽게")
+FANCY = option("녹초가 되다", "멋드러지게")
+BOTH = {("기진맥진하다", "어른스럽게"), ("녹초가 되다", "멋드러지게")}
+
+
+def test_a_missing_fancy_option_is_asked_for_when_the_dictionary_has_one():
+    result, model = run(ALL, suggest(GROWN_UP), suggest(GROWN_UP, FANCY))
+    assert shown(result) == BOTH
+    asked = model.requests[2]["messages"][-2:]
+    assert any("녹초가 되다" in m["content"] and "멋드러지게" in m["content"] for m in asked)
+
+
+def test_options_already_chosen_are_kept_when_only_the_new_one_is_sent():
+    result, _ = run(ALL, suggest(GROWN_UP), suggest(FANCY))
+    assert shown(result) == BOTH
+
+
+@pytest.mark.parametrize("second_reply", [
+    suggest(GROWN_UP),                              # the model says none of them fits
+    suggest(),
+    {"role": "assistant", "content": "없어요"},        # no tool call
+    ModelError("down"),
+])
+def test_the_first_options_survive_if_no_fancy_one_follows(second_reply):
+    result, model = run(ALL, suggest(GROWN_UP), second_reply)
+    assert shown(result) == {("기진맥진하다", "어른스럽게")}
+    assert result["error"] is None and len(model.requests) == 3
+
+
+def test_no_extra_request_when_the_dictionary_has_no_idiom():
+    result, model = run(search(("기진맥진하다", "word")), suggest(GROWN_UP), suggest(GROWN_UP))
+    # round 1 search, round 2 submit: done
+    assert len(model.requests) == 2 and shown(result) == {("기진맥진하다", "어른스럽게")}
