@@ -94,6 +94,9 @@ def test_whole_flow_from_draft_to_judgement(tmp_path):
     assert "발이 넓다" in texts(at)
     assert "사귀어 아는 사람이 많아" in texts(at)
     assert "빼도 뜻이 통하는지" in texts(at)
+    captions = [c.value for c in at.caption]
+    assert "내 글: 진짜 아무것도 하기 싫었다 → 이렇게 바꿔본다면?" in captions  # small and muted
+    assert any(m.value.startswith("### 발이 넓다") for m in at.markdown)  # the main item
 
     at.text_area(key="revised_input").input("내 친구는 발이 넓다.")
     at.button(key="judge").click().run()
@@ -137,3 +140,15 @@ def test_a_blocked_question_is_visible_and_a_fallback_is_asked(tmp_path):
     assert not at.exception
     assert "가장 전하고 싶은" in texts(at)
     assert "막힌 질문: '오늘은 몹시 지치는 하루였다'" in texts(at)
+
+
+def test_geot_gatda_shows_a_question_and_no_other_sentence(tmp_path):
+    services = fake_services(
+        tmp_path, call("ask_question", question="무엇을 보고 그렇게 생각했나요?", reason="근거"))
+    at = send(start(services), "자리가 없을 것 같았다.")
+    at.button(key="suggest").click().run()
+    assert not at.exception
+    assert "짐작이에요, 내 마음이에요? 내 마음이면 단정해서 써 봐도 돼요." in texts(at)
+    assert "빼도" not in texts(at)
+    assert "찾지 못했어요" not in texts(at)
+    assert "이렇게 바꿔본다면" not in texts(at)  # nothing to change it to

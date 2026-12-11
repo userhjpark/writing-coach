@@ -90,19 +90,19 @@ def test_phrases_without_a_higher_option_are_dropped_and_the_rest_kept_at_once()
         ("감칠맛이 나다", TASTY)]
     assert result["error"] is None
     hinted = {d["word"] for d in result["drops"]}
-    assert {"근데", "것 같다"} <= hinted
+    assert "것 같다" in hinted and "근데" not in hinted
 
 
 def test_function_words_alone_cost_no_model_call():
     result, model, _ = run(draft="근데 비가 올 것 같다.")
     assert model.requests == [] and result["error"] is None
-    assert {d["word"] for d in result["drops"]} == {"근데", "것 같다"}
+    assert {d["word"] for d in result["drops"]} == {"것 같다"}
 
 
 def test_hints_are_still_given_when_the_model_fails():
     useless = suggest(("999", "어른스럽게", WAIT))
     result, _, _ = run(GOOD_SEARCH, useless, useless)
-    assert result["error"] and {"근데", "것 같다"} <= {d["word"] for d in result["drops"]}
+    assert result["error"] and "것 같다" in {d["word"] for d in result["drops"]}
 
 
 def test_the_model_is_told_which_codes_it_can_choose():

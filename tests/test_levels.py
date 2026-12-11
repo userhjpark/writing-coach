@@ -4,6 +4,7 @@ import json
 import pytest
 from fakes import FakeModel, Response, call
 
+from coach.agent.levels import drop_options, hint_text
 from coach.agent.log import DecisionLog
 from coach.agent.loop import suggestion_stage
 from coach.agent.model import ModelError
@@ -54,6 +55,10 @@ def run(*replies, draft=DRAFT, log=None):
     result = suggestion_stage(model, DictionaryClient("k", get=get), draft, find_overused(draft),
                               "", log or DecisionLog())
     return result, model
+
+
+def drops_for(draft):
+    return drop_options([], draft, find_overused(draft))
 
 
 def shown(result):
@@ -115,7 +120,7 @@ def test_a_phrase_without_a_higher_option_is_left_out():
 def test_dropping_the_word_is_offered_by_code():
     result, _ = run(ALL, suggest(option("녹초가 되다", "멋드러지게")))
     assert result["drops"][0] == {"word": "진짜", "phrase": TIRED}
-    assert [d["word"] for d in result["drops"]] == ["진짜", "근데", "너무"]
+    assert [d["word"] for d in result["drops"]] == ["진짜", "너무"]
 
 
 def test_the_model_is_told_the_new_strategy():
@@ -200,3 +205,20 @@ def test_no_extra_request_when_the_dictionary_has_no_idiom():
     result, model = run(search(("기진맥진하다", "word")), suggest(GROWN_UP), suggest(GROWN_UP))
     # round 1 search, round 2 submit: done
     assert len(model.requests) == 2 and shown(result) == {("기진맥진하다", "어른스럽게")}
+
+
+@pytest.mark.parametrize("word", ["진짜", "너무", "완전", "되게"])
+def test_only_intensifiers_get_the_drop_hint(word):
+    assert "빼도" in hint_text(word)
+    assert [d["word"] for d in drops_for(f"{word} 좋았다.")] == [word]
+
+
+@pytest.mark.parametrize("draft", ["근데 비가 왔다.", "그냥 집에 갔다.", "약간 추웠다."])
+def test_other_words_get_no_hint(draft):
+    assert drops_for(draft) == []
+
+
+def test_geot_gatda_asks_instead_of_dropping():
+    (drop,) = drops_for("자리가 없을 것 같았다.")
+    assert hint_text(drop["word"]) == (
+        "짐작이에요, 내 마음이에요? 내 마음이면 단정해서 써 봐도 돼요.")
