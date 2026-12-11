@@ -152,3 +152,76 @@ def test_geot_gatda_shows_a_question_and_no_other_sentence(tmp_path):
     assert "빼도" not in texts(at)
     assert "찾지 못했어요" not in texts(at)
     assert "이렇게 바꿔본다면" not in texts(at)  # nothing to change it to
+
+
+def boxes(at):
+    """The text inside each bordered box."""
+    found = []
+
+    def inside(node):
+        values = [str(node.value)] if hasattr(node, "value") and not hasattr(node, "children") else []
+        for child in getattr(node, "children", {}).values():
+            values += inside(child)
+        return values
+
+    def walk(node):
+        if getattr(node, "type", "") == "flex_container" and node.proto.flex_container.border:
+            found.append("\n".join(inside(node)))
+            return
+        for child in getattr(node, "children", {}).values():
+            walk(child)
+
+    walk(at.main)
+    return found
+
+
+def two_phrase_services(tmp_path, *more):
+    return fake_services(
+        tmp_path,
+        call("ask_question", question="무엇이 가장 힘들었나요?", reason="이유가 없다"),
+        call("search_dictionary", query="발이 넓다", kind="idiom", reason="확인"),
+        call("suggest_expressions", reason="맞다", suggestions=[
+            {"target_code": "603249", "level": "멋드러지게",
+             "replaces": "진짜 아무것도 하기 싫었다"}]),
+        *more,
+    )
+
+
+def suggested(tmp_path, *more):
+    services = two_phrase_services(tmp_path, *more)
+    at = send(start(services))
+    at.button(key="suggest").click().run()
+    assert not at.exception
+    return at, services
+
+
+def test_each_phrase_has_its_own_box_with_its_hint_and_suggestions(tmp_path):
+    at, _ = suggested(tmp_path)
+    first, second = boxes(at)  # in the order of the text
+    assert first.startswith("내 글: 너무 피곤했다")
+    assert "‘너무’ 빼도" in first and "발이 넓다" not in first
+    assert second.startswith("내 글: 진짜 아무것도 하기 싫었다")
+    assert "‘진짜’ 빼도" in second and "발이 넓다" in second and "뜻:" in second
+
+
+def test_the_rewrite_box_starts_with_my_own_sentence(tmp_path):
+    at, _ = suggested(tmp_path)
+    assert at.text_area(key="revised_input").value == "진짜 아무것도 하기 싫었다."
+
+
+def test_judging_it_unchanged_costs_no_model_call(tmp_path):
+    at, services = suggested(tmp_path)
+    calls = len(services.model.requests)
+    at.button(key="judge").click().run()
+    assert not at.exception
+    assert "아직 고른 표현을 쓰지 않았어요" in texts(at)
+    assert len(services.model.requests) == calls
+    assert "revised" not in services.store.entries()[0]
+
+
+def test_my_edit_is_kept_when_i_ask_for_a_judgement(tmp_path):
+    at, _ = suggested(tmp_path, call("report_judgement", natural=True, reason="좋아요."))
+    at.text_area(key="revised_input").input("아무것도 하기 싫을 만큼 지쳤다.")
+    at.button(key="judge").click().run()
+    assert at.text_area(key="revised_input").value == "아무것도 하기 싫을 만큼 지쳤다."
+    assert "좋아요." in texts(at)
