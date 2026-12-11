@@ -1,7 +1,15 @@
-"""The Streamlit app starts, and a submitted draft is not written to disk."""
+"""The Streamlit page: the whole flow with a fake model, and what gets written to disk."""
+import os
 from pathlib import Path
 
+from fakes import FakeDictionaryHTTP, FakeModel, call
 from streamlit.testing.v1 import AppTest
+
+from coach.agent.log import DecisionLog
+from coach.config import Settings
+from coach.dictionary.client import DictionaryClient
+from coach.services import Services, build_services
+from coach.tools.save_record import RecordStore
 
 ROOT = Path(__file__).resolve().parent.parent
 APP = str(ROOT / "app.py")
@@ -11,31 +19,110 @@ DRAFT = "오늘 진짜 너무 피곤했다. 진짜 아무것도 하기 싫었다
 def snapshot(root: Path) -> dict:
     skip = {".git", ".venv", ".pytest_cache", "my_writing", "__pycache__"}
     files = {}
-    for path in root.rglob("*"):
-        if path.is_file() and not skip.intersection(path.relative_to(root).parts):
+    for folder, subfolders, names in os.walk(root):
+        subfolders[:] = [d for d in subfolders if d not in skip]  # never walk into them
+        for name in names:
+            path = Path(folder) / name
             files[path] = path.stat().st_mtime_ns
     return files
 
 
+def start(services=None):
+    at = AppTest.from_file(APP, default_timeout=60)
+    if services:
+        at.session_state["services"] = services
+    return at.run()
+
+
+def send(at, draft=DRAFT):
+    at.text_area(key="draft_input").input(draft)
+    return at.button(key="send").click().run()
+
+
+def fake_services(tmp_path, *replies):
+    return Services(
+        model=FakeModel(*replies),
+        dictionary=DictionaryClient("k", cache_dir=None, get=FakeDictionaryHTTP()),
+        store=RecordStore(tmp_path, enabled=True),
+        log=DecisionLog(),
+    )
+
+
+def texts(at):
+    kinds = (at.markdown, at.text, at.info, at.success, at.warning, at.error, at.caption,
+             at.subheader)
+    return "\n".join(str(e.value) for kind in kinds for e in kind)
+
+
 def test_app_starts_without_errors():
-    at = AppTest.from_file(APP).run(timeout=30)
+    at = start()
     assert not at.exception
     assert at.title
 
 
-def test_submitted_draft_is_kept_only_in_the_session():
+def test_without_a_model_only_detection_runs_and_nothing_is_written():
     before = snapshot(ROOT)
-    at = AppTest.from_file(APP).run(timeout=30)
-    at.text_area[0].input(DRAFT)
-    at.button[0].click().run(timeout=30)
+    at = send(start())
     assert not at.exception
     assert at.session_state["draft"] == DRAFT
+    assert "어절 수: 8" in texts(at) and "진짜" in texts(at)
     assert snapshot(ROOT) == before
 
 
-def test_submitted_draft_shows_eojeol_count_from_kiwipiepy():
-    at = AppTest.from_file(APP).run(timeout=60)
-    at.text_area[0].input(DRAFT)
-    at.button[0].click().run(timeout=60)
+def test_deployed_app_has_no_model_and_saves_nothing():
+    services = build_services(Settings("k", "k", source="secrets", save_records=False))
+    assert services.model is None and not services.store.enabled and services.log.path is None
+
+
+def test_whole_flow_from_draft_to_judgement(tmp_path):
+    services = fake_services(
+        tmp_path,
+        call("ask_question", question="무엇이 가장 힘들었나요?", reason="이유가 없다"),
+        call("search_dictionary", query="발이 넓다", kind="idiom", reason="확인"),
+        call("suggest_expressions", reason="맞다",
+             suggestions=[{"target_code": "603249", "level": "일상"}]),
+        call("report_judgement", natural=True, reason="자연스러워요."),
+    )
+    at = send(start(services))
+    assert "무엇이 가장 힘들었나요?" in texts(at)
+    (record,) = services.store.entries()
+    assert record["draft"] == DRAFT  # saved before any suggestion
+
+    at.text_area(key="answer_input").input("과제가 많았어요.")
+    at.button(key="suggest").click().run()
+    assert "발이 넓다" in texts(at)
+    assert "사귀어 아는 사람이 많아" in texts(at)
+
+    at.text_area(key="revised_input").input("내 친구는 발이 넓다.")
+    at.button(key="judge").click().run()
     assert not at.exception
-    assert any("어절 수: 8" in m.value for m in at.markdown)
+    assert "자연스러워요." in texts(at)
+    record = services.store.load(record["id"])
+    assert record["draft"] == DRAFT and record["revised"] == "내 친구는 발이 넓다."
+    assert record["judgement"]["natural"] is True
+
+
+def test_sending_the_same_draft_again_saves_it_once(tmp_path):
+    question = call("ask_question", question="무엇이 힘들었나요?", reason="이유가 없다")
+    services = fake_services(tmp_path, question, question)
+    send(send(start(services)))
+    assert len(services.store.entries()) == 1
+
+
+def test_own_prompt_is_saved_with_the_draft(tmp_path):
+    services = fake_services(
+        tmp_path, call("ask_question", question="무엇이 힘들었나요?", reason="이유가 없다"))
+    at = start(services)
+    at.text_input(key="own_prompt").input("내가 정한 글감")
+    send(at)
+    assert services.store.entries()[0]["prompt_text"] == "내가 정한 글감"
+
+
+def test_missing_prompt_file_shows_a_message(tmp_path, monkeypatch):
+    from coach.tools import pick_prompt
+
+    monkeypatch.setattr(pick_prompt.pick_prompt, "__defaults__", (None, tmp_path / "none.json"))
+    at = start(fake_services(tmp_path))
+    at.button(key="pick").click().run()
+    assert not at.exception
+    assert "직접 입력" in texts(at)

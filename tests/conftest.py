@@ -17,3 +17,14 @@ def no_network(monkeypatch):
 
     monkeypatch.setattr(socket.socket, "connect", refuse)
     monkeypatch.setattr(socket, "create_connection", refuse)
+
+
+@pytest.fixture(autouse=True)
+def no_real_settings(monkeypatch):
+    """The app never loads the real .env during tests; tests that need services inject fakes."""
+    from coach import config
+
+    def refuse(*args, **kwargs):
+        raise config.ConfigError("Tests do not read real keys.")
+
+    monkeypatch.setattr(config, "load_settings", refuse)
