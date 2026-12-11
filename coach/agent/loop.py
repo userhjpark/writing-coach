@@ -14,6 +14,8 @@ from coach.tools import ask_question, search_dictionary
 MAX_ROUNDS = 3
 LEVEL_NAMES = ["일상", "어른스럽게", "멋드러지게"]
 MAX_QUERY = 30
+CHOOSE_NOW = ("검색은 끝났습니다. 지금까지의 검색 결과에서 골라 suggest_expressions를 호출하세요. "
+              "search_dictionary는 더 이상 쓸 수 없습니다.")
 
 SUGGEST_SCHEMA = {"type": "function", "function": {
     "name": "suggest_expressions",
@@ -57,6 +59,8 @@ def _run(model, messages, schemas_for_round, handle, step, log) -> dict | None:
     for number in range(1, MAX_ROUNDS + 1):
         schemas = schemas_for_round(number)
         allowed = {s["function"]["name"] for s in schemas}
+        if allowed == {"suggest_expressions"} and messages[-1].get("content") != CHOOSE_NOW:
+            messages.append({"role": "user", "content": CHOOSE_NOW})
         message = model.complete(messages, schemas)
         calls = parse_calls(message)
         if not calls:
@@ -192,7 +196,9 @@ def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str,
 
     def schemas(number):
         rounds["now"] = number
-        if number == MAX_ROUNDS:
+        # The model tends to keep searching, so stop once it has something to choose from.
+        enough = any(HIGHER & set(usable_levels(entry)) for entry in found.values())
+        if number == MAX_ROUNDS or enough:
             return [SUGGEST_SCHEMA]
         return [search_dictionary.SCHEMA, SUGGEST_SCHEMA]
 
