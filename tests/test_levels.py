@@ -148,3 +148,18 @@ def test_levels_md_is_the_reference_for_choosing_levels():
     assert LEVELS.read_text(encoding="utf-8") in system
     assert "수준을 고르는 기준" in system
     assert "위 규칙을 따른다" not in system  # nothing overrides the reference
+
+
+def test_search_closes_once_there_is_something_to_choose_above_casual():
+    _, model = run(ALL, suggest(option("녹초가 되다", "멋드러지게")))
+    second = model.requests[1]
+    assert second["tools"] == ["suggest_expressions"]
+    last = second["messages"][-1]
+    assert last["role"] == "user" and "suggest_expressions" in last["content"]
+
+
+def test_search_stays_open_while_nothing_fits_above_casual():
+    _, model = run(search(("정말", "word")), search(("녹초가 되다", "idiom")),
+                   suggest(option("녹초가 되다", "멋드러지게")))
+    assert "search_dictionary" in model.requests[1]["tools"]
+    assert model.requests[2]["tools"] == ["suggest_expressions"]
