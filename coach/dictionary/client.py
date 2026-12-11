@@ -6,10 +6,15 @@ import requests
 
 from coach.dictionary.headword import display_headword, variants
 from coach.dictionary.parse import parse_search, parse_view
+from coach.metrics.morph import tokenize
 
 BASE = "https://opendict.korean.go.kr/api"
 KINDS = ("word", "idiom", "proverb")
 MAX_SENSES = 4  # view requests per search
+
+
+def _content(text: str) -> list:
+    return [t.form for t in tokenize(text) if t.tag[:1] in {"N", "V", "X", "M"}]
 
 
 class DictionaryError(RuntimeError):
@@ -45,16 +50,32 @@ class DictionaryClient:
             (self._cache_dir / cache_name).write_text(response.text, encoding="utf-8")
         return body
 
-    def search(self, query: str, kind: str) -> list:
+    def _hits(self, query: str, kind: str, **extra) -> list:
         digest = hashlib.sha256(query.encode()).hexdigest()[:12]
         body = self._request(
             "search",
             {"q": query, "advanced": "y", "type1": kind,
-             "method": "exact" if kind == "word" else "include"},
+             "method": "exact" if kind == "word" else "include", **extra},
             f"search_{kind}_{digest}.json",
         )
+        return parse_search(body)
+
+    def _find(self, query: str, kind: str) -> list:
+        hits = self._hits(query, kind)
+        if kind == "word" and not query.endswith("다"):
+            # An exact search for 기진맥진 finds only the noun, so try 기진맥진하다 too.
+            return self._hits(query + "하다", kind)[:2] + hits[:MAX_SENSES - 1]
+        if kind != "word" and not hits and " " in query:
+            # Whole idioms often match nothing: search the first word, closest headwords first.
+            words = _content(query)
+            if words:
+                hits = self._hits(words[0], kind, num=100)
+                hits.sort(key=lambda h: -len(set(words) & set(_content(display_headword(h[0])))))
+        return hits[:MAX_SENSES]
+
+    def search(self, query: str, kind: str) -> list:
         results = []
-        for raw, code in parse_search(body)[:MAX_SENSES]:
+        for raw, code in self._find(query, kind):
             view = parse_view(
                 self._request("view", {"method": "target_code", "q": code}, f"view_{code}.json")
             )

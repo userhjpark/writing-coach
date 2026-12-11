@@ -6,7 +6,7 @@ import json
 
 from coach.agent import prompts
 from coach.agent.guard import check_message
-from coach.agent.levels import HIGHER, check_option, drop_options
+from coach.agent.levels import HIGHER, check_option, drop_options, usable_levels
 from coach.agent.model import ModelError
 from coach.metrics.overused import listed_expressions
 from coach.tools import ask_question, search_dictionary
@@ -141,7 +141,9 @@ def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str,
             found.update({r["target_code"]: r for r in usable})
             log.add(name, "searched", reason, query=query,
                     results=len(usable), error=output["error"])
-            slim = [{k: r[k] for k in ("target_code", "kind", "headword", "definition", "examples")}
+            slim = [{**{k: r[k] for k in ("target_code", "kind", "headword", "definition",
+                                          "examples")},
+                     "usable_for": usable_levels(r)}
                     for r in usable]
             reply = {"results": slim, "error": output["error"]}
             if len(usable) < len(output["results"]):

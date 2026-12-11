@@ -84,6 +84,19 @@ def check_option(entry: dict, level: str, phrase: str, draft: str, findings: dic
     return None
 
 
+def usable_levels(entry: dict) -> list:
+    """The levels an entry can be offered at, whatever the phrase."""
+    if not entry["examples"]:
+        return []
+    levels = ["일상"]
+    if not set(entry["variants"]) & INTENSIFIERS:
+        if entry["kind"] == "word" and entry["headword"].endswith("다"):
+            levels.append("어른스럽게")
+        if entry["kind"] in {"idiom", "proverb"}:
+            levels.append("멋드러지게")
+    return levels
+
+
 def drop_options(phrases: list, draft: str, findings: dict) -> list:
     """For 일상: the filler in each phrase that could simply be left out."""
     drops = []

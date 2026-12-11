@@ -19,7 +19,8 @@ WORDS = {"정말": "1", "매우": "2", "기진맥진하다": "3", "녹초가 되
 def get(url, params, timeout):
     q = params["q"]
     if url.endswith("/search"):
-        return Response({"channel": {"item": [{"word": q, "sense": [{"target_code": WORDS[q]}]}]}})
+        items = [{"word": q, "sense": [{"target_code": WORDS[q]}]}] if q in WORDS else []
+        return Response({"channel": {"item": items}})
     examples = [] if q == WORDS["예문 없는 말"] else [{"example": "지어낸 예문"}]
     return Response({"channel": {"item": {"senseInfo": {
         "definition": "지어낸 뜻", "example_info": examples}}}})
