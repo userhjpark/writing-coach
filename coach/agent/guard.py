@@ -25,6 +25,11 @@ def _sentences(text: str) -> list:
     return [s.strip() for s in re.split(r"(?<=[.!?。])\s+|\n+", text) if s.strip()]
 
 
+def _normalized(text: str) -> str:
+    """Letters and digits only, so spacing and punctuation do not matter."""
+    return re.sub(r"[\W_]+", "", text)
+
+
 def _rephrases(sentence: str, draft: str) -> bool:
     mine = _words(sentence)
     for original in _sentences(draft):
@@ -42,7 +47,9 @@ def check_message(text: str, draft: str, allowed=()) -> str | None:
     if OFFERS.search(text):
         return "The text offers wording for the user."
     for quoted in QUOTED.findall(text):
-        if len(quoted.split()) >= 3 and quoted not in draft and quoted not in allowed:
+        # A changed, added, or removed word still fails: only spacing and punctuation may differ.
+        if (len(quoted.split()) >= 3 and _normalized(quoted) not in _normalized(draft)
+                and quoted not in allowed):
             return "The text quotes a sentence the user did not write."
     for sentence in _sentences(text):
         asks = sentence.endswith("?") and QUESTION_WORDS.search(sentence)

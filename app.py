@@ -126,8 +126,7 @@ if state.get("draft") and question:
     st.subheader("코치의 질문")
     if question["error"]:
         st.error(question["error"])
-    else:
-        st.info(question["question"])
+    st.info(question["question"])
     answer = st.text_area("내 대답", key="answer_input", max_chars=500)
     if st.button("표현 추천 받기", key="suggest"):
         state.pop("judgement", None)
@@ -202,3 +201,5 @@ if services.model and hasattr(services.model, "remaining_today"):
 with st.expander("코치의 판단 기록"):
     for entry in reversed(log.entries):
         st.text(f"{entry['step']} · {entry['decision']}: {entry['reason']}")
+        if entry.get("blocked_text"):
+            st.text(f"    막힌 질문: {entry['blocked_text']}")

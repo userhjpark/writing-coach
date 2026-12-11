@@ -15,6 +15,7 @@ from coach.tools import ask_question, search_dictionary
 MAX_ROUNDS = 3
 LEVEL_NAMES = ["일상", "어른스럽게", "멋드러지게"]
 MAX_QUERY = 30
+FALLBACK_QUESTION = "이 글에서 가장 전하고 싶은 마음은 무엇인가요?"
 CHOOSE_NOW = ("검색은 끝났습니다. 지금까지의 검색 결과에서 골라 suggest_expressions를 호출하세요. "
               "search_dictionary는 더 이상 쓸 수 없습니다.")
 
@@ -105,21 +106,23 @@ def question_stage(model, draft: str, findings: dict, log) -> dict:
             str(args.get("question", "")), str(args.get("about", "")),
             str(args.get("reason", "")), draft)
         if not result["ok"]:
-            log.add("ask_question", "rejected", result["error"])
+            log.add("ask_question", "rejected", result["error"],
+                    blocked_text=str(args.get("question", ""))[:200])
             return result, None
         log.add("ask_question", "asked", safe_reason(args["reason"], draft))
         return result, result
 
+    error = None
     try:
         result = _run(model, messages, lambda n: [ask_question.SCHEMA], handle,
                       "ask_question", log)
-    except ModelError as error:
-        log.add("ask_question", "failed", str(error))
-        return {"question": None, "about": "", "error": str(error)}
+    except ModelError as problem:
+        log.add("ask_question", "failed", str(problem))
+        result, error = None, str(problem)
     if result is None:
-        error = "코치가 쓸 만한 질문을 만들지 못했어요."
-        log.add("ask_question", "gave up", "No acceptable question within three rounds.")
-        return {"question": None, "about": "", "error": error}
+        log.add("ask_question", "fallback",
+                "No acceptable question from the model, so a fixed one without quotes is asked.")
+        return {"question": FALLBACK_QUESTION, "about": "", "error": error}
     return {"question": result["question"], "about": result["about"], "error": None}
 
 
