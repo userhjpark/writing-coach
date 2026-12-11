@@ -27,8 +27,11 @@ NEAR_SYNONYMS = {
     "살짝": {"조금", "다소", "약간"},
     "완전": {"완전히", "완전하다", "아주"},
 }
-# Fillers that a sentence usually survives without.
-DROPPABLE = {"진짜", "너무", "약간", "뭔가", "그냥", "살짝", "완전", "되게", "근데", "것 같다"}
+# Only intensifiers can be left out safely. Dropping 근데 can break the connection.
+DROPPABLE = {"진짜", "너무", "완전", "되게"}
+# Dropping 것 같다 can change the meaning (없을 것 같았다 is not 없었다), so ask instead.
+GUESS_QUESTION = "짐작이에요, 내 마음이에요? 내 마음이면 단정해서 써 봐도 돼요."
+HINTED = DROPPABLE | {"것 같다"}
 # These carry no content of their own, so no expression is searched for them.
 FUNCTION_WORDS = {"근데", "것 같다", "뭔가", "그냥", "헐"}
 # These strengthen what follows: the phrase runs up to the next verb or adjective.
@@ -155,21 +158,27 @@ def target_phrases(draft: str, findings: dict) -> list:
     return targets[:MAX_TARGETS]
 
 
-def drop_options(phrases: list, draft: str, findings: dict) -> list:
-    """For 일상: what could simply be left out.
+def hint_text(word: str) -> str:
+    if word == "것 같다":
+        return GUESS_QUESTION
+    return f"일상: ‘{word}’ 빼도 뜻이 통하는지 읽어 보세요."
 
-    `phrases` are the ones with suggestions. Every other filler gets the hint on its own phrase.
+
+def drop_options(phrases: list, draft: str, findings: dict) -> list:
+    """For 일상: the intensifiers to try leaving out, and each 것 같다 to think about.
+
+    `phrases` are the ones with suggestions. Other such words get the hint on their own phrase.
     """
     drops, covered = [], set()
     for phrase in phrases:
         for word in overused_in_phrase(phrase, draft, findings):
             drop = {"word": word, "phrase": phrase}
-            if word in DROPPABLE and drop not in drops:
+            if word in HINTED and drop not in drops:
                 drops.append(drop)
                 covered.add(word)
     for item in findings["items"]:
         word = item["expression"]
-        if word in DROPPABLE and word not in covered:
+        if word in HINTED and word not in covered:
             phrase = _phrase_around(draft, item["positions"][0][0], word)
             drops.append({"word": word, "phrase": phrase})
     return sorted(drops, key=lambda d: draft.find(d["phrase"]))

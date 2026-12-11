@@ -7,6 +7,7 @@ import html
 
 import streamlit as st
 
+from coach.agent.levels import hint_text
 from coach.agent.loop import question_stage, suggestion_stage
 from coach.dictionary.parse import display_example
 from coach.metrics.laughter import LaughterRule
@@ -141,29 +142,25 @@ if suggested:
     st.subheader("써 볼 만한 표현")
     if suggested["error"]:
         st.error(suggested["error"])
-    elif not suggested["suggestions"]:
+    elif not suggested["suggestions"] and not suggested["drops"]:
         st.info("이번에는 알맞은 표현을 찾지 못했어요.")
-
-    def drop_hint(drop):
-        return f"일상: ‘{drop['word']}’ 빼도 뜻이 통하는지 읽어 보세요."
-
     phrase = None
     for entry in suggested["suggestions"]:
         if entry["replaces"] != phrase:
             phrase = entry["replaces"]
-            st.markdown(f"#### “{phrase}”")
+            st.caption(f"내 글: {phrase} → 이렇게 바꿔본다면?")
             for drop in suggested["drops"]:
                 if drop["phrase"] == phrase:
-                    st.caption(drop_hint(drop))
-        st.markdown(f"**{entry['headword']}** · {entry['level']}")
+                    st.caption(hint_text(drop["word"]))
+        st.markdown(f"### {entry['headword']} :gray[· {entry['level']}]")
         st.text(f"뜻: {entry['definition']}")
         for example in entry["examples"][:2]:
             st.text(f"예문: {display_example(example)}")
     with_options = {e["replaces"] for e in suggested["suggestions"]}
     for drop in suggested["drops"]:
         if drop["phrase"] not in with_options:
-            st.markdown(f"#### “{drop['phrase']}”")
-            st.caption(drop_hint(drop))
+            st.caption(f"내 글: {drop['phrase']}")
+            st.caption(hint_text(drop["word"]))
     if suggested["suggestions"]:
         st.caption("뜻과 예문: 국립국어원 우리말샘")
 
