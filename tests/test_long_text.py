@@ -56,12 +56,10 @@ def test_the_text_has_six_overused_expressions():
     assert len(FINDINGS["items"]) == 6
 
 
-def test_content_phrases_come_first_and_function_words_are_not_targets():
+def test_slang_comes_first_and_function_words_are_not_targets():
     targets = target_phrases(DRAFT, FINDINGS)
-    assert [t["word"] for t in targets[:2]] == ["진짜", "너무"]
-    assert targets[0]["phrase"].startswith("진짜 오래")
-    assert targets[1]["phrase"] == TASTY
-    assert len(targets) <= 3
+    assert [t["word"] for t in targets] == ["레전드", "개꿀", "진짜"]
+    assert targets[2]["phrase"].startswith("진짜 오래")
     assert not {"근데", "것 같다"} & {t["word"] for t in targets}
 
 

@@ -244,3 +244,64 @@ def test_asking_for_suggestions_again_does_not_erase_my_edit(tmp_path):
     at.text_area(key="revised_input").input(DRAFT + " 푹 잤다.")
     at.button(key="suggest").click().run()
     assert at.text_area(key="revised_input").value == DRAFT + " 푹 잤다."
+
+
+SLANG_DRAFT = "마지막 공연은 진짜 레전드였다. 집에 와서 바로 잤다."
+
+
+def slang_page(tmp_path, answer="마지막 곡을 다 같이 불렀어요."):
+    services = fake_services(
+        tmp_path,
+        call("ask_question", question="무엇이 가장 좋았나요?", reason="이유가 없다"),
+        call("search_dictionary", query="발이 넓다", kind="idiom", reason="확인"),
+        call("suggest_expressions", reason="맞다", suggestions=[
+            {"target_code": "603249", "level": "멋드러지게", "replaces": "진짜 레전드였다"}]),
+    )
+    at = send(start(services), SLANG_DRAFT)
+    at.text_area(key="answer_input").input(answer)
+    at.button(key="suggest").click().run()
+    assert not at.exception
+    return at, services
+
+
+def test_my_answer_is_shown_above_the_rewrite_box_and_not_inserted(tmp_path):
+    at, _ = slang_page(tmp_path)
+    assert "**내 대답**" in [m.value for m in at.markdown]
+    assert "마지막 곡을 다 같이 불렀어요." in [t.value for t in at.text]
+    assert at.text_area(key="revised_input").value == SLANG_DRAFT
+
+
+def insert_toggle(at):
+    (toggle,) = [t for t in at.toggle if t.label == "넣어 보기"]
+    return toggle
+
+
+def test_the_toggle_puts_the_headword_in_brackets_and_takes_it_out_again(tmp_path):
+    at, services = slang_page(tmp_path)
+    insert_toggle(at).set_value(True).run()
+    assert not at.exception
+    inserted = "마지막 공연은 [발이 넓다]. 집에 와서 바로 잤다."
+    assert at.text_area(key="revised_input").value == inserted
+    assert any(">[발이 넓다]</mark>" in h.proto.body for h in at.get("html"))
+    insert_toggle(at).set_value(False).run()
+    assert at.text_area(key="revised_input").value == SLANG_DRAFT
+    assert not any("[발이 넓다]" in h.proto.body for h in at.get("html"))
+    assert services.store.entries()[0]["draft"] == SLANG_DRAFT
+
+
+def test_the_toggle_keeps_my_other_edits(tmp_path):
+    at, _ = slang_page(tmp_path)
+    at.text_area(key="revised_input").input(SLANG_DRAFT + " 꿈도 꿨다.").run()
+    insert_toggle(at).set_value(True).run()
+    insert_toggle(at).set_value(False).run()
+    assert at.text_area(key="revised_input").value == SLANG_DRAFT + " 꿈도 꿨다."
+
+
+def test_the_toggle_does_nothing_if_i_already_rewrote_the_phrase(tmp_path):
+    at, _ = slang_page(tmp_path)
+    mine = "마지막 공연은 잊지 못할 거다."
+    at.text_area(key="revised_input").input(mine).run()
+    insert_toggle(at).set_value(True).run()
+    assert not at.exception
+    assert at.text_area(key="revised_input").value == mine
+    assert insert_toggle(at).value is False
