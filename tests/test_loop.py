@@ -114,3 +114,33 @@ def test_every_decision_is_logged_with_a_reason():
     decisions = [e["decision"] for e in log.entries]
     assert {"rejected", "asked", "searched", "suggested"} <= set(decisions)
     assert all(e["reason"].strip() for e in log.entries)
+
+
+def one_word_dictionary(word):
+    """A made-up dictionary that answers every search with one headword."""
+    from fakes import Response
+
+    def get(url, params, timeout):
+        if url.endswith("/search"):
+            return Response({"channel": {"item": [{"word": word, "sense": [{"target_code": "1"}]}]}})
+        return Response({"channel": {"item": {"senseInfo": {"definition": "지어낸 뜻"}}}})
+
+    return DictionaryClient("k", get=get)
+
+
+@pytest.mark.parametrize("draft, word", [
+    ("진짜 좋았다. 근데 비가 왔다.", "진짜"),
+    ("진짜 좋았다. 근데 비가 왔다.", "근데"),
+    ("좋았다.", "너무"),  # on the slang list, even if not in this draft
+    ("공원에 갔다. 공원은 넓었다. 공원이 좋다.", "공원"),  # repeated in this draft
+])
+def test_an_overused_word_is_never_suggested_as_its_own_replacement(draft, word):
+    model = FakeModel(
+        call("search_dictionary", query=word, kind="word", reason="확인"),
+        call("suggest_expressions", reason="맞다",
+             suggestions=[{"target_code": "1", "level": "일상"}]),
+        call("suggest_expressions", reason="없다", suggestions=[]),
+    )
+    result = suggestion_stage(model, one_word_dictionary(word), draft, find_overused(draft),
+                              "", DecisionLog())
+    assert result["suggestions"] == []
