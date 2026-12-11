@@ -1,6 +1,4 @@
-"""One expression per phrase, helpful examples first, and rewriting from my own sentence."""
-import json
-
+"""One expression per phrase, and helpful examples first."""
 import pytest
 from fakes import FakeModel, Response, call
 
@@ -8,15 +6,11 @@ from coach.agent.log import DecisionLog
 from coach.agent.loop import suggestion_stage
 from coach.dictionary.client import DictionaryClient
 from coach.dictionary.parse import examples_for_display
-from coach.metrics.morph import sentence_containing
 from coach.metrics.overused import find_overused
-from coach.tools.judge_sentence import judge_sentence
 
 DRAFT = "점심에 간 식당은 음식이 너무 맛있어서 놀랐다.  저녁 공연은 진짜 좋았다!\n또 가고 싶다"
 TASTY, GOOD = "너무 맛있어서", "진짜 좋았다"
 WORDS = {"훌륭하다": "1", "감미롭다": "2"}
-ENTRY = {"target_code": "1", "headword": "훌륭하다", "variants": ["훌륭하다"],
-         "definition": "지어낸 뜻", "examples": [], "replaces": GOOD}
 
 
 def get(url, params, timeout):
@@ -86,33 +80,3 @@ def test_full_sentence_examples_come_first():
         "그는 어려운 형편에서도 아이들을 {훌륭하게} 키워 냈다.", "솜씨가 {훌륭하다}.",
         "{훌륭한} 작품.", "{훌륭한} 인물."]
     assert examples[0] == "{훌륭한} 작품."  # the stored order is untouched
-
-
-@pytest.mark.parametrize("phrase, sentence", [
-    (TASTY, "점심에 간 식당은 음식이 너무 맛있어서 놀랐다."),
-    (GOOD, "저녁 공연은 진짜 좋았다!"),
-    ("또 가고", "또 가고 싶다"),
-])
-def test_my_sentence_is_found_exactly_as_written(phrase, sentence):
-    assert sentence_containing(DRAFT, phrase) == sentence
-
-
-def test_a_missing_phrase_gives_nothing():
-    assert sentence_containing(DRAFT, "없는 말") == ""
-
-
-@pytest.mark.parametrize("revised", ["저녁 공연은 진짜 좋았다!", "  저녁 공연은  진짜 좋았다! "])
-def test_an_unchanged_sentence_is_not_sent_to_the_model(revised):
-    model, log = FakeModel(), DecisionLog()
-    result = judge_sentence(model, DRAFT, revised, ENTRY, log)
-    assert model.requests == []
-    assert result["unchanged"] and result["error"] is None and result["natural"] is None
-    assert "아직" in result["reason"]
-    assert log.entries[-1]["reason"]
-
-
-def test_a_changed_sentence_is_judged():
-    model = FakeModel(call("report_judgement", natural=True, reason="자연스러워요."))
-    result = judge_sentence(model, DRAFT, "저녁 공연은 훌륭했다!", ENTRY, DecisionLog())
-    assert len(model.requests) == 1 and not result.get("unchanged")
-    assert json.dumps(result)

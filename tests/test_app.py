@@ -82,7 +82,8 @@ def test_whole_flow_from_draft_to_judgement(tmp_path):
         call("suggest_expressions", reason="맞다",
              suggestions=[{"target_code": "603249", "level": "멋드러지게",
                            "replaces": "진짜 아무것도 하기 싫었다"}]),
-        call("report_judgement", natural=True, reason="자연스러워요."),
+        call("report_judgements", results=[
+            {"number": 1, "natural": True, "reason": "자연스러워요."}]),
     )
     at = send(start(services))
     assert "무엇이 가장 힘들었나요?" in texts(at)
@@ -98,13 +99,14 @@ def test_whole_flow_from_draft_to_judgement(tmp_path):
     assert "내 글: 진짜 아무것도 하기 싫었다 → 이렇게 바꿔본다면?" in captions  # small and muted
     assert any(m.value.startswith("### 발이 넓다") for m in at.markdown)  # the main item
 
-    at.text_area(key="revised_input").input("내 친구는 발이 넓다.")
+    revised = DRAFT.replace("진짜 아무것도 하기 싫었다.", "내 친구는 발이 넓다.")
+    at.text_area(key="revised_input").input(revised)
     at.button(key="judge").click().run()
     assert not at.exception
     assert "자연스러워요." in texts(at)
     record = services.store.load(record["id"])
-    assert record["draft"] == DRAFT and record["revised"] == "내 친구는 발이 넓다."
-    assert record["judgement"]["natural"] is True
+    assert record["draft"] == DRAFT and record["revised"] == revised
+    assert record["judgement"]["sentences"][0]["natural"] is True
 
 
 def test_sending_the_same_draft_again_saves_it_once(tmp_path):
@@ -204,9 +206,10 @@ def test_each_phrase_has_its_own_box_with_its_hint_and_suggestions(tmp_path):
     assert "‘진짜’ 빼도" in second and "발이 넓다" in second and "뜻:" in second
 
 
-def test_the_rewrite_box_starts_with_my_own_sentence(tmp_path):
+def test_the_rewrite_box_starts_with_my_whole_draft(tmp_path):
     at, _ = suggested(tmp_path)
-    assert at.text_area(key="revised_input").value == "진짜 아무것도 하기 싫었다."
+    assert at.text_area(key="revised_input").value == DRAFT
+    assert not at.selectbox  # one box for everything, nothing to pick first
 
 
 def test_judging_it_unchanged_costs_no_model_call(tmp_path):
@@ -214,14 +217,30 @@ def test_judging_it_unchanged_costs_no_model_call(tmp_path):
     calls = len(services.model.requests)
     at.button(key="judge").click().run()
     assert not at.exception
-    assert "아직 고른 표현을 쓰지 않았어요" in texts(at)
+    assert "아직 고친 곳이 없어요" in texts(at)
     assert len(services.model.requests) == calls
     assert "revised" not in services.store.entries()[0]
 
 
-def test_my_edit_is_kept_when_i_ask_for_a_judgement(tmp_path):
-    at, _ = suggested(tmp_path, call("report_judgement", natural=True, reason="좋아요."))
-    at.text_area(key="revised_input").input("아무것도 하기 싫을 만큼 지쳤다.")
+def test_the_revision_is_shown_with_changes_highlighted_and_saved_apart(tmp_path):
+    reply = call("report_judgements", results=[{"number": 1, "natural": True, "reason": "좋아요."}])
+    at, services = suggested(tmp_path, reply)
+    revised = DRAFT.replace("진짜 아무것도 하기 싫었다.", "손가락 하나 까딱하기 싫었다.")
+    at.text_area(key="revised_input").input(revised)
     at.button(key="judge").click().run()
-    assert at.text_area(key="revised_input").value == "아무것도 하기 싫을 만큼 지쳤다."
+    assert not at.exception
+    assert at.text_area(key="revised_input").value == revised  # my edit stays
+    shown = [h.proto.body for h in at.get("html")][-1]
+    assert ">손가락 하나 까딱하기 싫었다.</mark>" in shown
+    assert "오늘 진짜 너무 피곤했다." in shown and shown.count("<mark") == 1
     assert "좋아요." in texts(at)
+    record = services.store.entries()[0]
+    assert record["draft"] == DRAFT and record["revised"] == revised
+
+
+def test_asking_for_suggestions_again_does_not_erase_my_edit(tmp_path):
+    at, _ = suggested(
+        tmp_path, call("suggest_expressions", reason="없다", suggestions=[]))
+    at.text_area(key="revised_input").input(DRAFT + " 푹 잤다.")
+    at.button(key="suggest").click().run()
+    assert at.text_area(key="revised_input").value == DRAFT + " 푹 잤다."

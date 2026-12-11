@@ -2,11 +2,10 @@
 import json
 
 import pytest
-from fakes import FakeModel, call
 
 from coach.agent.log import DecisionLog
 from coach.tools.ask_question import ask_question
-from coach.tools.judge_sentence import expression_used, judge_sentence
+from coach.tools.judge_sentence import expression_used
 from coach.tools.pick_prompt import pick_prompt
 from coach.tools.save_record import RecordStore
 
@@ -64,28 +63,6 @@ def test_ask_question_needs_a_reason():
 ])
 def test_expression_use_is_checked_by_code(revised, used):
     assert expression_used(revised, ENTRY) is used
-
-
-def test_judge_sentence_returns_no_rewritten_sentence():
-    model = FakeModel(call("report_judgement", natural=True, reason="뜻에 맞게 썼어요.",
-                           question="", rewritten="내가 대신 쓴 문장"))
-    result = judge_sentence(model, "아는 사람이 많다.", "발이 넓다.", ENTRY, DecisionLog())
-    assert result["natural"] is True and result["expression_used"] is True
-    assert "내가 대신 쓴 문장" not in json.dumps(result, ensure_ascii=False)
-
-
-def test_judge_sentence_blocks_a_ghostwritten_reason():
-    model = FakeModel(call("report_judgement", natural=False,
-                           reason="이렇게 써 보세요: 그는 마당발이다.", question="그는 마당발이다."))
-    log = DecisionLog()
-    result = judge_sentence(model, "아는 사람이 많다.", "발이 넓은다.", ENTRY, log)
-    assert "마당발" not in json.dumps([result, log.entries], ensure_ascii=False)
-    assert result["question"].endswith("?")
-
-
-def test_judge_sentence_with_an_unusable_reply():
-    model = FakeModel({"role": "assistant", "content": "좋아요"})
-    assert judge_sentence(model, "a", "b", None, DecisionLog())["error"]
 
 
 def test_every_log_entry_needs_a_reason(tmp_path):
