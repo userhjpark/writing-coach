@@ -113,3 +113,32 @@ def test_api_errors_are_results_and_never_leak_the_key(tmp_path, get):
 @pytest.mark.parametrize("query, kind", [("", "word"), ("눈", "sentence")])
 def test_bad_arguments_are_results_too(tmp_path, query, kind):
     assert search_dictionary(client(tmp_path), query, kind)["error"]
+
+
+def made_up_dictionary(headwords):
+    """headwords: {query: [headword, ...]}. Every sense gets the same made-up meaning."""
+    codes = {}
+
+    def get(url, params, timeout):
+        if url.endswith("/search"):
+            items = [{"word": w, "sense": [{"target_code": str(codes.setdefault(w, len(codes) + 1))}]}
+                     for w in headwords.get(params["q"], [])]
+            return Response({"channel": {"item": items}})
+        return Response({"channel": {"item": {"senseInfo": {"definition": "지어낸 뜻"}}}})
+
+    return DictionaryClient("k", get=get)
+
+
+def headwords(result):
+    return [r["headword"] for r in result["results"]]
+
+
+def test_a_noun_search_also_finds_the_adjective_or_verb():
+    c = made_up_dictionary({"기진맥진": ["기진-맥진"], "기진맥진하다": ["기진맥진-하다"]})
+    assert headwords(search_dictionary(c, "기진맥진", "word")) == ["기진맥진하다", "기진맥진"]
+
+
+def test_a_full_idiom_with_no_match_is_searched_by_its_core_word():
+    others = [f"마음에 없는 말 {i}" for i in range(10)]
+    c = made_up_dictionary({"마음": [*others, "마음(이) 놓이다"]})
+    assert headwords(search_dictionary(c, "마음이 놓이다", "idiom"))[0] == "마음이 놓이다"

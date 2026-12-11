@@ -1,4 +1,6 @@
 """Suggestions work on phrases, and each level has its own kind of expression."""
+import json
+
 import pytest
 from fakes import FakeModel, Response, call
 
@@ -114,3 +116,13 @@ def test_the_model_is_told_the_new_strategy():
     _, model = run(ALL, suggest(option("녹초가 되다", "멋드러지게")))
     system = model.requests[0]["messages"][0]["content"]
     assert "구절" in system and "관용구" in system
+
+
+def test_search_results_tell_the_model_which_levels_they_fit():
+    _, model = run(ALL, suggest(option("녹초가 되다", "멋드러지게")))
+    replies = [json.loads(m["content"]) for m in model.requests[1]["messages"] if m["role"] == "tool"]
+    fits = {r["headword"]: r["usable_for"] for reply in replies for r in reply["results"]}
+    assert fits["녹초가 되다"] == ["일상", "멋드러지게"]
+    assert fits["기진맥진하다"] == ["일상", "어른스럽게"]
+    assert fits["정말"] == ["일상"]
+    assert fits["예문 없는 말"] == []
