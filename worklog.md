@@ -86,3 +86,4 @@
 
 ## 12/11
 - R3 now runs one round (30 calls) per day: 12/17 evening, 12/18, 12/19, because two rounds on 12/19 would exceed the 50-call free limit. I prepare the 30 items and commit my own judgments before round 1
+- Moved all 12/12 work to today and took 12/12 off: basic agent, find_overused, judge_r3.py, and baseline #4 (description), so the baseline period is 12/5–12/11. The R2 answer key is published only after scoring (the 12/6 hash shows it didn't change). Check the R1 count after the 12/13 session and run the coach on the 20 sample texts if short. Fallback drafts: 2 on 12/18, 1 early on 12/19, then R4 and the survey. Restored the note about using the coach for the 12/14 essay
