@@ -15,6 +15,8 @@ from dotenv import dotenv_values
 ROOT = Path(__file__).resolve().parent.parent
 DOTENV_PATH = ROOT / ".env"
 REQUIRED_KEYS = ("OPENROUTER_API_KEY", "OPENDICT_KEY")
+# Not yet checked against OpenRouter's list; override with AGENT_MODEL in .env.
+DEFAULT_AGENT_MODEL = "meta-llama/llama-3.3-70b-instruct:free"
 
 
 class ConfigError(RuntimeError):
@@ -27,6 +29,7 @@ class Settings:
     opendict_key: str = field(repr=False)
     source: str  # "secrets" (deployed) or "env" (local)
     save_records: bool
+    agent_model: str = DEFAULT_AGENT_MODEL
 
 
 def streamlit_secrets() -> dict:
@@ -65,4 +68,5 @@ def load_settings(
         opendict_key=str(values["OPENDICT_KEY"]),
         source="secrets" if deployed else "env",
         save_records=not deployed and str(values.get("SAVE_RECORDS")) == "1",
+        agent_model=str(values.get("AGENT_MODEL") or DEFAULT_AGENT_MODEL),
     )
