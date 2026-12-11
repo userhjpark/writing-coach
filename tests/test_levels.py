@@ -6,6 +6,7 @@ from fakes import FakeModel, Response, call
 
 from coach.agent.log import DecisionLog
 from coach.agent.loop import suggestion_stage
+from coach.agent.prompts import LEVELS
 from coach.dictionary.client import DictionaryClient
 from coach.metrics.overused import find_overused
 
@@ -13,7 +14,8 @@ DRAFT = "오늘 진짜 피곤했다. 근데 친구를 만나서 너무 좋았다
 TIRED, GOOD = "진짜 피곤했다", "너무 좋았다"
 # headword -> target_code (made-up dictionary; the search kind decides word or idiom)
 WORDS = {"정말": "1", "매우": "2", "기진맥진하다": "3", "녹초가 되다": "4", "그런데": "5",
-         "참되다": "6", "예문 없는 말": "7", "흡족하다": "8"}
+         "참되다": "6", "예문 없는 말": "7", "흡족하다": "8", "가는 날이 장날": "9",
+         "발이 넓다": "10"}
 
 
 def get(url, params, timeout):
@@ -42,7 +44,8 @@ def suggest(*options):
 
 
 ALL = search(("정말", "word"), ("매우", "word"), ("기진맥진하다", "word"), ("녹초가 되다", "idiom"),
-             ("그런데", "word"), ("참되다", "word"), ("예문 없는 말", "idiom"), ("흡족하다", "word"))
+             ("그런데", "word"), ("참되다", "word"), ("예문 없는 말", "idiom"), ("흡족하다", "word"),
+             ("가는 날이 장날", "proverb"), ("발이 넓다", "idiom"))
 
 
 def run(*replies, draft=DRAFT, log=None):
@@ -69,7 +72,7 @@ def test_all_three_levels_for_one_phrase():
     ("매우", "멋드러지게", GOOD),
     ("그런데", "어른스럽게", "근데 친구를 만나서"),  # near-synonym of the same word
     ("참되다", "어른스럽게", TIRED),         # near-synonym of 진짜, although an adjective
-    ("녹초가 되다", "어른스럽게", TIRED),     # 어른스럽게 is a single verb or adjective
+    ("가는 날이 장날", "어른스럽게", TIRED),  # proverbs are not for 어른스럽게
     ("기진맥진하다", "멋드러지게", TIRED),    # 멋드러지게 is an idiom or proverb
     ("예문 없는 말", "멋드러지게", TIRED),    # no dictionary example
 ])
@@ -123,7 +126,25 @@ def test_search_results_tell_the_model_which_levels_they_fit():
     _, model = run(ALL, suggest(option("녹초가 되다", "멋드러지게")))
     replies = [json.loads(m["content"]) for m in model.requests[1]["messages"] if m["role"] == "tool"]
     fits = {r["headword"]: r["usable_for"] for reply in replies for r in reply["results"]}
-    assert fits["녹초가 되다"] == ["일상", "멋드러지게"]
+    assert fits["녹초가 되다"] == ["일상", "어른스럽게", "멋드러지게"]
+    assert fits["가는 날이 장날"] == ["일상", "멋드러지게"]
     assert fits["기진맥진하다"] == ["일상", "어른스럽게"]
     assert fits["정말"] == ["일상"]
     assert fits["예문 없는 말"] == []
+
+
+@pytest.mark.parametrize("level", ["일상", "어른스럽게"])
+def test_an_everyday_idiom_can_be_offered_below_the_top_level(level):
+    options = [option("발이 넓다", level)]
+    if level == "일상":  # a phrase still needs an option above 일상
+        options.append(option("흡족하다", "어른스럽게"))
+    result, _ = run(ALL, suggest(*options))
+    assert ("발이 넓다", level) in shown(result)
+
+
+def test_levels_md_is_the_reference_for_choosing_levels():
+    _, model = run(ALL, suggest(option("녹초가 되다", "멋드러지게")))
+    system = model.requests[0]["messages"][0]["content"]
+    assert LEVELS.read_text(encoding="utf-8") in system
+    assert "수준을 고르는 기준" in system
+    assert "위 규칙을 따른다" not in system  # nothing overrides the reference
