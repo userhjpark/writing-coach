@@ -87,3 +87,7 @@
 ## 12/11
 - R3 now runs one round (30 calls) per day: 12/17 evening, 12/18, 12/19, because two rounds on 12/19 would exceed the 50-call free limit. I prepare the 30 items and commit my own judgments before round 1
 - Moved all 12/12 work to today and took 12/12 off: basic agent, find_overused, judge_r3.py, and baseline #4 (description), so the baseline period is 12/5–12/11. The R2 answer key is published only after scoring (the 12/6 hash shows it didn't change). Check the R1 count after the 12/13 session and run the coach on the 20 sample texts if short. Fallback drafts: 2 on 12/18, 1 early on 12/19, then R4 and the survey. Restored the note about using the coach for the 12/14 essay
+- Built the basic coach, tests first: find_overused, search_dictionary, the agent loop with its tools, and the Streamlit flow. 157 tests pass without network access. Not yet tried with the real model or dictionary
+- Spacing check on the chat-style sample posts (counts only): kiwipiepy splits unspaced text into nearly the same morphemes with or without spacing correction, so detection uses the original text. Eojeol counts do depend on spacing (2 vs. 33–41 per post), which matters for R4 if I write without spaces. posts.json was not used to change the slang list or detection rules
+- The model runs only in the local app; the deployed page only detects, so visitors cannot use up the daily quota
+- The default agent model ID is not yet checked against OpenRouter's list
