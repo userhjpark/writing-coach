@@ -11,10 +11,9 @@ from coach.agent.levels import hint_text
 from coach.agent.loop import question_stage, suggestion_stage
 from coach.dictionary.parse import display_example, examples_for_display
 from coach.metrics.laughter import LaughterRule
-from coach.metrics.morph import sentence_containing
 from coach.metrics.overused import find_overused
 from coach.services import build_services
-from coach.tools.judge_sentence import judge_sentence
+from coach.tools.judge_sentence import judge_revision
 from coach.tools.pick_prompt import pick_prompt
 
 LEVELS = ["일상", "어른스럽게", "멋드러지게"]
@@ -132,7 +131,6 @@ if state.get("draft") and question:
     answer = st.text_area("내 대답", key="answer_input", max_chars=500)
     if st.button("표현 추천 받기", key="suggest"):
         state.pop("judgement", None)
-        state.pop("prefilled", None)
         with st.spinner("사전에서 찾는 중..."):
             state["suggested"] = suggestion_stage(
                 services.model, services.dictionary, state["draft"], state["findings"],
@@ -163,41 +161,40 @@ if suggested:
     if suggested["suggestions"]:
         st.caption("뜻과 예문: 국립국어원 우리말샘")
 
-        st.subheader("직접 고쳐 써 보기")
-        by_name = {f"{e['headword']} ({e['target_code']})": e for e in suggested["suggestions"]}
-        chosen = by_name[st.selectbox("써 볼 표현", list(by_name), key="chosen")]
-        # Start from the user's own sentence, unchanged; they do the editing.
-        mine = sentence_containing(state["draft"], chosen["replaces"])
-        if state.get("prefilled") != mine or "revised_input" not in state:
-            state["revised_input"] = state["prefilled"] = mine
-            state.pop("judgement", None)
-        revised = st.text_area("고쳐 쓴 문장", key="revised_input", max_chars=2000)
-        if st.button("판정 받기", key="judge"):
-            if not revised.strip():
-                st.warning("먼저 문장을 써 주세요.")
-            else:
-                with st.spinner("읽어 보는 중..."):
-                    state["judgement"] = judge_sentence(
-                        services.model, state["draft"], revised, chosen, log)
-                if not (state["judgement"]["error"] or state["judgement"].get("unchanged")):
-                    save(revised=revised, judgement=state["judgement"])
+    st.subheader("직접 고쳐 써 보기")
+    # Starts as the user's own draft, exactly; nothing is ever inserted for them.
+    if state.get("prefilled") != state["draft"] or "revised_input" not in state:
+        state["revised_input"] = state["prefilled"] = state["draft"]
+    revised = st.text_area("고쳐 쓴 글", key="revised_input", height=200, max_chars=3000)
+    if st.button("판정 받기", key="judge"):
+        with st.spinner("읽어 보는 중..."):
+            state["judgement"] = judge_revision(
+                services.model, state["draft"], revised, suggested["suggestions"], log)
+        judged = state["judgement"]
+        if judged["sentences"] or judged["error"]:  # something was changed: keep it
+            save(revised=revised, judgement={"sentences": judged["sentences"]})
 
 judgement = state.get("judgement")
 if judgement:
     if judgement["error"]:
         st.error(judgement["error"])
-    elif judgement.get("unchanged"):
-        st.info(judgement["reason"])
+    elif not judgement["sentences"]:
+        st.info(judgement["message"])
     else:
-        if judgement["natural"]:
-            st.success("자연스러워요.")
-        else:
-            st.warning("조금 어색해요. 다시 써 볼까요?")
-        st.text(judgement["reason"])
-        if judgement["question"]:
-            st.info(judgement["question"])
-        if judgement["expression_used"] is False:
-            st.caption("고른 표현은 문장에서 찾지 못했어요.")
+        st.subheader("고친 글")
+        changes = [[c["start"], c["end"]] for c in judgement["sentences"]]
+        st.html(highlight(judgement["revised"], [{"type": "slang", "positions": changes}]))
+        for item in judgement["sentences"]:
+            with st.container(border=True):
+                st.text(item["sentence"])
+                if item["natural"] is True:
+                    st.success("자연스러워요.")
+                elif item["natural"] is False:
+                    st.warning("조금 어색해요. 다시 써 볼까요?")
+                st.text(item["reason"])
+                if item["question"]:
+                    st.info(item["question"])
+                st.caption("쓴 표현: " + (", ".join(item["used"]) or "없음"))
 
 if services.model and hasattr(services.model, "remaining_today"):
     st.caption(f"오늘 남은 모델 호출: {services.model.remaining_today()}번")

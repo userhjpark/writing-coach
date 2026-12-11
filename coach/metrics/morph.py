@@ -21,14 +21,3 @@ def base_tag(tag: str) -> str:
     """VA-I -> VA, VV-R -> VV."""
     return tag.split("-")[0]
 
-
-def sentence_containing(text: str, phrase: str) -> str:
-    """The sentence(s) of `text` that hold `phrase`, copied exactly. '' if it is not there."""
-    start = text.find(phrase) if phrase else -1
-    if start < 0:
-        return ""
-    end = start + len(phrase)
-    touching = [s for s in kiwi().split_into_sents(text) if s.start < end and s.end > start]
-    if not touching:
-        return ""
-    return text[touching[0].start : touching[-1].end].strip()
