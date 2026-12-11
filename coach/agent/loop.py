@@ -128,6 +128,20 @@ def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str,
     found = {}  # target_code -> dictionary entry; only these can be suggested
     overused = listed_expressions() | set(expressions)
     rounds = {"now": 0}
+    held = {}  # valid options kept while the model is asked for a 멋드러지게 one
+
+    def finish(chosen: dict, reason: str) -> dict:
+        """Only phrases with an option above 일상 are shown."""
+        upgraded = {o["replaces"] for o in chosen.values() if o["level"] in HIGHER}
+        if upgraded != {o["replaces"] for o in chosen.values()}:
+            log.add("suggest_expressions", "left out",
+                    "A phrase had only a 일상 option, which is not shown alone.")
+        kept = sorted((o for o in chosen.values() if o["replaces"] in upgraded),
+                      key=lambda o: (draft.find(o["replaces"]), LEVEL_NAMES.index(o["level"])))
+        log.add("suggest_expressions", "suggested", reason,
+                target_codes=[o["target_code"] for o in kept])
+        phrases = list(dict.fromkeys(o["replaces"] for o in kept))
+        return {"suggestions": kept, "drops": drop_options(phrases, draft, findings)}
 
     def handle(name, args):
         reason = safe_reason(args.get("reason"), draft)
@@ -158,7 +172,7 @@ def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str,
 
         wanted = args.get("suggestions")
         wanted = wanted if isinstance(wanted, list) else []
-        chosen, problems = {}, []
+        chosen, problems = dict(held), []
         for item in wanted:
             if not isinstance(item, dict):
                 continue
@@ -185,14 +199,22 @@ def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str,
                     "problems": problems, "phrases_missing_one": sorted(plain_only)}, None
         if wanted and not upgraded:
             return {"error": "No valid 어른스럽게 or 멋드러지게 option."}, None
-        if plain_only:
-            log.add(name, "left out", "A phrase had only a 일상 option, which is not shown alone.")
-        kept = sorted((o for o in chosen.values() if o["replaces"] in upgraded),
-                      key=lambda o: (draft.find(o["replaces"]), LEVEL_NAMES.index(o["level"])))
-        log.add(name, "suggested", reason, target_codes=[o["target_code"] for o in kept])
-        phrases = list(dict.fromkeys(o["replaces"] for o in kept))
-        return {"ok": True}, {"suggestions": kept,
-                              "drops": drop_options(phrases, draft, findings)}
+
+        fancy = {o["replaces"] for o in chosen.values() if o["level"] == "멋드러지게"}
+        used = {o["target_code"] for o in chosen.values()}
+        candidates = [{"target_code": code, "headword": e["headword"], "definition": e["definition"]}
+                      for code, e in found.items()
+                      if code not in used and "멋드러지게" in usable_levels(e)]
+        if upgraded - fancy and candidates and not held and not last:
+            held.update(chosen)
+            log.add(name, "asked again", "A phrase has no 멋드러지게 option, but the dictionary "
+                                         "results include idioms or proverbs.")
+            return {"note": "지금 고른 것은 저장했습니다. 아래 candidates 중에 구절의 뜻에 맞고 "
+                            "흔하지 않거나 문학적인 것이 있으면 멋드러지게로 추가해 "
+                            "suggest_expressions를 다시 호출하세요. 맞는 것이 없으면 그대로 호출하세요.",
+                    "phrases_without_멋드러지게": sorted(upgraded - fancy),
+                    "candidates": candidates}, None
+        return {"ok": True}, finish(chosen, reason)
 
     def schemas(number):
         rounds["now"] = number
@@ -206,7 +228,11 @@ def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str,
         result = _run(model, messages, schemas, handle, "suggest_expressions", log)
     except ModelError as error:
         log.add("suggest_expressions", "failed", str(error))
-        return {"suggestions": [], "drops": [], "error": str(error)}
+        if not held:
+            return {"suggestions": [], "drops": [], "error": str(error)}
+        result = None
+    if result is None and held:
+        result = finish(held, "No 멋드러지게 option followed, so the earlier choices are shown.")
     if result is None:
         log.add("suggest_expressions", "gave up", "No valid suggestion within three rounds.")
         return {"suggestions": [], "drops": [],
