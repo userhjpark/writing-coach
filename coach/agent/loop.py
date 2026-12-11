@@ -6,6 +6,7 @@ import json
 
 from coach.agent import prompts
 from coach.agent.guard import check_message
+from coach.agent.levels import HIGHER, check_option, drop_options
 from coach.agent.model import ModelError
 from coach.metrics.overused import listed_expressions
 from coach.tools import ask_question, search_dictionary
@@ -21,8 +22,9 @@ SUGGEST_SCHEMA = {"type": "function", "function": {
         "suggestions": {"type": "array", "items": {"type": "object", "properties": {
             "target_code": {"type": "string"},
             "level": {"type": "string", "enum": LEVEL_NAMES},
-            "replaces": {"type": "string", "description": "글에서 바꿀 부분을 그대로 옮긴 것"},
-        }, "required": ["target_code", "level"]}},
+            "replaces": {"type": "string",
+                         "description": "바꿀 구절을 글에서 그대로 옮긴 것 (예: 진짜 피곤했다)"},
+        }, "required": ["target_code", "level", "replaces"]}},
         "reason": {"type": "string"},
     }, "required": ["suggestions", "reason"]},
 }}
@@ -121,6 +123,7 @@ def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str,
     ]
     found = {}  # target_code -> dictionary entry; only these can be suggested
     overused = listed_expressions() | set(expressions)
+    rounds = {"now": 0}
 
     def handle(name, args):
         reason = safe_reason(args.get("reason"), draft)
@@ -138,7 +141,7 @@ def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str,
             found.update({r["target_code"]: r for r in usable})
             log.add(name, "searched", reason, query=query,
                     results=len(usable), error=output["error"])
-            slim = [{k: r[k] for k in ("target_code", "headword", "definition", "examples")}
+            slim = [{k: r[k] for k in ("target_code", "kind", "headword", "definition", "examples")}
                     for r in usable]
             reply = {"results": slim, "error": output["error"]}
             if len(usable) < len(output["results"]):
@@ -149,24 +152,44 @@ def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str,
 
         wanted = args.get("suggestions")
         wanted = wanted if isinstance(wanted, list) else []
-        chosen = {}
+        chosen, problems = {}, []
         for item in wanted:
             if not isinstance(item, dict):
                 continue
             code, level = str(item.get("target_code")), item.get("level")
+            phrase = str(item.get("replaces") or "").strip()
             if code not in found or level not in LEVEL_NAMES:
-                log.add(name, "rejected", "A suggestion was not among the dictionary results, "
-                                          "or had an unknown level.")
+                problem = "Not among the dictionary results, or an unknown level."
+            else:
+                problem = check_option(found[code], level, phrase, draft, findings)
+            if problem:
+                log.add(name, "rejected", problem, target_code=code, level=str(level))
+                problems.append({"target_code": code, "problem": problem})
                 continue
-            replaces = str(item.get("replaces") or "")
-            chosen[code] = {**found[code], "level": level,
-                            "replaces": replaces if replaces in draft else ""}
-        if wanted and not chosen:
-            return {"error": "Use only target_code values from search results."}, None
-        log.add(name, "suggested", reason, target_codes=list(chosen))
-        return {"ok": True}, {"suggestions": list(chosen.values())}
+            chosen[(code, phrase)] = {**found[code], "level": level, "replaces": phrase}
+
+        # A phrase is shown only if it has an option above 일상.
+        upgraded = {o["replaces"] for o in chosen.values() if o["level"] in HIGHER}
+        plain_only = {o["replaces"] for o in chosen.values()} - upgraded
+        last = rounds["now"] == MAX_ROUNDS
+        if wanted and not last and (plain_only or not upgraded):
+            log.add(name, "rejected", "Every phrase needs a 어른스럽게 or 멋드러지게 option.")
+            return {"error": "Every phrase needs at least one valid 어른스럽게 or 멋드러지게 "
+                             "option. Submit the whole list again.",
+                    "problems": problems, "phrases_missing_one": sorted(plain_only)}, None
+        if wanted and not upgraded:
+            return {"error": "No valid 어른스럽게 or 멋드러지게 option."}, None
+        if plain_only:
+            log.add(name, "left out", "A phrase had only a 일상 option, which is not shown alone.")
+        kept = sorted((o for o in chosen.values() if o["replaces"] in upgraded),
+                      key=lambda o: (draft.find(o["replaces"]), LEVEL_NAMES.index(o["level"])))
+        log.add(name, "suggested", reason, target_codes=[o["target_code"] for o in kept])
+        phrases = list(dict.fromkeys(o["replaces"] for o in kept))
+        return {"ok": True}, {"suggestions": kept,
+                              "drops": drop_options(phrases, draft, findings)}
 
     def schemas(number):
+        rounds["now"] = number
         if number == MAX_ROUNDS:
             return [SUGGEST_SCHEMA]
         return [search_dictionary.SCHEMA, SUGGEST_SCHEMA]
@@ -175,8 +198,9 @@ def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str,
         result = _run(model, messages, schemas, handle, "suggest_expressions", log)
     except ModelError as error:
         log.add("suggest_expressions", "failed", str(error))
-        return {"suggestions": [], "error": str(error)}
+        return {"suggestions": [], "drops": [], "error": str(error)}
     if result is None:
         log.add("suggest_expressions", "gave up", "No valid suggestion within three rounds.")
-        return {"suggestions": [], "error": "사전에서 확인된 표현을 고르지 못했어요."}
+        return {"suggestions": [], "drops": [],
+                "error": "더 나은 표현을 사전에서 찾지 못했어요. 다시 눌러 보세요."}
     return {**result, "error": None}

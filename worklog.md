@@ -93,3 +93,4 @@
 - The default agent model ID is not yet checked against OpenRouter's list
 - First live run: the dictionary worked; google/gemma-4-31b-it:free returned HTTP 429; nvidia/nemotron-3-ultra-550b-a55b:free completed a session in 3 calls and is now the default agent model, so the R3 judge must come from another company
 - That run suggested 진짜, 너무, and 근데 as replacements for themselves. Fixed (test first): the code now drops dictionary results that are overused words, and the instructions ask for a different word
+- Design change: suggestions now target the whole phrase (e.g. 진짜 피곤했다), because swapping one word (진짜 → 정말) does not improve the writing, which is the proposal's goal. 일상 = a plain word or dropping the filler; 어른스럽게 = a precise verb or adjective; 멋드러지게 = an idiom or proverb. Intensifiers only at 일상, no near-synonyms above it, every phrase needs an option above 일상, and only entries with a dictionary example are shown. Enforced in code, tests first

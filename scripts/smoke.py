@@ -13,11 +13,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from coach.agent.log import DecisionLog  # noqa: E402
 from coach.agent.loop import question_stage, suggestion_stage  # noqa: E402
 from coach.config import load_settings  # noqa: E402
+from coach.dictionary.parse import display_example  # noqa: E402
 from coach.metrics.overused import find_overused  # noqa: E402
 from coach.services import build_services  # noqa: E402
 from coach.tools.search_dictionary import search_dictionary  # noqa: E402
 
-SAMPLE = "어제 동아리에서 발표를 했는데 진짜 너무 떨렸다. 근데 끝나고 나니까 진짜 뿌듯한 것 같다."
+SAMPLE = "어제 밤새 과제를 해서 진짜 피곤했다. 근데 발표가 잘 끝나서 너무 좋았다."
 
 
 def list_models():
@@ -38,15 +39,21 @@ def main():
     print("Dictionary:", found["error"] or [r["headword"] for r in found["results"]])
 
     log = DecisionLog()  # not written to your records
+    print("Text:", SAMPLE)
     findings = find_overused(SAMPLE)
     print("Found:", [i["expression"] for i in findings["items"]])
     question = question_stage(services.model, SAMPLE, findings, log)
     print("Question:", question["question"] or question["error"])
     if question["question"]:
         suggested = suggestion_stage(services.model, services.dictionary, SAMPLE, findings,
-                                     "준비한 만큼 말해서 좋았어요.", log)
-        print("Suggestions:", suggested["error"]
-              or [(s["headword"], s["level"]) for s in suggested["suggestions"]])
+                                     "힘들었지만 준비한 만큼 말해서 마음이 놓였어요.", log)
+        print("Suggestions:", suggested["error"] or "")
+        for s in suggested["suggestions"]:
+            print(f"  [{s['level']}] {s['replaces']} -> {s['headword']}")
+            print(f"      뜻: {s['definition']}")
+            print(f"      예문: {display_example(s['examples'][0])}")
+        for drop in suggested["drops"]:
+            print(f"  [일상] {drop['phrase']}: '{drop['word']}' 빼 보기")
     for entry in log.entries:
         print(f"  {entry['step']} · {entry['decision']}: {entry['reason']}", entry.get("query", ""))
     print("Model calls used:", services.model.session_calls)

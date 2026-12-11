@@ -144,15 +144,18 @@ if suggested:
         st.error(suggested["error"])
     elif not suggested["suggestions"]:
         st.info("이번에는 알맞은 표현을 찾지 못했어요.")
+    phrase = None
     for entry in suggested["suggestions"]:
+        if entry["replaces"] != phrase:
+            phrase = entry["replaces"]
+            st.markdown(f"#### “{phrase}”")
+            for drop in suggested["drops"]:
+                if drop["phrase"] == phrase:
+                    st.caption(f"일상: ‘{drop['word']}’를 빼도 뜻이 통하는지 읽어 보세요.")
         st.markdown(f"**{entry['headword']}** · {entry['level']}")
-        if entry["replaces"]:
-            st.caption(f"바꿔 볼 부분: {entry['replaces']}")
         st.text(f"뜻: {entry['definition']}")
         for example in entry["examples"][:2]:
             st.text(f"예문: {display_example(example)}")
-        if not entry["examples"]:
-            st.text("예문 없음")
     if suggested["suggestions"]:
         st.caption("뜻과 예문: 국립국어원 우리말샘")
 
