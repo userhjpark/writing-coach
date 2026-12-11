@@ -114,7 +114,8 @@ def test_a_phrase_without_a_higher_option_is_left_out():
 
 def test_dropping_the_word_is_offered_by_code():
     result, _ = run(ALL, suggest(option("녹초가 되다", "멋드러지게")))
-    assert result["drops"] == [{"word": "진짜", "phrase": TIRED}]
+    assert result["drops"][0] == {"word": "진짜", "phrase": TIRED}
+    assert [d["word"] for d in result["drops"]] == ["진짜", "근데", "너무"]
 
 
 def test_the_model_is_told_the_new_strategy():
