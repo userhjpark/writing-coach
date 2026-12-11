@@ -1,6 +1,8 @@
 """Pull meanings and examples out of API responses without rewording anything."""
 import html
 
+from coach.metrics.morph import tokenize
+
 
 def _as_list(value) -> list:
     if value is None:
@@ -35,3 +37,14 @@ def parse_view(body: dict) -> dict | None:
 
 def display_example(example: str) -> str:
     return example.replace("{", "").replace("}", "")
+
+
+def _is_sentence(example: str) -> bool:
+    """Ends like a sentence (…키워 냈다.), not like a fragment (훌륭한 작품.)."""
+    tokens = [t for t in tokenize(display_example(example)) if not t.tag.startswith("S")]
+    return bool(tokens) and tokens[-1].tag == "EF"
+
+
+def examples_for_display(examples: list) -> list:
+    """Full sentences first, longest first; the rest keep the dictionary's order."""
+    return sorted(examples, key=lambda e: (0, -len(e)) if _is_sentence(e) else (1, 0))

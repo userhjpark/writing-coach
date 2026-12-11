@@ -126,7 +126,10 @@ def question_stage(model, draft: str, findings: dict, log) -> dict:
     return {"question": result["question"], "about": result["about"], "error": None}
 
 
-def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str, log) -> dict:
+def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str, log,
+                     taken: dict | None = None) -> dict:
+    """`taken` (headword -> phrase) lasts a whole session, so no expression is used twice."""
+    taken = {} if taken is None else taken
     expressions = [i["expression"] for i in findings["items"]]
     targets = target_phrases(draft, findings)
     hints = drop_options([], draft, findings)
@@ -160,6 +163,7 @@ def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str,
                       key=lambda o: (draft.find(o["replaces"]), LEVEL_NAMES.index(o["level"])))
         log.add("suggest_expressions", "suggested", reason,
                 target_codes=[o["target_code"] for o in kept])
+        taken.update({o["headword"]: o["replaces"] for o in kept})
         phrases = list(dict.fromkeys(o["replaces"] for o in kept))
         return {"suggestions": kept, "drops": drop_options(phrases, draft, findings)}
 
@@ -213,6 +217,10 @@ def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str,
                 problem = "Not among the dictionary results, or an unknown level."
             else:
                 problem = check_option(found[code], level, phrase, draft, findings)
+                word = found[code]["headword"]
+                owners = {**taken, **{o["headword"]: o["replaces"] for o in chosen.values()}}
+                if not problem and owners.get(word, phrase) != phrase:
+                    problem = "This expression was already suggested for another phrase."
             if problem:
                 log.add(name, "rejected", problem, target_code=code, level=str(level))
                 continue

@@ -9,8 +9,9 @@ import streamlit as st
 
 from coach.agent.levels import hint_text
 from coach.agent.loop import question_stage, suggestion_stage
-from coach.dictionary.parse import display_example
+from coach.dictionary.parse import display_example, examples_for_display
 from coach.metrics.laughter import LaughterRule
+from coach.metrics.morph import sentence_containing
 from coach.metrics.overused import find_overused
 from coach.services import build_services
 from coach.tools.judge_sentence import judge_sentence
@@ -79,7 +80,7 @@ if st.button("코치에게 보내기", key="send"):
         st.warning("먼저 글을 써 주세요.")
     else:
         if draft != state.get("draft"):  # a new draft: save it before any suggestion
-            for key in ("question", "suggested", "judgement", "record_id"):
+            for key in ("question", "suggested", "judgement", "record_id", "prefilled"):
                 state.pop(key, None)
             from_file = picked if picked and not own.strip() and not picked["error"] else None
             saved = store.save_draft(
@@ -131,10 +132,11 @@ if state.get("draft") and question:
     answer = st.text_area("내 대답", key="answer_input", max_chars=500)
     if st.button("표현 추천 받기", key="suggest"):
         state.pop("judgement", None)
+        state.pop("prefilled", None)
         with st.spinner("사전에서 찾는 중..."):
             state["suggested"] = suggestion_stage(
                 services.model, services.dictionary, state["draft"], state["findings"],
-                answer, log)
+                answer, log, state.setdefault("taken", {}))
         save(answer=answer, suggestions=state["suggested"]["suggestions"])
 
 suggested = state.get("suggested")
@@ -144,30 +146,32 @@ if suggested:
         st.error(suggested["error"])
     elif not suggested["suggestions"] and not suggested["drops"]:
         st.info("이번에는 알맞은 표현을 찾지 못했어요.")
-    phrase = None
-    for entry in suggested["suggestions"]:
-        if entry["replaces"] != phrase:
-            phrase = entry["replaces"]
-            st.caption(f"내 글: {phrase} → 이렇게 바꿔본다면?")
-            for drop in suggested["drops"]:
+    entries, drops = suggested["suggestions"], suggested["drops"]
+    phrases = dict.fromkeys([e["replaces"] for e in entries] + [d["phrase"] for d in drops])
+    for phrase in sorted(phrases, key=state["draft"].find):
+        options = [e for e in entries if e["replaces"] == phrase]
+        with st.container(border=True):  # one box per phrase
+            st.caption(f"내 글: {phrase}" + (" → 이렇게 바꿔본다면?" if options else ""))
+            for drop in drops:
                 if drop["phrase"] == phrase:
                     st.caption(hint_text(drop["word"]))
-        st.markdown(f"### {entry['headword']} :gray[· {entry['level']}]")
-        st.text(f"뜻: {entry['definition']}")
-        for example in entry["examples"][:2]:
-            st.text(f"예문: {display_example(example)}")
-    with_options = {e["replaces"] for e in suggested["suggestions"]}
-    for drop in suggested["drops"]:
-        if drop["phrase"] not in with_options:
-            st.caption(f"내 글: {drop['phrase']}")
-            st.caption(hint_text(drop["word"]))
+            for entry in options:
+                st.markdown(f"### {entry['headword']} :gray[· {entry['level']}]")
+                st.text(f"뜻: {entry['definition']}")
+                for example in examples_for_display(entry["examples"])[:2]:
+                    st.text(f"예문: {display_example(example)}")
     if suggested["suggestions"]:
         st.caption("뜻과 예문: 국립국어원 우리말샘")
 
         st.subheader("직접 고쳐 써 보기")
         by_name = {f"{e['headword']} ({e['target_code']})": e for e in suggested["suggestions"]}
         chosen = by_name[st.selectbox("써 볼 표현", list(by_name), key="chosen")]
-        revised = st.text_area("고쳐 쓴 문장", key="revised_input", max_chars=500)
+        # Start from the user's own sentence, unchanged; they do the editing.
+        mine = sentence_containing(state["draft"], chosen["replaces"])
+        if state.get("prefilled") != mine or "revised_input" not in state:
+            state["revised_input"] = state["prefilled"] = mine
+            state.pop("judgement", None)
+        revised = st.text_area("고쳐 쓴 문장", key="revised_input", max_chars=2000)
         if st.button("판정 받기", key="judge"):
             if not revised.strip():
                 st.warning("먼저 문장을 써 주세요.")
@@ -175,13 +179,15 @@ if suggested:
                 with st.spinner("읽어 보는 중..."):
                     state["judgement"] = judge_sentence(
                         services.model, state["draft"], revised, chosen, log)
-                if not state["judgement"]["error"]:
+                if not (state["judgement"]["error"] or state["judgement"].get("unchanged")):
                     save(revised=revised, judgement=state["judgement"])
 
 judgement = state.get("judgement")
 if judgement:
     if judgement["error"]:
         st.error(judgement["error"])
+    elif judgement.get("unchanged"):
+        st.info(judgement["reason"])
     else:
         if judgement["natural"]:
             st.success("자연스러워요.")

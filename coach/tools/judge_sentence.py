@@ -3,7 +3,7 @@ from coach.agent import prompts
 from coach.agent.guard import check_message, check_question
 from coach.agent.loop import new_click, parse_calls
 from coach.agent.model import ModelError
-from coach.metrics.morph import base_tag, tokenize
+from coach.metrics.morph import base_tag, sentence_containing, tokenize
 
 SCHEMA = {"type": "function", "function": {
     "name": "report_judgement",
@@ -15,6 +15,7 @@ SCHEMA = {"type": "function", "function": {
     }, "required": ["natural", "reason"]},
 }}
 FALLBACK_QUESTION = "소리 내어 읽었을 때 어느 부분이 걸리나요?"
+UNCHANGED = "아직 고른 표현을 쓰지 않았어요."
 
 
 def _lemmas(text: str) -> list:
@@ -46,6 +47,11 @@ def expression_used(revised: str, entry: dict) -> bool:
 def judge_sentence(model, original: str, revised: str, entry: dict | None, log) -> dict:
     used = expression_used(revised, entry) if entry else None
     result = {"natural": None, "expression_used": used, "reason": "", "question": "", "error": None}
+    mine = sentence_containing(original, entry.get("replaces", "")) if entry else ""
+    if mine and revised.split() == mine.split():
+        log.add("judge_sentence", "unchanged",
+                "The sentence is the same as in the draft, so the model was not asked.")
+        return {**result, "reason": UNCHANGED, "unchanged": True}
     about = f"넣으려는 표현: {entry['headword']} ({entry['definition']})\n" if entry else ""
     messages = [
         {"role": "system", "content": prompts.RULES +
