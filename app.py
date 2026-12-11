@@ -7,7 +7,7 @@ import html
 
 import streamlit as st
 
-from coach.agent.levels import hint_text
+from coach.agent.levels import hint_text, is_slang
 from coach.agent.loop import question_stage, suggestion_stage
 from coach.dictionary.parse import display_example, examples_for_display
 from coach.metrics.laughter import LaughterRule
@@ -40,6 +40,39 @@ def highlight(text, items):
         last = end
     out.append(html.escape(text[last:]))
     return f'<div style="white-space:pre-wrap">{"".join(out)}</div>'
+
+
+def toggle_insert(key, phrase, headword):
+    """Swap my phrase for [headword] in the rewrite box, or put my words back.
+
+    Only the dictionary form goes in: no conjugation, no sentence.
+    """
+    text = state.get("revised_input", state["draft"])
+    inserted = state.setdefault("inserted", {})  # phrase -> (toggle key, "[headword]")
+    current = inserted.pop(phrase, None)
+    if current:
+        other, token = current
+        text = text.replace(token, phrase, 1)
+        if other != key:
+            state[other] = False
+    if state[key]:
+        if phrase in text:
+            token = f"[{headword}]"
+            text = text.replace(phrase, token, 1)
+            inserted[phrase] = (key, token)
+        else:
+            state[key] = False
+            st.toast("고쳐 쓴 글에서 그 구절을 찾지 못했어요.")
+    state["revised_input"] = text
+
+
+def remove_inserted():
+    """Before new suggestions replace the toggles, put my own words back."""
+    for phrase, (key, token) in state.pop("inserted", {}).items():
+        if "revised_input" in state:
+            state["revised_input"] = state["revised_input"].replace(token, phrase, 1)
+    for key in [k for k in state if str(k).startswith("insert_")]:
+        del state[key]
 
 
 def save(**fields):
@@ -79,6 +112,7 @@ if st.button("코치에게 보내기", key="send"):
         st.warning("먼저 글을 써 주세요.")
     else:
         if draft != state.get("draft"):  # a new draft: save it before any suggestion
+            remove_inserted()
             for key in ("question", "suggested", "judgement", "record_id", "prefilled"):
                 state.pop(key, None)
             from_file = picked if picked and not own.strip() and not picked["error"] else None
@@ -131,6 +165,7 @@ if state.get("draft") and question:
     answer = st.text_area("내 대답", key="answer_input", max_chars=500)
     if st.button("표현 추천 받기", key="suggest"):
         state.pop("judgement", None)
+        remove_inserted()
         with st.spinner("사전에서 찾는 중..."):
             state["suggested"] = suggestion_stage(
                 services.model, services.dictionary, state["draft"], state["findings"],
@@ -150,22 +185,41 @@ if suggested:
         options = [e for e in entries if e["replaces"] == phrase]
         with st.container(border=True):  # one box per phrase
             st.caption(f"내 글: {phrase}" + (" → 이렇게 바꿔본다면?" if options else ""))
-            for drop in drops:
-                if drop["phrase"] == phrase:
+            hints = [d for d in drops if d["phrase"] == phrase]
+            slang = any(is_slang(w["expression"]) and w["expression"] in phrase
+                        for w in state["findings"]["items"]) or any(
+                            is_slang(d["word"]) for d in hints)
+            if not slang:
+                for drop in hints:
                     st.caption(hint_text(drop["word"]))
             for entry in options:
                 st.markdown(f"### {entry['headword']} :gray[· {entry['level']}]")
                 st.text(f"뜻: {entry['definition']}")
                 for example in examples_for_display(entry["examples"])[:2]:
                     st.text(f"예문: {display_example(example)}")
+                key = f"insert_{entry['target_code']}_{state['draft'].find(phrase)}"
+                st.toggle("넣어 보기", key=key, on_change=toggle_insert,
+                          args=(key, phrase, entry["headword"]))
+            if slang:  # the slang is dealt with first, then the intensifier
+                for drop in hints:
+                    st.caption(hint_text(drop["word"]))
     if suggested["suggestions"]:
         st.caption("뜻과 예문: 국립국어원 우리말샘")
 
     st.subheader("직접 고쳐 써 보기")
+    my_answer = state.get("answer_input", "").strip()
+    if my_answer:  # shown for reference, never inserted
+        st.markdown("**내 대답**")
+        st.text(my_answer)
     # Starts as the user's own draft, exactly; nothing is ever inserted for them.
     if state.get("prefilled") != state["draft"] or "revised_input" not in state:
         state["revised_input"] = state["prefilled"] = state["draft"]
     revised = st.text_area("고쳐 쓴 글", key="revised_input", height=200, max_chars=3000)
+    # A text box cannot highlight, so show where the inserted words are underneath it.
+    marks = [[at, at + len(token)] for _, token in state.get("inserted", {}).values()
+             if (at := revised.find(token)) >= 0]
+    if marks:
+        st.html(highlight(revised, [{"type": "slang", "positions": marks}]))
     if st.button("판정 받기", key="judge"):
         with st.spinner("읽어 보는 중..."):
             state["judgement"] = judge_revision(

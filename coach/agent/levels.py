@@ -10,6 +10,7 @@ Code checks the kind of expression. How common or literary an idiom is, the mode
 import re
 
 from coach.metrics.morph import base_tag, tokenize
+from coach.metrics.overused import slang_expressions
 
 HIGHER = {"어른스럽게", "멋드러지게"}
 INTENSIFIERS = {
@@ -37,6 +38,37 @@ FUNCTION_WORDS = {"근데", "것 같다", "뭔가", "그냥", "헐"}
 # These strengthen what follows: the phrase runs up to the next verb or adjective.
 MODIFIERS = {"진짜", "너무", "완전", "되게", "약간", "살짝"}
 MAX_TARGETS = 3
+# What each slang word tends to mean: search terms for the model, never shown to the user.
+SLANG_MEANINGS = {
+    "레전드": "압권, 일품", "대박": "굉장하다, 횡재", "개꿀": "횡재, 이득", "개이득": "횡재, 이득",
+    "꿀잼": "흥미진진하다", "노잼": "따분하다", "현타": "허탈하다, 회의감", "킹받다": "약오르다, 부아",
+    "멘붕": "아연실색, 당황하다", "존맛": "별미, 일품", "갑분싸": "썰렁하다", "갓생": "부지런하다, 알차다",
+    "미쳤다": "압권, 놀랍다", "폼 미쳤다": "물이 오르다", "럭키비키": "다행, 행운", "억텐": "억지스럽다",
+}
+# Slang that is a verb or a rule, so "어떤 점이 ...였어요?" would not read as Korean.
+NOT_NOUNS = {"킹받다", "미쳤다", "폼 미쳤다", "개- 강조"}
+
+
+def is_slang(word: str) -> bool:
+    return word in slang_expressions() and word not in FUNCTION_WORDS
+
+
+def _words_in(phrase: str) -> set:
+    """Base forms of the content words in the phrase (맛있어서 -> 맛있다)."""
+    tokens = tokenize(phrase)
+    forms = set()
+    for i, t in enumerate(tokens):
+        tag = base_tag(t.tag)
+        if tag in {"VV", "VA"}:
+            forms.add(t.form + "다")
+        elif tag in {"NNG", "NNP", "XR", "MAG"}:
+            forms.add(t.form)
+            if i + 1 < len(tokens):
+                after, next_tag = tokens[i + 1], base_tag(tokens[i + 1].tag)
+                joined = after.start == t.start + t.len
+                if next_tag in {"XSA", "XSV"} or (joined and next_tag in {"VV", "VA"}):
+                    forms.add(t.form + after.form + "다")
+    return forms
 
 
 def _spans(text: str, part: str):
@@ -68,9 +100,13 @@ def overused_in_phrase(phrase: str, draft: str, findings: dict) -> list:
     return []
 
 
-def _fits_grown_up(entry: dict) -> bool:
-    return entry["kind"] == "idiom" or (
-        entry["kind"] == "word" and entry["headword"].endswith("다"))
+def _fits_grown_up(entry: dict, for_slang: bool) -> bool:
+    if entry["kind"] == "idiom":
+        return True
+    if entry["kind"] != "word":
+        return False
+    # Slang often names a thing, so a noun such as 압권 or 일품 can replace it.
+    return entry["headword"].endswith("다") or (for_slang and entry.get("pos") == "명사")
 
 
 def check_option(entry: dict, level: str, phrase: str, draft: str, findings: dict) -> str | None:
@@ -86,6 +122,8 @@ def check_option(entry: dict, level: str, phrase: str, draft: str, findings: dic
         words = []
     if not entry["examples"]:
         return "The dictionary has no example for this expression."
+    if set(entry["variants"]) & _words_in(phrase):
+        return "That word is already in the phrase."
     if level not in HIGHER:
         return None
     forms = set(entry["variants"])
@@ -94,20 +132,20 @@ def check_option(entry: dict, level: str, phrase: str, draft: str, findings: dic
     for word in words:
         if forms & NEAR_SYNONYMS.get(word, set()):
             return "A near-synonym of the same word is not allowed above 일상."
-    if level == "어른스럽게" and not _fits_grown_up(entry):
+    if level == "어른스럽게" and not _fits_grown_up(entry, any(map(is_slang, words))):
         return "어른스럽게 needs a verb or adjective (a word ending in 다), or an everyday idiom."
     if level == "멋드러지게" and entry["kind"] not in {"idiom", "proverb"}:
         return "멋드러지게 needs an idiom or proverb."
     return None
 
 
-def usable_levels(entry: dict) -> list:
+def usable_levels(entry: dict, for_slang: bool = False) -> list:
     """The levels an entry can be offered at, whatever the phrase."""
     if not entry["examples"]:
         return []
     levels = ["일상"]
     if not set(entry["variants"]) & INTENSIFIERS:
-        if _fits_grown_up(entry):
+        if _fits_grown_up(entry, for_slang):
             levels.append("어른스럽게")
         if entry["kind"] in {"idiom", "proverb"}:
             levels.append("멋드러지게")
@@ -141,13 +179,13 @@ def _phrase_around(draft: str, start: int, word: str) -> str:
 
 
 def target_phrases(draft: str, findings: dict) -> list:
-    """Up to three phrases worth a better expression, content phrases first."""
+    """Up to three phrases worth a better expression: slang first, then intensifiers."""
     ranked = []
     for item in findings["items"]:
         word = item["expression"]
         if word in FUNCTION_WORDS:
             continue
-        rank = 0 if word in MODIFIERS else 1 if item["type"] == "slang" else 2
+        rank = 0 if is_slang(word) else 1 if item["type"] == "slang" else 2
         start = item["positions"][0][0]
         ranked.append((rank, start, word))
     targets = []
@@ -161,24 +199,32 @@ def target_phrases(draft: str, findings: dict) -> list:
 def hint_text(word: str) -> str:
     if word == "것 같다":
         return GUESS_QUESTION
+    if is_slang(word):
+        if word in NOT_NOUNS:
+            return "어떤 점이 그랬어요?"
+        last = ord(word[-1]) - 0xAC00
+        ending = "이었어요" if 0 <= last < 11172 and last % 28 else "였어요"
+        return f"어떤 점이 {word}{ending}?"
     return f"일상: ‘{word}’ 빼도 뜻이 통하는지 읽어 보세요."
 
 
 def drop_options(phrases: list, draft: str, findings: dict) -> list:
-    """For 일상: the intensifiers to try leaving out, and each 것 같다 to think about.
+    """Hints made by code: a question for slang that got no expression, the intensifiers
+    to try leaving out, and each 것 같다 to think about.
 
     `phrases` are the ones with suggestions. Other such words get the hint on their own phrase.
     """
     drops, covered = [], set()
     for phrase in phrases:
         for word in overused_in_phrase(phrase, draft, findings):
+            covered.add(word)
             drop = {"word": word, "phrase": phrase}
             if word in HINTED and drop not in drops:
                 drops.append(drop)
-                covered.add(word)
     for item in findings["items"]:
         word = item["expression"]
-        if word in HINTED and word not in covered:
+        if (word in HINTED or is_slang(word)) and word not in covered:
             phrase = _phrase_around(draft, item["positions"][0][0], word)
             drops.append({"word": word, "phrase": phrase})
-    return sorted(drops, key=lambda d: draft.find(d["phrase"]))
+    # Within a phrase, the slang comes before the intensifier.
+    return sorted(drops, key=lambda d: (draft.find(d["phrase"]), not is_slang(d["word"])))

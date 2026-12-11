@@ -6,8 +6,8 @@ import json
 
 from coach.agent import prompts
 from coach.agent.guard import check_message
-from coach.agent.levels import (HIGHER, check_option, drop_options, target_phrases,
-                                usable_levels)
+from coach.agent.levels import (HIGHER, SLANG_MEANINGS, check_option, drop_options, is_slang,
+                                target_phrases, usable_levels)
 from coach.agent.model import ModelError
 from coach.metrics.overused import listed_expressions
 from coach.tools import ask_question, search_dictionary
@@ -133,6 +133,10 @@ def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str,
     expressions = [i["expression"] for i in findings["items"]]
     targets = target_phrases(draft, findings)
     hints = drop_options([], draft, findings)
+    has_slang = any(is_slang(t["word"]) for t in targets)
+
+    def levels_for(entry):
+        return usable_levels(entry, has_slang)
     if expressions and not targets:
         log.add("suggest_expressions", "skipped",
                 "Only function words were found, so there is no expression to look up.")
@@ -145,7 +149,10 @@ def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str,
             prompts.wrap("answer", answer),
             "바꿀 구절 (중요한 순서). 괄호 안의 말 자체가 아니라 구절 전체의 뜻을 나타내는 말을 검색한다:",
             prompts.wrap("phrases", "\n".join(
-                f"- {t['phrase']} ({t['word']})" for t in targets) or "없음"),
+                f"- {t['phrase']} ({t['word']})" + (
+                    f" → 유행어의 뜻을 나타내는 말을 검색 (예: {SLANG_MEANINGS[t['word']]})"
+                    if t["word"] in SLANG_MEANINGS else "")
+                for t in targets) or "없음"),
         ])},
     ]
     found = {}  # target_code -> dictionary entry; only these can be suggested
@@ -169,8 +176,8 @@ def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str,
 
     def choices() -> str:
         """The only codes that can be submitted, so the model does not make any up."""
-        lines = [f"{code} {e['headword']} ({', '.join(usable_levels(e))})"
-                 for code, e in found.items() if usable_levels(e)]
+        lines = [f"{code} {e['headword']} ({', '.join(levels_for(e))})"
+                 for code, e in found.items() if levels_for(e)]
         return "\n고를 수 있는 target_code:\n" + "\n".join(lines) if lines else ""
 
     def handle(name, args):
@@ -196,7 +203,7 @@ def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str,
                     results=len(usable), error=output["error"])
             slim = [{**{k: r[k] for k in ("target_code", "kind", "headword", "definition",
                                           "examples")},
-                     "usable_for": usable_levels(r)}
+                     "usable_for": levels_for(r)}
                     for r in usable]
             reply = {"results": slim, "error": output["error"]}
             if len(usable) < len(output["results"]):
@@ -238,7 +245,7 @@ def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str,
         used = {o["target_code"] for o in chosen.values()}
         candidates = [{"target_code": code, "headword": e["headword"], "definition": e["definition"]}
                       for code, e in found.items()
-                      if code not in used and "멋드러지게" in usable_levels(e)]
+                      if code not in used and "멋드러지게" in levels_for(e)]
         if upgraded - fancy and candidates and not held and not last:
             held.update(chosen)
             log.add(name, "asked again", "A phrase has no 멋드러지게 option, but the dictionary "
@@ -253,7 +260,7 @@ def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str,
     def schemas(number):
         rounds["now"] = number
         # The model tends to keep searching, so stop once it has something to choose from.
-        enough = any(HIGHER & set(usable_levels(entry)) for entry in found.values())
+        enough = any(HIGHER & set(levels_for(entry)) for entry in found.values())
         if number == MAX_ROUNDS or enough:
             return [SUGGEST_SCHEMA]
         return [search_dictionary.SCHEMA, SUGGEST_SCHEMA]

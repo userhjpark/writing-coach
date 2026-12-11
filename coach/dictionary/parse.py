@@ -27,6 +27,7 @@ def parse_view(body: dict) -> dict | None:
     sense = items[0]["senseInfo"]
     return {
         "definition": html.unescape(sense["definition"]).strip(),
+        "pos": sense.get("pos", ""),
         "examples": [
             html.unescape(e["example"]).strip()
             for e in _as_list(sense.get("example_info"))

@@ -31,6 +31,11 @@ def listed_expressions() -> set:
     return {w for entry in _slang_entries() for w in (entry["expression"], *entry["forms"])}
 
 
+def slang_expressions() -> set:
+    """Slang proper (레전드, 대박), as opposed to habits (진짜, 너무)."""
+    return {e["expression"] for e in _slang_entries() if e["type"] == "slang"}
+
+
 def _surface(text, form):
     return [m.span() for m in re.finditer(re.escape(form), text)]
 
