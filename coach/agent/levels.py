@@ -1,9 +1,11 @@
 """What may be suggested at each level, checked by code.
 
-Suggestions replace a phrase (진짜 피곤했다), not a single word:
-  일상        a plain, correct word, or just dropping the filler
-  어른스럽게   a precise verb or adjective for what the phrase means
-  멋드러지게   an idiom or proverb from the dictionary
+Suggestions replace a phrase (진짜 피곤했다), not a single word. data/levels.md is the
+standard for the levels (also used for R3):
+  일상        a plain, correct word or an everyday idiom, or just dropping the filler
+  어른스럽게   a precise verb or adjective, or an everyday idiom
+  멋드러지게   a less common or literary idiom, or a proverb
+Code checks the kind of expression. How common or literary an idiom is, the model judges.
 """
 from coach.metrics.morph import base_tag, tokenize
 
@@ -56,6 +58,11 @@ def overused_in_phrase(phrase: str, draft: str, findings: dict) -> list:
     return []
 
 
+def _fits_grown_up(entry: dict) -> bool:
+    return entry["kind"] == "idiom" or (
+        entry["kind"] == "word" and entry["headword"].endswith("다"))
+
+
 def check_option(entry: dict, level: str, phrase: str, draft: str, findings: dict) -> str | None:
     """Why this option is not allowed, or None."""
     if findings["items"]:
@@ -77,8 +84,8 @@ def check_option(entry: dict, level: str, phrase: str, draft: str, findings: dic
     for word in words:
         if forms & NEAR_SYNONYMS.get(word, set()):
             return "A near-synonym of the same word is not allowed above 일상."
-    if level == "어른스럽게" and not (entry["kind"] == "word" and entry["headword"].endswith("다")):
-        return "어른스럽게 needs a verb or adjective (a word ending in 다)."
+    if level == "어른스럽게" and not _fits_grown_up(entry):
+        return "어른스럽게 needs a verb or adjective (a word ending in 다), or an everyday idiom."
     if level == "멋드러지게" and entry["kind"] not in {"idiom", "proverb"}:
         return "멋드러지게 needs an idiom or proverb."
     return None
@@ -90,7 +97,7 @@ def usable_levels(entry: dict) -> list:
         return []
     levels = ["일상"]
     if not set(entry["variants"]) & INTENSIFIERS:
-        if entry["kind"] == "word" and entry["headword"].endswith("다"):
+        if _fits_grown_up(entry):
             levels.append("어른스럽게")
         if entry["kind"] in {"idiom", "proverb"}:
             levels.append("멋드러지게")
