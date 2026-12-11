@@ -80,7 +80,8 @@ def test_whole_flow_from_draft_to_judgement(tmp_path):
         call("ask_question", question="무엇이 가장 힘들었나요?", reason="이유가 없다"),
         call("search_dictionary", query="발이 넓다", kind="idiom", reason="확인"),
         call("suggest_expressions", reason="맞다",
-             suggestions=[{"target_code": "603249", "level": "일상"}]),
+             suggestions=[{"target_code": "603249", "level": "멋드러지게",
+                           "replaces": "진짜 아무것도 하기 싫었다"}]),
         call("report_judgement", natural=True, reason="자연스러워요."),
     )
     at = send(start(services))
@@ -92,6 +93,7 @@ def test_whole_flow_from_draft_to_judgement(tmp_path):
     at.button(key="suggest").click().run()
     assert "발이 넓다" in texts(at)
     assert "사귀어 아는 사람이 많아" in texts(at)
+    assert "빼도 뜻이 통하는지" in texts(at)
 
     at.text_area(key="revised_input").input("내 친구는 발이 넓다.")
     at.button(key="judge").click().run()

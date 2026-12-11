@@ -30,7 +30,8 @@ def search():
 
 def suggest(code="603249"):
     return call("suggest_expressions", reason="뜻이 맞다",
-                suggestions=[{"target_code": code, "level": "일상", "replaces": "아는 사람이 많다"}])
+                suggestions=[{"target_code": code, "level": "멋드러지게",
+                              "replaces": "진짜 아는 사람이 많다"}])
 
 
 def run_question(model, draft=DRAFT, log=None):
@@ -56,7 +57,7 @@ def test_suggestions_show_dictionary_text_not_model_text():
     (item,) = result["suggestions"]
     assert item["headword"] == "발이 넓다"
     assert item["definition"] == "사귀어 아는 사람이 많아 활동하는 범위가 넓다."
-    assert item["level"] == "일상"
+    assert item["level"] == "멋드러지게"
 
 
 def test_invented_target_code_is_rejected():

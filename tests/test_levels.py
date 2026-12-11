@@ -1,0 +1,116 @@
+"""Suggestions work on phrases, and each level has its own kind of expression."""
+import pytest
+from fakes import FakeModel, Response, call
+
+from coach.agent.log import DecisionLog
+from coach.agent.loop import suggestion_stage
+from coach.dictionary.client import DictionaryClient
+from coach.metrics.overused import find_overused
+
+DRAFT = "오늘 진짜 피곤했다. 근데 친구를 만나서 너무 좋았다."
+TIRED, GOOD = "진짜 피곤했다", "너무 좋았다"
+# headword -> target_code (made-up dictionary; the search kind decides word or idiom)
+WORDS = {"정말": "1", "매우": "2", "기진맥진하다": "3", "녹초가 되다": "4", "그런데": "5",
+         "참되다": "6", "예문 없는 말": "7", "흡족하다": "8"}
+
+
+def get(url, params, timeout):
+    q = params["q"]
+    if url.endswith("/search"):
+        return Response({"channel": {"item": [{"word": q, "sense": [{"target_code": WORDS[q]}]}]}})
+    examples = [] if q == WORDS["예문 없는 말"] else [{"example": "지어낸 예문"}]
+    return Response({"channel": {"item": {"senseInfo": {
+        "definition": "지어낸 뜻", "example_info": examples}}}})
+
+
+def search(*pairs):
+    """One assistant message with several searches: (headword, kind)."""
+    calls = [call("search_dictionary", query=w, kind=k, reason="확인")["tool_calls"][0]
+             for w, k in pairs]
+    return {"role": "assistant", "content": None, "tool_calls": calls}
+
+
+def option(word, level, phrase=TIRED):
+    return {"target_code": WORDS[word], "level": level, "replaces": phrase}
+
+
+def suggest(*options):
+    return call("suggest_expressions", suggestions=list(options), reason="뜻이 맞다")
+
+
+ALL = search(("정말", "word"), ("매우", "word"), ("기진맥진하다", "word"), ("녹초가 되다", "idiom"),
+             ("그런데", "word"), ("참되다", "word"), ("예문 없는 말", "idiom"), ("흡족하다", "word"))
+
+
+def run(*replies, draft=DRAFT, log=None):
+    model = FakeModel(*replies)
+    result = suggestion_stage(model, DictionaryClient("k", get=get), draft, find_overused(draft),
+                              "", log or DecisionLog())
+    return result, model
+
+
+def shown(result):
+    return {(s["headword"], s["level"]) for s in result["suggestions"]}
+
+
+def test_all_three_levels_for_one_phrase():
+    result, _ = run(ALL, suggest(option("정말", "일상"), option("기진맥진하다", "어른스럽게"),
+                                 option("녹초가 되다", "멋드러지게")))
+    assert shown(result) == {("정말", "일상"), ("기진맥진하다", "어른스럽게"),
+                             ("녹초가 되다", "멋드러지게")}
+    assert {s["replaces"] for s in result["suggestions"]} == {TIRED}
+
+
+@pytest.mark.parametrize("word, level, phrase", [
+    ("정말", "어른스럽게", TIRED),          # plain intensifier above 일상
+    ("매우", "멋드러지게", GOOD),
+    ("그런데", "어른스럽게", "근데 친구를 만나서"),  # near-synonym of the same word
+    ("참되다", "어른스럽게", TIRED),         # near-synonym of 진짜, although an adjective
+    ("녹초가 되다", "어른스럽게", TIRED),     # 어른스럽게 is a single verb or adjective
+    ("기진맥진하다", "멋드러지게", TIRED),    # 멋드러지게 is an idiom or proverb
+    ("예문 없는 말", "멋드러지게", TIRED),    # no dictionary example
+])
+def test_options_that_break_a_level_rule_are_dropped(word, level, phrase):
+    log = DecisionLog()
+    good = option("흡족하다", "어른스럽게", GOOD)
+    bad = option(word, level, phrase)
+    result, _ = run(ALL, suggest(bad, good), suggest(bad, good), log=log)
+    assert shown(result) == {("흡족하다", "어른스럽게")}
+    assert any(e["decision"] == "rejected" for e in log.entries)
+
+
+@pytest.mark.parametrize("phrase", ["진짜", "피곤했다", "어제는 진짜 힘들었다", ""])
+def test_the_target_must_be_a_phrase_around_an_overused_word(phrase):
+    attempt = suggest(option("기진맥진하다", "어른스럽게", phrase))
+    result, _ = run(ALL, attempt, attempt)
+    assert result["suggestions"] == [] and result["error"]
+
+
+def test_only_casual_options_means_asking_again():
+    result, model = run(ALL, suggest(option("정말", "일상")),
+                        suggest(option("정말", "일상"), option("녹초가 되다", "멋드러지게")))
+    assert len(model.requests) == 3
+    assert shown(result) == {("정말", "일상"), ("녹초가 되다", "멋드러지게")}
+
+
+def test_an_intensifier_is_never_shown_on_its_own():
+    attempt = suggest(option("정말", "일상"))
+    result, _ = run(ALL, attempt, attempt)
+    assert result["suggestions"] == [] and result["error"]
+
+
+def test_a_phrase_without_a_higher_option_is_left_out():
+    attempt = suggest(option("녹초가 되다", "멋드러지게"), option("매우", "일상", GOOD))
+    result, _ = run(ALL, attempt, attempt)
+    assert shown(result) == {("녹초가 되다", "멋드러지게")}
+
+
+def test_dropping_the_word_is_offered_by_code():
+    result, _ = run(ALL, suggest(option("녹초가 되다", "멋드러지게")))
+    assert result["drops"] == [{"word": "진짜", "phrase": TIRED}]
+
+
+def test_the_model_is_told_the_new_strategy():
+    _, model = run(ALL, suggest(option("녹초가 되다", "멋드러지게")))
+    system = model.requests[0]["messages"][0]["content"]
+    assert "구절" in system and "관용구" in system
