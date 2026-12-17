@@ -93,15 +93,61 @@ def _run(model, messages, schemas_for_round, handle, step, log, closing=lambda: 
     return None
 
 
+START_SCHEMA = {"type": "function", "function": {
+    "name": "start_suggestions",
+    "description": "질문 없이 바로 표현 찾기로 간다. 글이 이미 구체적일 때만.",
+    "parameters": {"type": "object", "properties": {"reason": {"type": "string"}},
+                   "required": ["reason"]},
+}}
+PASS_SCHEMA = {"type": "function", "function": {
+    "name": "pass_draft",
+    "description": "고칠 곳이 없다고 알리고 넘어간다. 코드가 유행어·반복 표현을 하나도 찾지 못했을 때만.",
+    "parameters": {"type": "object", "properties": {"reason": {"type": "string"}},
+                   "required": ["reason"]},
+}}
+
+
+def _found_line(findings: dict) -> str:
+    items = findings["items"]
+    if not items:
+        return "코드가 찾은 유행어·반복 표현: 없음"
+    return "코드가 찾은 유행어·반복 표현: " + ", ".join(
+        f"{i['expression']}({i['count']}번)" for i in items)
+
+
 def question_stage(model, draft: str, findings: dict, log) -> dict:
+    """The model chooses the first action: ask (default), start_suggestions, or pass_draft.
+
+    The code keeps two rules: pass only when nothing was found, and suggestions only when
+    something was found. Each choice and its reason go to the log.
+    """
     log.add("find_overused", "detected", findings["reason"])
     new_click(model)
     messages = [
         {"role": "system", "content": prompts.QUESTION},
-        {"role": "user", "content": prompts.wrap("writing", draft)},
+        {"role": "user", "content": prompts.wrap("writing", draft) + "\n" + _found_line(findings)},
     ]
+    found_any = bool(findings["items"])
 
     def handle(name, args):
+        if name in ("start_suggestions", "pass_draft"):
+            reason = str(args.get("reason") or "").strip()
+            if not reason:
+                log.add(name, "rejected", "The call had no reason.")
+                return {"error": "A reason is required."}, None
+            if name == "pass_draft" and found_any:
+                log.add(name, "rejected", "Pass is refused: the code found slang or repeated "
+                                          "expressions, so the draft has something to change.")
+                return {"error": "코드가 유행어·반복 표현을 찾았으니 넘어갈 수 없습니다. "
+                                 "질문하거나 바로 표현 찾기로 가세요."}, None
+            if name == "start_suggestions" and not found_any:
+                log.add(name, "rejected", "There is no expression to look up, so suggestions "
+                                          "cannot start.")
+                return {"error": "찾은 표현이 없어서 바로 표현 찾기로 갈 수 없습니다. "
+                                 "질문하거나 넘어가세요."}, None
+            action = "suggest" if name == "start_suggestions" else "pass"
+            log.add("choose_action", action, safe_reason(reason, draft))
+            return {"ok": True}, {"action": action, "question": None, "about": "", "error": None}
         result = ask_question.ask_question(
             str(args.get("question", "")), str(args.get("about", "")),
             str(args.get("reason", "")), draft)
@@ -109,21 +155,27 @@ def question_stage(model, draft: str, findings: dict, log) -> dict:
             log.add("ask_question", "rejected", result["error"],
                     blocked_text=str(args.get("question", ""))[:200])
             return result, None
-        log.add("ask_question", "asked", safe_reason(args["reason"], draft))
-        return result, result
+        reason = safe_reason(args["reason"], draft)
+        log.add("ask_question", "asked", reason)
+        log.add("choose_action", "ask", reason)
+        return result, {**result, "action": "ask"}
 
     error = None
     try:
-        result = _run(model, messages, lambda n: [ask_question.SCHEMA], handle,
-                      "ask_question", log)
+        result = _run(model, messages, lambda n: [ask_question.SCHEMA, START_SCHEMA, PASS_SCHEMA],
+                      handle, "ask_question", log)
     except ModelError as problem:
         log.add("ask_question", "failed", str(problem))
         result, error = None, str(problem)
     if result is None:
         log.add("ask_question", "fallback",
-                "No acceptable question from the model, so a fixed one without quotes is asked.")
-        return {"question": FALLBACK_QUESTION, "about": "", "error": error}
-    return {"question": result["question"], "about": result["about"], "error": None}
+                "No acceptable choice from the model, so a fixed question without quotes is asked.")
+        log.add("choose_action", "ask", "The model gave no usable choice, so the default is to ask.")
+        return {"action": "ask", "question": FALLBACK_QUESTION, "about": "", "error": error}
+    if result["action"] == "ask":
+        return {"action": "ask", "question": result["question"], "about": result["about"],
+                "error": None}
+    return result
 
 
 def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str, log,

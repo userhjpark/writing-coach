@@ -318,11 +318,10 @@ def test_a_concrete_draft_goes_straight_to_suggestions_without_a_question(tmp_pa
     )
     at = send(start(services))
     assert not at.exception
-    assert not at.button(key="suggest") if False else True
     assert "발이 넓다" in texts(at) and "코치의 질문" not in texts(at)
     assert "질문은 건너뛰었어요" in texts(at)
     assert at.text_area(key="revised_input")  # the rewrite box is there
-    assert any("start_suggestions" in str(e) or e["step"] == "choose_action" for e in services.log.entries)
+    assert any(e["step"] == "choose_action" and e["decision"] == "suggest" for e in services.log.entries)
 
 
 def test_a_draft_with_nothing_to_change_gets_a_pass_message_and_no_suggestions(tmp_path):

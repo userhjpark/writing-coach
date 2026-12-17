@@ -49,7 +49,7 @@ def test_question_stage_stops_at_the_question():
     result = run_question(model)
     assert result["question"] and result["error"] is None
     assert len(model.requests) == 1
-    assert model.requests[0]["tools"] == ["ask_question"]
+    assert model.requests[0]["tools"] == ["ask_question", "start_suggestions", "pass_draft"]  # the first action is the model's choice
 
 
 def test_suggestions_show_dictionary_text_not_model_text():
