@@ -5,7 +5,7 @@ Run from the project root:
     .venv/bin/python scripts/judge_r3.py --report   # agreement with my judgments, after 3 runs
 
 It refuses to run unless data/eval/r3_mine.json is complete and committed with no later edits.
-The judge never sees my answers. Raw responses are saved to data/eval/r3_judge/run1..3.json.
+All three runs use the same model (the first run's). The judge never sees my answers. Raw responses are saved to data/eval/r3_judge/run1..3.json.
 A failed call is not repeated today: only the missing items are asked again in a later invocation.
 """
 import argparse
@@ -27,8 +27,10 @@ MINE = ROOT / "data" / "eval" / "r3_mine.json"
 RUNS = ROOT / "data" / "eval" / "r3_judge"
 LEVELS = ROOT / "data" / "levels.md"
 USAGE = ROOT / "records" / "usage.json"
-# Not NVIDIA, so the judge is from another company than the agent. The second is the fallback.
-MODELS = ("google/gemma-4-31b-it:free", "meta/muse-ember-1.1:free")
+# Google, not NVIDIA, so the judge is from another company than the agent. One model for all
+# three runs: gemma-4-31b answered HTTP 429 on 12/11 and twice on 12/17, and the fallback
+# meta/muse-ember-1.1:free does not exist (HTTP 404).
+MODELS = ("google/gemma-4-26b-a4b-it:free",)
 LABELS = ("괜찮음", "과함")
 RUN_COUNT = 3
 CALLS_PER_RUN = 30
@@ -124,6 +126,7 @@ def run_judge(items_doc, mine, runs_dir: Path, make_client, today: date | None =
 
     # Pick the run: resume the first unfinished one, else start the next, one complete run a day.
     run = path = None
+    earlier_model = None
     for number in range(1, RUN_COUNT + 1):
         path = runs_dir / f"run{number}.json"
         if not path.exists():
@@ -135,13 +138,14 @@ def run_judge(items_doc, mine, runs_dir: Path, make_client, today: date | None =
             break
         if existing["date"] == today:
             sys.exit(f"Run {number} was finished today. Only one run a day; try again tomorrow.")
+        earlier_model = earlier_model or existing["model"]
     if run is None:
         sys.exit("All 3 runs are finished. Use --report.")
 
     missing = [i for i in items if i["id"] not in run["responses"]]
     client = None
     if run["model"] is None:  # a new run: the first item decides the model for the whole run
-        for model in MODELS:
+        for model in (earlier_model,) if earlier_model else MODELS:
             candidate = make_client(model)
             try:
                 if _ask(candidate, missing[0], levels_text, run):
@@ -150,9 +154,9 @@ def run_judge(items_doc, mine, runs_dir: Path, make_client, today: date | None =
             except LimitError as error:
                 sys.exit(str(error))
             except ModelError as error:
-                show(f"{model} failed on the first item ({error}). Trying the next model.")
+                show(f"{model} failed on the first item ({error}).")
         if client is None:
-            sys.exit("Neither model answered the first item. Nothing saved as a response. Try again later.")
+            sys.exit("The model did not answer the first item. Nothing saved as a response. Try again later.")
         _write(path, run)
         missing = missing[1:]
     else:
