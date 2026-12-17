@@ -11,6 +11,7 @@ from coach.agent.levels import hint_text, is_slang
 from coach.agent.loop import question_stage, suggestion_stage
 from coach.dictionary.parse import display_example, examples_for_display
 from coach.drops import MARKERS, clean, drop_word, marked_view, restore_word
+from coach.mascot import waiting as coach_waiting
 from coach.metrics.chat_spelling import apply_answers, find_spelling_candidates, question as spelling_question
 from coach.metrics.counts import compare_counts
 from coach.metrics.hints import asides, long_sentences
@@ -176,12 +177,12 @@ if st.button("코치에게 보내기", key="send"):
                                               "user is asked before anything is decided.")
             st.info("먼저 아래 질문에 답한 다음, 다시 '코치에게 보내기'를 눌러 주세요.")
         elif services.model:
-            with st.spinner("질문을 고르는 중..."):
+            with coach_waiting():
                 state["question"] = question_stage(services.model, draft, state["findings"], log)
             if state["question"]["question"]:
                 save(question=state["question"]["question"])
             if state["question"]["action"] == "suggest":  # the model skipped the question
-                with st.spinner("사전에서 찾는 중..."):
+                with coach_waiting():
                     state["suggested"] = suggestion_stage(
                         services.model, services.dictionary, draft, state["findings"],
                         "", log, state.setdefault("taken", {}),
@@ -249,7 +250,7 @@ if state.get("draft") and question and question["action"] == "ask":
     if st.button("표현 추천 받기", key="suggest"):
         state.pop("judgement", None)
         remove_inserted()
-        with st.spinner("사전에서 찾는 중..."):
+        with coach_waiting():
             state["suggested"] = suggestion_stage(
                 services.model, services.dictionary, state["draft"], state["findings"],
                 answer, log, state.setdefault("taken", {}),
@@ -311,7 +312,7 @@ if state.get("draft") and (suggested or dropping or state.get("box_opened")):
         if spots:
             st.caption("노란 곳이 뺀 자리예요. 다시 켜면 내 말이 돌아와요.")
     if services.model and st.button("판정 받기", key="judge"):
-        with st.spinner("읽어 보는 중..."):
+        with coach_waiting():
             state["judgement"] = judge_revision(
                 services.model, state["draft"], revised,
                 suggested["suggestions"] if suggested else [], log)

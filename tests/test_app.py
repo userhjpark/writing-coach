@@ -400,3 +400,8 @@ def test_after_judging_each_count_is_shown_before_and_after_and_saved(tmp_path):
     (record,) = services.store.entries()
     assert {"expression": "진짜", "before": 2, "after": 0} in record["counts"]
     assert "\u200b" not in record["revised"] and record["revised"] != DRAFT
+
+
+def test_the_page_uses_the_mascot_instead_of_a_plain_spinner():
+    source = Path(APP).read_text(encoding="utf-8")
+    assert "st.spinner" not in source and "waiting()" in source
