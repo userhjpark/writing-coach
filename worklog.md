@@ -116,3 +116,7 @@
 - New schedule: 12/17 R3 prep and run 1; 12/18 R3 run 2, R1 and R2 measurement, web design; 12/19 R3 run 3, R4, R5 survey, README draft; 12/20 R5 tally, README, video, submit. PLAN.md section 6 updated to match
 - Not changed: REQUIREMENTS.md and CLAUDE.md still describe the final period as 12/13~12/17 with coach use. Needs a decision on how to word R4's final period (see the status report)
 - Decision (later on 12/17): keep the final period 12/13–12/17. I wrote final drafts on 4 of 5 days (12/13, 12/15, 12/16, 12/17), same 4 categories as the baseline, but exams meant the coach app was barely used. Recorded as a limitation for R4/R5 in REQUIREMENTS.md and CLAUDE.md. Submission moved to 12/19: 12/17 R3 run 1; 12/18 R3 run 2, R2, R4, R5 survey out, R1 coach runs; 12/19 R3 run 3, R1 check, R5 tally, README, video, submit. PLAN.md and this log's earlier 12/17 schedule entry are superseded
+
+## 12/17 (evening)
+- Finished my own R3 judgments (`data/eval/r3_mine.json`, 30 items) before any judge model call. I mis-pressed item 13 (i13) and changed it from 괜찮음 to 과함 by editing the file before the first commit. This is the only change, made before I saw any AI judgment, and the commit message records it. After the commit the file is not changed
+- While judging I found I dislike some dictionary expressions: 파김치가 되다 (I prefer 녹초가 되다) and 가슴에 멍이 들다 (feels odd). Plan for 12/18: a "내 기록" page where I can mark expressions I don't want, and the coach avoids them. This is a taste setting, not a change to R1: expressions still must match the dictionary
