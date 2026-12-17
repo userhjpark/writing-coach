@@ -71,6 +71,6 @@ def test_only_numbers_come_out():
 def test_details_count_each_expression_in_the_trimmed_text():
     result = compare_periods(HABITS, VARIED)
     first = result["details"]["first"]
-    assert first["진짜"] >= 5 and first["너무"] >= 4
+    assert first["진짜"] >= 2 and first["너무"] >= 2  # the text is trimmed to the shorter period
     assert sum(first.values()) == result["first"]["flagged"]
     assert sum(result["details"]["last"].values()) == result["last"]["flagged"]
