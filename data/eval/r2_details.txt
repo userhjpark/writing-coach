@@ -1,0 +1,14 @@
+R2 details for the README (no fixes made). Posts are the fictional samples in data/examples/posts.json.
+Produced after scoring by running the same detection as scripts/eval_r2.py against the published key.
+
+Misses: 6 of 124 marks
+  slang   폼미쳣다  (post t03)  chat-style spelling, ㅅ for ㅆ
+  slang   미쳣다    (post t19)  chat-style spelling, ㅅ for ㅆ
+  repeat  손님      (post t07)
+  repeat  시간      (post t18)
+  repeat  시간      (post t19, two marks)
+
+False hits: 9 detections with no matching mark (all type repeat)
+  빵       3  (t13 x2, t14 x1)
+  샀/사/살  3  (t13 샀, t14 사, t14 살; forms of 사다)
+  옴/오    3  (t16 옴, t20 오, t20 옴; forms of 오다)

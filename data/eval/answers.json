@@ -1,0 +1,1013 @@
+{
+  "_description": "R2 answers. Generated from marking.txt by scripts/convert_marking.py. Do not edit by hand.",
+  "bundles": [
+    {
+      "bundle_id": "b1",
+      "posts": [
+        {
+          "post_id": "t01",
+          "checked": true,
+          "marks": [
+            {
+              "surface": "발표",
+              "type": "repeat",
+              "start": 8,
+              "end": 10,
+              "nth": 1
+            },
+            {
+              "surface": "진짜",
+              "type": "slang",
+              "start": 22,
+              "end": 24,
+              "nth": 1
+            },
+            {
+              "surface": "너무",
+              "type": "slang",
+              "start": 25,
+              "end": 27,
+              "nth": 1
+            },
+            {
+              "surface": "약간",
+              "type": "slang",
+              "start": 48,
+              "end": 50,
+              "nth": 1
+            },
+            {
+              "surface": "킹받았어",
+              "type": "slang",
+              "start": 51,
+              "end": 55,
+              "nth": 1
+            },
+            {
+              "surface": "뭔가",
+              "type": "slang",
+              "start": 65,
+              "end": 67,
+              "nth": 1
+            },
+            {
+              "surface": "것 같아",
+              "type": "slang",
+              "start": 72,
+              "end": 76,
+              "nth": 1
+            },
+            {
+              "surface": "그냥",
+              "type": "slang",
+              "start": 86,
+              "end": 88,
+              "nth": 1
+            }
+          ]
+        },
+        {
+          "post_id": "t02",
+          "checked": true,
+          "marks": [
+            {
+              "surface": "자료",
+              "type": "repeat",
+              "start": 0,
+              "end": 2,
+              "nth": 1
+            },
+            {
+              "surface": "팀원",
+              "type": "repeat",
+              "start": 20,
+              "end": 22,
+              "nth": 1
+            },
+            {
+              "surface": "살짝",
+              "type": "slang",
+              "start": 37,
+              "end": 39,
+              "nth": 1
+            },
+            {
+              "surface": "근데",
+              "type": "slang",
+              "start": 46,
+              "end": 48,
+              "nth": 1
+            },
+            {
+              "surface": "개꿀",
+              "type": "slang",
+              "start": 67,
+              "end": 69,
+              "nth": 1
+            },
+            {
+              "surface": "그냥",
+              "type": "slang",
+              "start": 75,
+              "end": 77,
+              "nth": 1
+            }
+          ]
+        },
+        {
+          "post_id": "t03",
+          "checked": true,
+          "marks": [
+            {
+              "surface": "발표",
+              "type": "repeat",
+              "start": 2,
+              "end": 4,
+              "nth": 1
+            },
+            {
+              "surface": "자료",
+              "type": "repeat",
+              "start": 4,
+              "end": 6,
+              "nth": 1
+            },
+            {
+              "surface": "진짜",
+              "type": "slang",
+              "start": 10,
+              "end": 12,
+              "nth": 1
+            },
+            {
+              "surface": "너무",
+              "type": "slang",
+              "start": 12,
+              "end": 14,
+              "nth": 1
+            },
+            {
+              "surface": "현타",
+              "type": "slang",
+              "start": 20,
+              "end": 22,
+              "nth": 1
+            },
+            {
+              "surface": "근데",
+              "type": "slang",
+              "start": 24,
+              "end": 26,
+              "nth": 1
+            },
+            {
+              "surface": "팀원",
+              "type": "repeat",
+              "start": 26,
+              "end": 28,
+              "nth": 1
+            },
+            {
+              "surface": "완전",
+              "type": "slang",
+              "start": 37,
+              "end": 39,
+              "nth": 1
+            },
+            {
+              "surface": "럭키비키",
+              "type": "slang",
+              "start": 39,
+              "end": 43,
+              "nth": 1
+            },
+            {
+              "surface": "자료",
+              "type": "repeat",
+              "start": 52,
+              "end": 54,
+              "nth": 2
+            },
+            {
+              "surface": "폼미쳣다",
+              "type": "slang",
+              "start": 54,
+              "end": 58,
+              "nth": 1
+            },
+            {
+              "surface": "거같음",
+              "type": "slang",
+              "start": 83,
+              "end": 86,
+              "nth": 1
+            }
+          ]
+        },
+        {
+          "post_id": "t04",
+          "checked": true,
+          "marks": [
+            {
+              "surface": "발표",
+              "type": "repeat",
+              "start": 11,
+              "end": 13,
+              "nth": 1
+            }
+          ]
+        },
+        {
+          "post_id": "t05",
+          "checked": true,
+          "marks": [
+            {
+              "surface": "발표",
+              "type": "repeat",
+              "start": 4,
+              "end": 6,
+              "nth": 1
+            },
+            {
+              "surface": "팀원",
+              "type": "repeat",
+              "start": 30,
+              "end": 32,
+              "nth": 1
+            },
+            {
+              "surface": "개좋더라",
+              "type": "slang",
+              "start": 53,
+              "end": 57,
+              "nth": 1
+            },
+            {
+              "surface": "것 같아",
+              "type": "slang",
+              "start": 70,
+              "end": 74,
+              "nth": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bundle_id": "b2",
+      "posts": [
+        {
+          "post_id": "t06",
+          "checked": true,
+          "marks": [
+            {
+              "surface": "너무",
+              "type": "slang",
+              "start": 17,
+              "end": 19,
+              "nth": 1
+            },
+            {
+              "surface": "사장님",
+              "type": "repeat",
+              "start": 37,
+              "end": 40,
+              "nth": 1
+            }
+          ]
+        },
+        {
+          "post_id": "t07",
+          "checked": true,
+          "marks": [
+            {
+              "surface": "손님",
+              "type": "repeat",
+              "start": 6,
+              "end": 8,
+              "nth": 1
+            },
+            {
+              "surface": "진짜",
+              "type": "slang",
+              "start": 15,
+              "end": 17,
+              "nth": 1
+            },
+            {
+              "surface": "미쳤어",
+              "type": "slang",
+              "start": 18,
+              "end": 21,
+              "nth": 1
+            },
+            {
+              "surface": "완전",
+              "type": "slang",
+              "start": 42,
+              "end": 44,
+              "nth": 1
+            },
+            {
+              "surface": "멘붕",
+              "type": "slang",
+              "start": 45,
+              "end": 47,
+              "nth": 1
+            },
+            {
+              "surface": "받음",
+              "type": "repeat",
+              "start": 63,
+              "end": 65,
+              "nth": 1
+            },
+            {
+              "surface": "갑분싸",
+              "type": "slang",
+              "start": 71,
+              "end": 74,
+              "nth": 1
+            },
+            {
+              "surface": "그냥",
+              "type": "slang",
+              "start": 78,
+              "end": 80,
+              "nth": 1
+            },
+            {
+              "surface": "손님",
+              "type": "repeat",
+              "start": 89,
+              "end": 91,
+              "nth": 2
+            },
+            {
+              "surface": "ㄹㅇ",
+              "type": "slang",
+              "start": 109,
+              "end": 111,
+              "nth": 1
+            }
+          ]
+        },
+        {
+          "post_id": "t08",
+          "checked": true,
+          "marks": [
+            {
+              "surface": "레알",
+              "type": "slang",
+              "start": 38,
+              "end": 40,
+              "nth": 1
+            },
+            {
+              "surface": "개웃겨서",
+              "type": "slang",
+              "start": 51,
+              "end": 55,
+              "nth": 1
+            },
+            {
+              "surface": "근데",
+              "type": "slang",
+              "start": 61,
+              "end": 63,
+              "nth": 1
+            },
+            {
+              "surface": "사장님",
+              "type": "repeat",
+              "start": 63,
+              "end": 66,
+              "nth": 1
+            },
+            {
+              "surface": "약간",
+              "type": "slang",
+              "start": 81,
+              "end": 83,
+              "nth": 1
+            },
+            {
+              "surface": "거같음",
+              "type": "slang",
+              "start": 87,
+              "end": 90,
+              "nth": 1
+            }
+          ]
+        },
+        {
+          "post_id": "t09",
+          "checked": true,
+          "marks": [
+            {
+              "surface": "손님",
+              "type": "repeat",
+              "start": 32,
+              "end": 34,
+              "nth": 1
+            },
+            {
+              "surface": "사장님",
+              "type": "repeat",
+              "start": 44,
+              "end": 47,
+              "nth": 1
+            }
+          ]
+        },
+        {
+          "post_id": "t10",
+          "checked": true,
+          "marks": [
+            {
+              "surface": "손님",
+              "type": "repeat",
+              "start": 3,
+              "end": 5,
+              "nth": 1
+            },
+            {
+              "surface": "받는",
+              "type": "repeat",
+              "start": 38,
+              "end": 40,
+              "nth": 1
+            },
+            {
+              "surface": "받은",
+              "type": "repeat",
+              "start": 55,
+              "end": 57,
+              "nth": 1
+            },
+            {
+              "surface": "존맛",
+              "type": "slang",
+              "start": 63,
+              "end": 65,
+              "nth": 1
+            },
+            {
+              "surface": "갓생",
+              "type": "slang",
+              "start": 75,
+              "end": 77,
+              "nth": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bundle_id": "b3",
+      "posts": [
+        {
+          "post_id": "t11",
+          "checked": true,
+          "marks": [
+            {
+              "surface": "걸었어",
+              "type": "repeat",
+              "start": 12,
+              "end": 15,
+              "nth": 1
+            },
+            {
+              "surface": "너무",
+              "type": "slang",
+              "start": 34,
+              "end": 36,
+              "nth": 1
+            },
+            {
+              "surface": "걸었을",
+              "type": "repeat",
+              "start": 49,
+              "end": 52,
+              "nth": 1
+            }
+          ]
+        },
+        {
+          "post_id": "t12",
+          "checked": true,
+          "marks": [
+            {
+              "surface": "진짜",
+              "type": "slang",
+              "start": 7,
+              "end": 9,
+              "nth": 1
+            },
+            {
+              "surface": "그냥",
+              "type": "slang",
+              "start": 10,
+              "end": 12,
+              "nth": 1
+            },
+            {
+              "surface": "나감",
+              "type": "repeat",
+              "start": 28,
+              "end": 30,
+              "nth": 1
+            },
+            {
+              "surface": "개귀여워서",
+              "type": "slang",
+              "start": 45,
+              "end": 50,
+              "nth": 1
+            },
+            {
+              "surface": "현타",
+              "type": "slang",
+              "start": 51,
+              "end": 53,
+              "nth": 1
+            },
+            {
+              "surface": "약간",
+              "type": "slang",
+              "start": 74,
+              "end": 76,
+              "nth": 1
+            },
+            {
+              "surface": "억텐",
+              "type": "slang",
+              "start": 77,
+              "end": 79,
+              "nth": 1
+            },
+            {
+              "surface": "거 같아",
+              "type": "slang",
+              "start": 83,
+              "end": 87,
+              "nth": 1
+            },
+            {
+              "surface": "레전드",
+              "type": "slang",
+              "start": 97,
+              "end": 100,
+              "nth": 1
+            },
+            {
+              "surface": "완전",
+              "type": "slang",
+              "start": 106,
+              "end": 108,
+              "nth": 1
+            }
+          ]
+        },
+        {
+          "post_id": "t13",
+          "checked": true,
+          "marks": [
+            {
+              "surface": "오늘",
+              "type": "repeat",
+              "start": 0,
+              "end": 2,
+              "nth": 1
+            },
+            {
+              "surface": "걸었다",
+              "type": "repeat",
+              "start": 14,
+              "end": 17,
+              "nth": 1
+            }
+          ]
+        },
+        {
+          "post_id": "t14",
+          "checked": true,
+          "marks": [
+            {
+              "surface": "오늘",
+              "type": "repeat",
+              "start": 0,
+              "end": 2,
+              "nth": 1
+            },
+            {
+              "surface": "너무",
+              "type": "slang",
+              "start": 4,
+              "end": 6,
+              "nth": 1
+            },
+            {
+              "surface": "나갈까",
+              "type": "repeat",
+              "start": 10,
+              "end": 13,
+              "nth": 1
+            },
+            {
+              "surface": "걍",
+              "type": "slang",
+              "start": 18,
+              "end": 19,
+              "nth": 1
+            },
+            {
+              "surface": "나갓는데",
+              "type": "repeat",
+              "start": 19,
+              "end": 23,
+              "nth": 1
+            },
+            {
+              "surface": "걸으니까",
+              "type": "repeat",
+              "start": 28,
+              "end": 32,
+              "nth": 1
+            },
+            {
+              "surface": "레전드",
+              "type": "slang",
+              "start": 36,
+              "end": 39,
+              "nth": 1
+            },
+            {
+              "surface": "진짜",
+              "type": "slang",
+              "start": 51,
+              "end": 53,
+              "nth": 1
+            },
+            {
+              "surface": "근데",
+              "type": "slang",
+              "start": 60,
+              "end": 62,
+              "nth": 1
+            },
+            {
+              "surface": "존맛",
+              "type": "slang",
+              "start": 77,
+              "end": 79,
+              "nth": 1
+            }
+          ]
+        },
+        {
+          "post_id": "t15",
+          "checked": true,
+          "marks": [
+            {
+              "surface": "진짜",
+              "type": "slang",
+              "start": 16,
+              "end": 18,
+              "nth": 1
+            },
+            {
+              "surface": "오늘",
+              "type": "repeat",
+              "start": 24,
+              "end": 26,
+              "nth": 1
+            },
+            {
+              "surface": "미쳤더라",
+              "type": "slang",
+              "start": 34,
+              "end": 38,
+              "nth": 1
+            },
+            {
+              "surface": "거 같기도",
+              "type": "slang",
+              "start": 48,
+              "end": 53,
+              "nth": 1
+            },
+            {
+              "surface": "약간",
+              "type": "slang",
+              "start": 67,
+              "end": 69,
+              "nth": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bundle_id": "b4",
+      "posts": [
+        {
+          "post_id": "t16",
+          "checked": true,
+          "marks": [
+            {
+              "surface": "헐",
+              "type": "slang",
+              "start": 0,
+              "end": 1,
+              "nth": 1
+            },
+            {
+              "surface": "친구",
+              "type": "repeat",
+              "start": 7,
+              "end": 9,
+              "nth": 1
+            },
+            {
+              "surface": "완전",
+              "type": "slang",
+              "start": 21,
+              "end": 23,
+              "nth": 1
+            },
+            {
+              "surface": "대박",
+              "type": "slang",
+              "start": 24,
+              "end": 26,
+              "nth": 1
+            },
+            {
+              "surface": "말",
+              "type": "repeat",
+              "start": 40,
+              "end": 41,
+              "nth": 1
+            },
+            {
+              "surface": "약간",
+              "type": "slang",
+              "start": 47,
+              "end": 49,
+              "nth": 1
+            },
+            {
+              "surface": "갑분싸",
+              "type": "slang",
+              "start": 50,
+              "end": 53,
+              "nth": 1
+            },
+            {
+              "surface": "뭔가",
+              "type": "slang",
+              "start": 59,
+              "end": 61,
+              "nth": 1
+            },
+            {
+              "surface": "것 같아서",
+              "type": "slang",
+              "start": 66,
+              "end": 71,
+              "nth": 1
+            },
+            {
+              "surface": "ㄹㅇ",
+              "type": "slang",
+              "start": 104,
+              "end": 106,
+              "nth": 1
+            },
+            {
+              "surface": "너무",
+              "type": "slang",
+              "start": 107,
+              "end": 109,
+              "nth": 1
+            }
+          ]
+        },
+        {
+          "post_id": "t17",
+          "checked": true,
+          "marks": [
+            {
+              "surface": "친구",
+              "type": "repeat",
+              "start": 0,
+              "end": 2,
+              "nth": 1
+            },
+            {
+              "surface": "영화",
+              "type": "repeat",
+              "start": 7,
+              "end": 9,
+              "nth": 1
+            },
+            {
+              "surface": "말",
+              "type": "repeat",
+              "start": 57,
+              "end": 58,
+              "nth": 1
+            }
+          ]
+        },
+        {
+          "post_id": "t18",
+          "checked": true,
+          "marks": [
+            {
+              "surface": "친구",
+              "type": "repeat",
+              "start": 10,
+              "end": 12,
+              "nth": 1
+            },
+            {
+              "surface": "시간",
+              "type": "repeat",
+              "start": 17,
+              "end": 19,
+              "nth": 1
+            },
+            {
+              "surface": "너무",
+              "type": "slang",
+              "start": 44,
+              "end": 46,
+              "nth": 1
+            },
+            {
+              "surface": "그냥",
+              "type": "slang",
+              "start": 61,
+              "end": 63,
+              "nth": 1
+            }
+          ]
+        },
+        {
+          "post_id": "t19",
+          "checked": true,
+          "marks": [
+            {
+              "surface": "친구",
+              "type": "repeat",
+              "start": 3,
+              "end": 5,
+              "nth": 1
+            },
+            {
+              "surface": "영화",
+              "type": "repeat",
+              "start": 9,
+              "end": 11,
+              "nth": 1
+            },
+            {
+              "surface": "완전",
+              "type": "slang",
+              "start": 24,
+              "end": 26,
+              "nth": 1
+            },
+            {
+              "surface": "개웃겻음",
+              "type": "slang",
+              "start": 29,
+              "end": 33,
+              "nth": 1
+            },
+            {
+              "surface": "근데",
+              "type": "slang",
+              "start": 35,
+              "end": 37,
+              "nth": 1
+            },
+            {
+              "surface": "진짜",
+              "type": "slang",
+              "start": 46,
+              "end": 48,
+              "nth": 1
+            },
+            {
+              "surface": "미쳣다",
+              "type": "slang",
+              "start": 48,
+              "end": 51,
+              "nth": 1
+            },
+            {
+              "surface": "존맛",
+              "type": "slang",
+              "start": 63,
+              "end": 65,
+              "nth": 1
+            },
+            {
+              "surface": "시간",
+              "type": "repeat",
+              "start": 69,
+              "end": 71,
+              "nth": 1
+            },
+            {
+              "surface": "시간",
+              "type": "repeat",
+              "start": 79,
+              "end": 81,
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "post_id": "t20",
+          "checked": true,
+          "marks": [
+            {
+              "surface": "너무",
+              "type": "slang",
+              "start": 31,
+              "end": 33,
+              "nth": 1
+            },
+            {
+              "surface": "말",
+              "type": "repeat",
+              "start": 34,
+              "end": 35,
+              "nth": 1
+            },
+            {
+              "surface": "것 같아서",
+              "type": "slang",
+              "start": 41,
+              "end": 46,
+              "nth": 1
+            },
+            {
+              "surface": "살짝",
+              "type": "slang",
+              "start": 47,
+              "end": 49,
+              "nth": 1
+            },
+            {
+              "surface": "현타",
+              "type": "slang",
+              "start": 50,
+              "end": 52,
+              "nth": 1
+            },
+            {
+              "surface": "근데",
+              "type": "slang",
+              "start": 56,
+              "end": 58,
+              "nth": 1
+            },
+            {
+              "surface": "친구",
+              "type": "repeat",
+              "start": 59,
+              "end": 61,
+              "nth": 1
+            },
+            {
+              "surface": "개웃겨",
+              "type": "slang",
+              "start": 75,
+              "end": 78,
+              "nth": 1
+            },
+            {
+              "surface": "영화",
+              "type": "repeat",
+              "start": 80,
+              "end": 82,
+              "nth": 1
+            },
+            {
+              "surface": "꿀잼",
+              "type": "slang",
+              "start": 87,
+              "end": 89,
+              "nth": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

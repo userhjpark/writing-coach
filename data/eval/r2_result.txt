@@ -1,0 +1,8 @@
+R2 result (scored by the owner with ./score on 2026-12-17)
+
+118 of 124 marks found (95.2%), 9 false hits (not part of the pass). Pass line 90%: PASS
+
+The answer key (data/eval/answers.json) was published after scoring. Its SHA-256,
+f2105389f71345a57bc453b72824414df12cf7b9216d9089447cdf07c5bbe509, matches
+data/examples/answers.sha256, committed on 12/6 before any detector code existed.
+The detector and the slang list were not changed after scoring.
