@@ -108,3 +108,10 @@
 - Added a 넣어 보기 toggle as a compromise. The coach must not write my sentences, but retyping an expression into my text was awkward. So the toggle only swaps my phrase for the dictionary headword in brackets, unconjugated, and a second click restores my words. I still fix the ending and the sentence myself
 - Checked the NVIDIA free model's data policy: inputs are logged and used to improve NVIDIA products (not linked to identity). Most free models are similar, so I keep it but won't include identifying personal info, and skip the coach on days I don't want to share
 - Exams (12/14–12/17): 12/13 is optional. Final drafts on days I can (min 3 by 12/17), coach only when I have time. PLAN.md will be updated on 12/17 evening
+
+## 12/17
+- Status check: 263 tests pass with no network. Built so far: find_overused, search_dictionary, ask_question, judge_sentence, pick_prompt, save_record, the agent loop, the Streamlit page. `data/prompts.json` exists with 50 prompts (emotion 13, experience 13, opinion 12, description 12). Not written yet: `judge_r3.py`, `check_r1.py`, `eval_r2.py` and `./score`, the R4 stats module and `measure_r4.py`, `make_r5.py`, `tally_r5.py`, `data/eval/`. The 12/11 plan listed `judge_r3.py`; it slipped
+- What actually happened 12/12~12/17: exams made daily use impossible and 12/13 was optional. Final drafts were written on the days I could, and the coach was barely used. The "daily draft then coach" week did not happen, so it is reported as a limitation, not a completed plan
+- Consequence for R1: real use gave very few distinct suggested expressions (far fewer than 30). If still short, run the coach on the 20 sample texts as planned
+- New schedule: 12/17 R3 prep and run 1; 12/18 R3 run 2, R1 and R2 measurement, web design; 12/19 R3 run 3, R4, R5 survey, README draft; 12/20 R5 tally, README, video, submit. PLAN.md section 6 updated to match
+- Not changed: REQUIREMENTS.md and CLAUDE.md still describe the final period as 12/13~12/17 with coach use. Needs a decision on how to word R4's final period (see the status report)
