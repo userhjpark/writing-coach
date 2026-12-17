@@ -183,3 +183,21 @@ def test_an_overused_word_is_never_suggested_as_its_own_replacement(draft, word)
     result = suggestion_stage(model, one_word_dictionary(word), draft, find_overused(draft),
                               "", DecisionLog())
     assert result["suggestions"] == []
+
+
+def test_expressions_on_my_dont_want_list_are_never_offered():
+    model = FakeModel(search(), suggest(), suggest(), suggest())
+    log = DecisionLog()
+    result = suggestion_stage(model, dictionary(), DRAFT, find_overused(DRAFT), "", log,
+                              blocked={"발이 넓다"})
+    assert result["suggestions"] == []
+    tool_replies = [m["content"] for r in model.requests for m in r["messages"] if m["role"] == "tool"]
+    assert not any("603249" in reply and "발이 넓다" in reply for reply in tool_replies)
+    assert any(e["decision"] == "rejected" and "don't-want" in e["reason"] for e in log.entries)
+
+
+def test_other_expressions_are_still_offered_when_the_list_is_not_empty():
+    model = FakeModel(search(), suggest())
+    result = suggestion_stage(model, dictionary(), DRAFT, find_overused(DRAFT), "", DecisionLog(),
+                              blocked={"파김치가 되다"})
+    assert [s["headword"] for s in result["suggestions"]] == ["발이 넓다"]
