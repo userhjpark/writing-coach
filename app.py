@@ -11,6 +11,7 @@ from coach.agent.levels import hint_text, is_slang
 from coach.agent.loop import question_stage, suggestion_stage
 from coach.dictionary.parse import display_example, examples_for_display
 from coach.metrics.chat_spelling import apply_answers, find_spelling_candidates, question as spelling_question
+from coach.metrics.hints import asides, long_sentences
 from coach.metrics.laughter import LaughterRule
 from coach.metrics.overused import find_overused
 from coach.services import build_services
@@ -182,6 +183,13 @@ if state.get("draft"):
                 yes, no = st.columns(2)
                 yes.button("네", key=f"spell_yes_{key}", on_click=answer_spelling, args=(key, "yes"))
                 no.button("아니요", key=f"spell_no_{key}", on_click=answer_spelling, args=(key, "no"))
+
+    for hint in long_sentences(text):
+        st.info(hint["message"])
+        st.caption(f"‘{hint['sentence'][:30]}…’ 로 시작하는 문장")
+    for aside in asides(text):
+        st.info(aside["message"])
+        st.caption(f"내 글의 {aside['text']}")
 
     situation = st.radio("어떤 상황의 글인가요?", LEVELS, index=None, horizontal=True, key="level")
     marks = state["laughter"].decide(text, situation)

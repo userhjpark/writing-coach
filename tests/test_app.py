@@ -353,3 +353,11 @@ def test_saying_no_ignores_the_word_and_does_not_ask_again(tmp_path):
     assert not any(i["expression"] == "미쳤다" for i in at.session_state["findings"]["items"])
     at.button(key="send").click().run()
     assert "혹시 '미쳤다'" not in texts(at) and len(services.model.requests) == 1
+
+
+def test_long_sentences_and_asides_get_code_only_hints_without_any_model_call():
+    long_sentence = " ".join(["친구가"] * 26) + "."
+    at = send(start(), f"시험을 망쳤다 (핑계인가) 그래도 괜찮다. {long_sentence}")
+    assert not at.exception
+    assert "이 문장은 26어절이에요. 나눠 보면 어때요?" in texts(at)
+    assert "괄호 속 혼잣말을 문장으로 풀거나 빼 보면 어때요?" in texts(at)
