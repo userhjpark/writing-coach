@@ -56,8 +56,8 @@ def saved(runs, n):
 
 
 def test_one_judge_model_from_another_company_than_the_agent():
-    assert MODELS == ("google/gemma-4-26b-a4b-it:free",)
-    assert not any(m.startswith("nvidia/") for m in MODELS)
+    assert MODELS == ("z-ai/glm-5.3:free",)
+    assert not any(m.startswith(("nvidia/", "google/")) for m in MODELS)
 
 
 def test_refuses_when_my_judgments_are_not_committed(tmp_path):
