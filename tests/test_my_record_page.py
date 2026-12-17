@@ -130,3 +130,10 @@ def test_an_expression_used_in_a_natural_rewrite_is_added_to_what_i_learned(tmp_
     at.text_area(key="revised_input").input(draft.replace("진짜 아무것도 하기 싫었다.", "내 친구는 발이 넓다."))
     at.button(key="judge").click().run()
     assert svc.memory.learned() == ["발이 넓다"]
+
+
+def test_the_page_shows_how_the_counts_changed_after_each_rewrite(tmp_path):
+    svc = services(tmp_path, drafts=["오늘 진짜 피곤했다. 진짜 좋았다."])
+    (record,) = svc.store.entries()
+    svc.store.update(record["id"], counts=[{"expression": "진짜", "before": 4, "after": 1}])
+    assert "진짜 4번 → 1번" in shown(page(svc))

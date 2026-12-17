@@ -361,3 +361,42 @@ def test_long_sentences_and_asides_get_code_only_hints_without_any_model_call():
     assert not at.exception
     assert "이 문장은 26어절이에요. 나눠 보면 어때요?" in texts(at)
     assert "괄호 속 혼잣말을 문장으로 풀거나 빼 보면 어때요?" in texts(at)
+
+
+# ---- 빼 보기 and the before -> after counts (user-testing feedback, item 5) ----
+
+def toggle_keys(at):
+    return {t.key for t in at.toggle}
+
+
+def test_only_plain_intensifiers_get_a_leave_out_toggle():
+    at = send(start(), "오늘 진짜 레전드였다. 근데 비가 올 것 같다. 너무 좋았다.")
+    keys = toggle_keys(at)
+    assert {"drop_진짜", "drop_너무"} <= keys
+    assert not {k for k in keys if "레전드" in k or "근데" in k or "것 같다" in k}
+
+
+def test_leaving_it_out_changes_only_the_rewrite_box_and_putting_it_back_restores_my_words(tmp_path):
+    services = fake_services(tmp_path, call("ask_question", question="무엇이 힘들었나요?", reason="근거"))
+    at = send(start(services))
+    at.toggle(key="drop_진짜").set_value(True).run()
+    box = at.text_area(key="revised_input").value
+    assert "진짜" not in box.replace("\u200b", "") and "너무" in box
+    assert at.session_state["draft"] == DRAFT  # the draft itself is never changed
+    at.toggle(key="drop_진짜").set_value(False).run()
+    assert at.text_area(key="revised_input").value == DRAFT
+
+
+def test_after_judging_each_count_is_shown_before_and_after_and_saved(tmp_path):
+    services = fake_services(
+        tmp_path, call("ask_question", question="무엇이 힘들었나요?", reason="근거"),
+        call("report_judgements", results=[{"number": 1, "natural": True, "reason": "자연스러워요."},
+                                           {"number": 2, "natural": True, "reason": "자연스러워요."}]))
+    at = send(start(services))
+    at.toggle(key="drop_진짜").set_value(True).run()
+    at.button(key="judge").click().run()
+    assert not at.exception
+    assert "진짜 2번 → 0번" in texts(at)
+    (record,) = services.store.entries()
+    assert {"expression": "진짜", "before": 2, "after": 0} in record["counts"]
+    assert "\u200b" not in record["revised"] and record["revised"] != DRAFT
