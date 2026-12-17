@@ -55,9 +55,8 @@ def saved(runs, n):
     return json.loads((runs / f"run{n}.json").read_text(encoding="utf-8"))
 
 
-def test_models_are_from_other_companies_than_the_agent():
-    assert MODELS[0] == "google/gemma-4-31b-it:free"
-    assert MODELS[1] == "meta/muse-ember-1.1:free"
+def test_one_judge_model_from_another_company_than_the_agent():
+    assert MODELS == ("google/gemma-4-26b-a4b-it:free",)
     assert not any(m.startswith("nvidia/") for m in MODELS)
 
 
@@ -118,27 +117,37 @@ def test_failed_calls_are_retried_for_the_missing_items_only(tmp_path):
 
 
 def test_a_resumed_run_keeps_the_model_it_started_with(tmp_path):
-    fallback = FakeJudge(MODELS[1], fail={"i05"})
-    judge(tmp_path, factory=lambda model: fallback if model == MODELS[1] else FakeJudge(model, fail=IDS))
+    judge(tmp_path, factory=lambda model: FakeJudge(model, fail={"i05"}))
     asked = []
     judge(tmp_path, factory=lambda model: asked.append(model) or FakeJudge(model))
-    assert asked == [MODELS[1]]
+    assert asked == [MODELS[0]]
 
 
-def test_if_the_first_model_fails_on_the_first_item_the_fallback_is_used_for_the_whole_run(tmp_path):
-    models = {MODELS[0]: FakeJudge(MODELS[0], fail=IDS), MODELS[1]: FakeJudge(MODELS[1])}
-    runs, _ = judge(tmp_path, factory=lambda model: models[model])
-    run = saved(runs, 1)
-    assert run["model"] == MODELS[1] and run["complete"] is True
-    assert models[MODELS[0]].calls == ["i01"]  # one probe, not 30 failed calls
-    assert len(models[MODELS[1]].calls) == 30
+def test_all_three_runs_use_the_model_of_the_first_run(tmp_path):
+    asked = []
+
+    def factory(model):
+        asked.append(model)
+        return FakeJudge(model)
+
+    judge(tmp_path, factory=factory)
+    json_path = tmp_path / "runs" / "run1.json"
+    run = json.loads(json_path.read_text(encoding="utf-8"))
+    run["model"] = "other/model:free"  # as if run 1 had used another model
+    json_path.write_text(json.dumps(run, ensure_ascii=False), encoding="utf-8")
+    asked.clear()
+    judge(tmp_path, factory=factory, today=TODAY + timedelta(days=1))
+    assert asked == ["other/model:free"]
+    assert saved(tmp_path / "runs", 2)["model"] == "other/model:free"
 
 
-def test_if_both_models_fail_nothing_is_saved_as_a_response(tmp_path):
+def test_if_the_model_fails_on_the_first_item_the_run_stops_after_one_probe(tmp_path):
+    fake = FakeJudge(MODELS[0], fail=IDS)
     with pytest.raises(SystemExit):
-        judge(tmp_path, factory=lambda model: FakeJudge(model, fail=IDS))
-    run = saved(tmp_path / "runs", 1) if (tmp_path / "runs" / "run1.json").exists() else {"responses": {}}
-    assert run["responses"] == {}
+        judge(tmp_path, factory=lambda model: fake)
+    assert fake.calls == ["i01"]
+    path = tmp_path / "runs" / "run1.json"
+    assert not path.exists() or json.loads(path.read_text(encoding="utf-8"))["responses"] == {}
 
 
 def test_the_daily_limit_stops_the_run_and_keeps_what_was_saved(tmp_path):
