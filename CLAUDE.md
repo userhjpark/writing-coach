@@ -1,7 +1,7 @@
 # 프로젝트 요약
 
 과목: 비즈니스에이전트설계 Project 2
-최종 제출: 12/20 23:59 (10~20분 영상 + 공개 GitHub 저장소, README 1,500단어 이하)
+최종 제출: 12/19 23:59 (당초 12/20 23:59, 이제 12/19에 끝내는 일정으로 계획) (10~20분 영상 + 공개 GitHub 저장소, README 1,500단어 이하)
 주제: 생각을 깊게 하는 글쓰기 표현 코치 에이전트 (Project 1과 별개인 새 프로젝트)
 대상: 하고 싶은 말을 글과 말로 잘 표현하지 못해 답답한 20대 (검증은 나와 친구들)
 
@@ -45,14 +45,10 @@
 - 12/4~12/6: 요구사항, 계획, 테스트
 - 12/11: 기본 에이전트(search_dictionary, ask_question, 표현 제안)가 처음부터 끝까지 동작, find_overused, judge_r3.py. 기준 글 4번(묘사). R5 친구 5명 이상에게 연락
 - 12/12: 휴식
-- 12/13~12/17: 사용. 매일 혼자 초고(10분)를 먼저 쓰고 그다음 코치(5분), 글감 순서대로. 12/14 에세이에도 코치를 쓴다. 개발하지 않음. 작업 일지는 하루 한 줄
-- 12/13 사용 뒤: R1에 셀 수 있는 표현 수 확인, 모자라면 예시 글 20개에 코치를 돌려 제안을 더 모음
-- 12/14~12/17: 시험. 전일 작업은 12/17 저녁~12/20에 가능
-- 12/17 저녁: R3 판단 대상 30건 준비와 내 판정 커밋, 그다음 R3 1회차 (30번)
-- 12/17 저녁~12/18: R1·R2 측정(채점 뒤에 R2 정답 공개), 웹 디자인
-- 12/18: R3 2회차 (30번)
-- 12/19: R3 3회차 (30번), R4 계산, R5 설문
-- 12/20: README, 영상, 23:59까지 제출
-- 대안: 12/13까지 에이전트를 쓸 수 없으면 마지막 기간을 12/18~12/20(초고 최소 3편)으로 옮기고, 한계로 보고한다. 이때 초고는 12/18에 2편, 12/19 이른 시간에 1편을 쓰고 그다음 R4 계산과 R5 설문을 한다
+- 12/13~12/17: final period (unchanged). I wrote final drafts on 4 of 5 days (12/13, 12/15, 12/16, 12/17), with the same 4 categories as the 4 baseline entries (experience, opinion, emotion, description). Exams (12/14~12/17) meant the coach app was barely used. This is a limitation for R4/R5: the final drafts do not reflect a week of coached practice. Report it in the README.
+- 12/17 evening: prepare the R3 30 items and commit my judgments, then R3 run 1 (30 calls)
+- 12/18: R3 run 2 (30 calls), R2 measurement (publish the answer key after scoring), R4 calculation, R5 survey sent out, R1 coach runs (on the 20 sample texts, to collect enough expressions)
+- 12/19: R3 run 3 (30 calls), R1 check, R5 tally, README, video, submit by 23:59
+- Fallback (shifting the final period) is not used. Web design fits in around these steps.
 
 작업 계획 문서: https://claude.ai/artifact/QseRD5k7auFkH2a49ffX9B

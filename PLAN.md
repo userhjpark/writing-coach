@@ -181,16 +181,14 @@ pytest는 코드가 맞게 동작하는지 API 없이 확인하고, `scripts/`�
 | 〃 | 테스트 작성 (새 세션) | 실패하는 테스트가 커밋됨 |
 | 12/11 | 기본 에이전트(`search_dictionary`, `ask_question`, 표현 제안), `find_overused`, `judge_r3.py`. 기준 글 4번(묘사). R5 친구 5명 이상에게 연락 | 한 흐름이 처음부터 끝까지 돌아감, 테스트 통과, 기준 글 저장, 연락 보냄 |
 | 12/12 | 휴식 | |
-| 12/12~12/17 (actual) | Exams made daily use impossible. 12/13 was optional. Final drafts were written when I could (minimum 3), and the coach was barely used. No development. | Drafts saved in `my_writing/` (count confirmed in R4 measurement) |
-| 12/17 evening (before R3 run 1) | Prepare the R3 30 items and commit my judgments | Committed before any judge call |
-| 12/17 evening | R3 run 1 (30 calls). Write `judge_r3.py` first (not written yet) | 30 judge responses |
-| 12/18 | R3 run 2 (30 calls), R1 and R2 measurement (write `check_r1.py` and `eval_r2.py`, publish the R2 answers after scoring), web design | 60 judge responses, R1 and R2 results |
-| 12/19 | R3 run 3 (30 calls), R4 calculation (write the stats module and `measure_r4.py`), R5 survey (write `make_r5.py`, send the pairs), README draft | 90 judge responses, R3 and R4 results, survey sent |
-| 12/20 | R5 tally (`tally_r5.py`), final README (1,500 words max), video, submit by 23:59 | Submitted |
+| 12/13~12/17 (actual) | Final drafts on 4 of 5 days (12/13, 12/15, 12/16, 12/17), same categories as the 4 baseline entries. Exams meant the coach app was barely used (limitation for R4/R5). No development. | 4 drafts in `my_writing/` |
+| 12/17 evening | Prepare the R3 30 items and commit my judgments, then R3 run 1 (30 calls). Write `judge_r3.py` first (not written yet) | 30 judge responses |
+| 12/18 | R3 run 2 (30 calls), R2 (write `eval_r2.py`, publish the answers after scoring), R4 (stats module and `measure_r4.py`), R5 survey sent (`make_r5.py`), R1 coach runs on the 20 sample texts (at most 20 calls beside R3) | 60 judge responses, R2 and R4 results, survey out |
+| 12/19 | R3 run 3 (30 calls), R1 check (`check_r1.py`), R5 tally (`tally_r5.py`), README (1,500 words max), video, submit by 23:59. Web design fits in where time allows | 90 judge responses, R1/R3/R5 results, submitted |
 
-**Actual history (updated 12/17):** the 12/13~12/17 daily-use plan did not happen. Exams (12/14~12/17) made daily use impossible, and 12/13 was optional. Final drafts were written on the days I could, and the coach was used only a few times. The main consequence: R1 will probably not reach 30 distinct suggested expressions from real use, and the final period was not a daily coach-assisted week. Report both as limitations in the README.
+**Actual history (updated 12/17):** the 12/13~12/17 daily-use plan did not happen. Exams (12/14~12/17) made daily use impossible, and 12/13 was optional. I wrote final drafts on 4 of 5 days (12/13, 12/15, 12/16, 12/17), and the coach was barely used. The main consequence: R1 will probably not reach 30 distinct suggested expressions from real use, and the final period was not a daily coach-assisted week. Report both as limitations in the README.
 
-**R1 shortfall rule:** if R1 has fewer than 30 distinct expressions with a source-free example, run the coach on the 20 sample texts as planned and collect the rest. Calls count toward the 50-a-day free limit, so on days with an R3 run (30 calls) at most 20 other calls fit.
+**R1 shortfall rule:** real use gave too few expressions, so on 12/18 run the coach on the 20 sample texts and collect the rest. Calls count toward the 50-a-day free limit, so on days with an R3 run (30 calls) at most 20 other calls fit.
 
 일정이 밀리면 확장 기능(말하기, 카카오톡, 영어)부터 뺀다.
 
