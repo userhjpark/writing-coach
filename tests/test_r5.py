@@ -120,7 +120,8 @@ def test_a_rewrite_of_the_fourth_draft_does_not_replace_a_missing_one(tmp_path):
 def test_the_rewrite_survey_is_blind_and_goes_to_its_own_folder(tmp_path):
     write_drafts_and_rewrites(tmp_path)
     out = tmp_path / "out"
-    make_r5.main(["--kind", "rewrite", "--dir", str(tmp_path), "--out", str(out)], rng=random.Random(5))
+    make_r5.main(["--kind", "rewrite", "--dir", str(tmp_path), "--rewrites", str(tmp_path / "rewrites"),
+                  "--out", str(out)], rng=random.Random(5))
     survey = (out / "survey.md").read_text(encoding="utf-8")
     key = json.loads((out / "key.json").read_text(encoding="utf-8"))
     assert all(f"초고{d}" in survey and f"고침{d}" in survey for d in ("13", "15", "16"))

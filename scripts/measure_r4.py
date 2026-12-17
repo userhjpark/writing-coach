@@ -22,17 +22,31 @@ DATE = re.compile(r"(\d{4}-\d{2}-\d{2})")
 FRONTMATTER = re.compile(r"\A---\s*\n.*?\n---\s*(\n|\Z)", re.S)
 
 
-def load_period(folder: Path, start: str, end: str) -> list:
-    """Texts of the files dated start..end (inclusive), in file-name order, frontmatter removed."""
-    texts = []
+def read_text(path: Path) -> str:
+    """The file's text without its frontmatter."""
+    return FRONTMATTER.sub("", Path(path).read_text(encoding="utf-8"), count=1).strip()
+
+
+def load_period_files(folder: Path, start: str, end: str) -> list:
+    """[(file name, text)] of the files dated start..end (inclusive), in file-name order.
+
+    Only files directly in the folder are read, so a subfolder such as rewrites/ is never counted.
+    """
+    found = []
     for path in sorted(Path(folder).iterdir()):
         match = DATE.match(path.name)
-        if not match or path.suffix not in {".md", ".txt"} or not start <= match.group(1) <= end:
+        if not path.is_file() or not match or path.suffix not in {".md", ".txt"} \
+                or not start <= match.group(1) <= end:
             continue
-        text = FRONTMATTER.sub("", path.read_text(encoding="utf-8"), count=1).strip()
+        text = read_text(path)
         if text:
-            texts.append(text)
-    return texts
+            found.append((path.name, text))
+    return found
+
+
+def load_period(folder: Path, start: str, end: str) -> list:
+    """Texts of the files dated start..end (inclusive), in file-name order, frontmatter removed."""
+    return [text for _, text in load_period_files(folder, start, end)]
 
 
 def main(argv=None, out=print):
