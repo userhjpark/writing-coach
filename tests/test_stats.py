@@ -66,3 +66,11 @@ def test_laughter_does_not_change_the_numbers():
 def test_only_numbers_come_out():
     result = compare_periods(HABITS, VARIED)
     assert all(not isinstance(v, str) for part in (result["first"], result["last"]) for v in part.values())
+
+
+def test_details_count_each_expression_in_the_trimmed_text():
+    result = compare_periods(HABITS, VARIED)
+    first = result["details"]["first"]
+    assert first["진짜"] >= 5 and first["너무"] >= 4
+    assert sum(first.values()) == result["first"]["flagged"]
+    assert sum(result["details"]["last"].values()) == result["last"]["flagged"]

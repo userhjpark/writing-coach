@@ -57,3 +57,17 @@ def test_fewer_than_three_texts_is_refused_without_text(tmp_path):
     with pytest.raises(SystemExit) as stop:
         main(["--dir", str(tmp_path)], out=lines.append)
     assert SECRET not in str(stop.value) and SECRET not in "".join(lines)
+
+
+def test_detail_prints_the_count_per_expression_for_each_period(folder):
+    lines = []
+    main(["--dir", str(folder), "--detail"], out=lines.append)
+    text = "\n".join(lines)
+    assert "진짜" in text and "너무" in text and "First week" in text
+    assert SECRET not in text  # only the flagged expressions, never sentences
+
+
+def test_without_detail_no_expression_is_printed(folder):
+    lines = []
+    main(["--dir", str(folder)], out=lines.append)
+    assert "진짜" not in "\n".join(lines)
