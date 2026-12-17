@@ -10,6 +10,7 @@ import streamlit as st
 from coach.agent.levels import hint_text, is_slang
 from coach.agent.loop import question_stage, suggestion_stage
 from coach.dictionary.parse import display_example, examples_for_display
+from coach.metrics.chat_spelling import apply_answers, find_spelling_candidates, question as spelling_question
 from coach.metrics.laughter import LaughterRule
 from coach.metrics.overused import find_overused
 from coach.services import build_services
@@ -75,6 +76,13 @@ def remove_inserted():
         del state[key]
 
 
+def answer_spelling(start, answer):
+    """My yes/no about a chat spelling. Only the findings change, never my text."""
+    state["spelling_answers"][str(start)] = answer
+    state["findings"] = apply_answers(state["base_findings"], state["spell_candidates"],
+                                      state["spelling_answers"])
+
+
 def save(**fields):
     result = store.update(state.get("record_id"), **fields)
     if result["saved"]:
@@ -113,7 +121,8 @@ if st.button("코치에게 보내기", key="send"):
     else:
         if draft != state.get("draft"):  # a new draft: save it before any suggestion
             remove_inserted()
-            for key in ("question", "suggested", "judgement", "record_id", "prefilled"):
+            for key in ("question", "suggested", "judgement", "record_id", "prefilled",
+                        "spelling_answers"):
                 state.pop(key, None)
             from_file = picked if picked and not own.strip() and not picked["error"] else None
             saved = store.save_draft(
@@ -126,8 +135,18 @@ if st.button("코치에게 보내기", key="send"):
             log.add("save_record", "saved" if saved["saved"] else "not saved", saved["reason"])
             state["draft"] = draft
         period = store.recent_drafts(exclude=state.get("record_id"))
-        state["findings"] = find_overused(draft, period)
-        if services.model:
+        state["base_findings"] = find_overused(draft, period)
+        state["spell_candidates"] = find_spelling_candidates(draft)
+        state.setdefault("spelling_answers", {})
+        state["findings"] = apply_answers(state["base_findings"], state["spell_candidates"],
+                                          state["spelling_answers"])
+        waiting = [c for c in state["spell_candidates"] if str(c["start"]) not in state["spelling_answers"]]
+        if waiting:  # ask first; the model is not called until I answer
+            state.pop("question", None)
+            log.add("chat_spelling", "asked", "A word looks like a chat spelling of slang, so the "
+                                              "user is asked before anything is decided.")
+            st.info("먼저 아래 질문에 답한 다음, 다시 '코치에게 보내기'를 눌러 주세요.")
+        elif services.model:
             with st.spinner("질문을 고르는 중..."):
                 state["question"] = question_stage(services.model, draft, state["findings"], log)
             if state["question"]["question"]:
@@ -153,6 +172,16 @@ if state.get("draft"):
             st.markdown(f"- **{item['expression']}** · {label} · {item['count']}번")
     else:
         st.success("유행어나 반복 표현을 찾지 못했어요.")
+
+    for candidate in state.get("spell_candidates", []):
+        key = str(candidate["start"])
+        if key not in state.get("spelling_answers", {}):
+            with st.container(border=True):
+                st.info(spelling_question(candidate))
+                st.caption(f"내 글의 '{candidate['written']}'는 바꾸지 않아요.")
+                yes, no = st.columns(2)
+                yes.button("네", key=f"spell_yes_{key}", on_click=answer_spelling, args=(key, "yes"))
+                no.button("아니요", key=f"spell_no_{key}", on_click=answer_spelling, args=(key, "no"))
 
     situation = st.radio("어떤 상황의 글인가요?", LEVELS, index=None, horizontal=True, key="level")
     marks = state["laughter"].decide(text, situation)
