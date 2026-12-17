@@ -10,7 +10,7 @@ def store(tmp_path, enabled=True):
 
 def test_the_dont_want_list_starts_with_the_two_expressions_i_disliked():
     assert DEFAULT_DONT_WANT == ["파김치가 되다", "가슴에 멍이 들다"]
-    assert store(None, enabled=False).dont_want() == DEFAULT_DONT_WANT
+    assert MemoryStore(None).dont_want() == DEFAULT_DONT_WANT
 
 
 def test_add_and_remove_items_in_both_lists(tmp_path):

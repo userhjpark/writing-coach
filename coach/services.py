@@ -1,11 +1,12 @@
 """What the page needs. The model runs only locally, so visitors of the deployed app
 cannot use up the daily quota, and nothing they write is saved or sent anywhere."""
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from coach import config
 from coach.agent.log import DecisionLog
 from coach.agent.model import ModelClient
 from coach.dictionary.client import DictionaryClient
+from coach.memory import MemoryStore
 from coach.tools.save_record import RecordStore
 
 RECORDS = config.ROOT / "records"
@@ -19,6 +20,7 @@ class Services:
     store: RecordStore
     log: DecisionLog
     notice: str = ""
+    memory: MemoryStore = field(default_factory=MemoryStore)  # session only unless saving is on
 
 
 def _detection_only(notice: str) -> Services:
@@ -44,5 +46,6 @@ def build_services(settings=None) -> Services:
         dictionary=DictionaryClient(settings.opendict_key, cache_dir=CACHE),
         store=RecordStore(RECORDS, enabled=save),
         log=DecisionLog(RECORDS / "decisions.jsonl" if save else None),
+        memory=MemoryStore(RECORDS / "memory.json", enabled=save),
         notice="" if save else "저장이 꺼져 있어요. .env에 SAVE_RECORDS=1을 넣고 다시 실행하세요.",
     )

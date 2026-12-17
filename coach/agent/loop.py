@@ -179,9 +179,11 @@ def question_stage(model, draft: str, findings: dict, log) -> dict:
 
 
 def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str, log,
-                     taken: dict | None = None) -> dict:
-    """`taken` (headword -> phrase) lasts a whole session, so no expression is used twice."""
+                     taken: dict | None = None, blocked: set | None = None) -> dict:
+    """`taken` (headword -> phrase) lasts a whole session, so no expression is used twice.
+    `blocked` holds every spelling of the expressions the user does not want to see."""
     taken = {} if taken is None else taken
+    blocked = blocked or set()
     expressions = [i["expression"] for i in findings["items"]]
     targets = target_phrases(draft, findings)
     hints = drop_options([], draft, findings)
@@ -249,7 +251,13 @@ def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str,
                 return {"error": "Search for a word or a short expression."}, None
             output = search_dictionary.search_dictionary(
                 dictionary, query, str(args.get("kind", "word")))
-            usable = [r for r in output["results"] if not overused & set(r["variants"])]
+            unwanted = [r for r in output["results"]
+                        if blocked & {*r["variants"], r["headword"]}]
+            if unwanted:
+                log.add(name, "rejected", "A result was on the user's don't-want list, so it "
+                                          "is not offered.")
+            usable = [r for r in output["results"]
+                      if not overused & set(r["variants"]) and r not in unwanted]
             found.update({r["target_code"]: r for r in usable})
             log.add(name, "searched", reason, query=query,
                     results=len(usable), error=output["error"])
@@ -258,7 +266,7 @@ def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str,
                      "usable_for": levels_for(r)}
                     for r in usable]
             reply = {"results": slim, "error": output["error"]}
-            if len(usable) < len(output["results"]):
+            if len(usable) < len(output["results"]) - len(unwanted):
                 log.add(name, "rejected", "A result was an overused word itself, "
                                           "so it cannot be its own replacement.")
                 reply["note"] = "글에서 너무 많이 쓴 말은 제안할 수 없어요. 대신할 다른 말을 검색하세요."

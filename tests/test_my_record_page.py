@@ -67,7 +67,7 @@ def test_i_can_add_and_remove_a_learned_expression(tmp_path):
 def test_habits_show_each_day_and_the_most_repeated_expressions(tmp_path):
     at = page(services(tmp_path, drafts=["오늘 진짜 너무 피곤했다. 진짜 힘들었다."]))
     text = shown(at)
-    assert "진짜" in text and "3번" in text
+    assert "진짜" in text and "2번" in text  # 진짜 appears twice
     assert not at.exception
 
 
@@ -108,3 +108,25 @@ def test_the_coach_never_suggests_an_expression_on_the_list_and_remembers_what_i
     at.button(key="send").click().run()
     at.button(key="suggest").click().run()
     assert not any(m.value.startswith("### 발이 넓다") for m in at.markdown)
+
+
+def test_an_expression_used_in_a_natural_rewrite_is_added_to_what_i_learned(tmp_path):
+    model = FakeModel(
+        call("ask_question", question="무엇이 힘들었나요?", reason="이유가 없다"),
+        call("search_dictionary", query="발이 넓다", kind="idiom", reason="확인"),
+        call("suggest_expressions", reason="맞다",
+             suggestions=[{"target_code": "603249", "level": "멋드러지게",
+                           "replaces": "진짜 아무것도 하기 싫었다"}]),
+        call("report_judgements", results=[{"number": 1, "natural": True, "reason": "자연스러워요."}]),
+    )
+    svc = services(tmp_path, model=model)
+    at = AppTest.from_file(APP, default_timeout=60)
+    at.session_state["services"] = svc
+    at.run()
+    draft = "오늘 진짜 너무 피곤했다. 진짜 아무것도 하기 싫었다."
+    at.text_area(key="draft_input").input(draft)
+    at.button(key="send").click().run()
+    at.button(key="suggest").click().run()
+    at.text_area(key="revised_input").input(draft.replace("진짜 아무것도 하기 싫었다.", "내 친구는 발이 넓다."))
+    at.button(key="judge").click().run()
+    assert svc.memory.learned() == ["발이 넓다"]

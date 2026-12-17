@@ -136,7 +136,8 @@ if st.button("코치에게 보내기", key="send"):
                 with st.spinner("사전에서 찾는 중..."):
                     state["suggested"] = suggestion_stage(
                         services.model, services.dictionary, draft, state["findings"],
-                        "", log, state.setdefault("taken", {}))
+                        "", log, state.setdefault("taken", {}),
+                        blocked=services.memory.blocked_forms())
                 save(suggestions=state["suggested"]["suggestions"])
         else:
             log.add("find_overused", "detected", state["findings"]["reason"])
@@ -179,7 +180,8 @@ if state.get("draft") and question and question["action"] == "ask":
         with st.spinner("사전에서 찾는 중..."):
             state["suggested"] = suggestion_stage(
                 services.model, services.dictionary, state["draft"], state["findings"],
-                answer, log, state.setdefault("taken", {}))
+                answer, log, state.setdefault("taken", {}),
+                blocked=services.memory.blocked_forms())
         save(answer=answer, suggestions=state["suggested"]["suggestions"])
 
 suggested = state.get("suggested")
@@ -235,6 +237,9 @@ if suggested:
             state["judgement"] = judge_revision(
                 services.model, state["draft"], revised, suggested["suggestions"], log)
         judged = state["judgement"]
+        services.memory.learn(  # expressions I used in a rewrite that read naturally
+            name for sentence in judged["sentences"] if sentence["natural"] is not False
+            for name in sentence["used"])
         if judged["sentences"] or judged["error"]:  # something was changed: keep it
             save(revised=revised, judgement={"sentences": judged["sentences"]})
 
