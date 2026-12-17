@@ -227,3 +227,6 @@ my_writing/
 records/
 cache/
 *:Zone.Identifier
+
+# R2 scoring: local path to my answer key (never committed)
+.score_answers
