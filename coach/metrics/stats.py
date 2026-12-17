@@ -45,6 +45,11 @@ def flagged_count(text: str) -> int:
     return sum(len(item["positions"]) for item in find_overused(text)["items"])
 
 
+def flagged_expressions(text: str) -> dict:
+    """How many times each flagged expression occurs (slang/habit as listed, repeats by base form)."""
+    return {item["expression"]: len(item["positions"]) for item in find_overused(text)["items"]}
+
+
 def compare_periods(first_texts: list, last_texts: list, min_texts: int = 3) -> dict:
     if len(first_texts) < min_texts or len(last_texts) < min_texts:
         raise StatsError(f"Each period needs at least {min_texts} texts "
@@ -67,5 +72,6 @@ def compare_periods(first_texts: list, last_texts: list, min_texts: int = 3) -> 
 
     a, b = numbers(first_texts, cut_first, vocab_first), numbers(last_texts, cut_last, vocab_last)
     per_100_improved, ratio_improved = b["per_100"] < a["per_100"], b["ratio"] > a["ratio"]
-    return {"first": a, "last": b, "per_100_improved": per_100_improved,
+    details = {"first": flagged_expressions(cut_first), "last": flagged_expressions(cut_last)}
+    return {"first": a, "last": b, "details": details, "per_100_improved": per_100_improved,
             "ratio_improved": ratio_improved, "passed": per_100_improved and ratio_improved}

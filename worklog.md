@@ -131,3 +131,8 @@
 - Published the answer key as planned: copied `/home/user/r2-answers/answers.json` to `data/eval/answers.json`. Its SHA-256 (f2105389…e509) matches `data/examples/answers.sha256`, committed 12/6 before any detector code. Only `answers.json` was published; `marking.txt` stays outside the repo for now
 - Misses (6): 폼미쳣다 and 미쳣다 (chat-style ㅅ for ㅆ spelling), 손님 once, 시간 three times (t18, t19 x2). False hits (9, all repeats): 빵 x3, 사다 forms (샀, 사, 살), 오다 forms (옴, 오, 옴). Listed in `data/eval/r2_details.txt` for the README. No fixes: the detector and slang list are frozen after scoring
 - Published the marked `marking.txt` the same way: copied to `data/eval/marking.txt`. Its SHA-256 matches the marking.txt line in `data/examples/answers.sha256` (committed 12/6)
+
+## 12/17 (R4)
+- R4 measured by me: FAIL. First week: 28.87 slang/repeats per 100 eojeol, different-word share 0.615. Last week: 29.90 per 100, share 0.625. Both trimmed to 194 eojeol, 4 texts each. The per-100 number went up instead of down, so the rule "both must improve" fails. Saved to `data/eval/r4_result.txt`. No R4 rule is changed after seeing the result
+- I wrote the 12/17 draft quickly without realizing it counts for R4. I keep it: removing data after seeing the result would be cherry-picking. It is a limitation to report with the exam-week one
+- Added `--detail` to `scripts/measure_r4.py` (tests first): it prints, in the terminal only, the count per flagged expression for each period. Without the option nothing but numbers is printed. The output is not saved or committed

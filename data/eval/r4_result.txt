@@ -1,0 +1,13 @@
+R4 result (measured by the owner with scripts/measure_r4.py on 2026-12-17)
+
+Both periods trimmed to the same length: 194 eojeol, 4 texts each.
+
+                       slang/repeats per 100 eojeol   different-word share
+  First week (12/5-11)             28.87                     0.615
+  Last week (12/13-17)             29.90                     0.625
+
+Per-100 count went up (it must go down) and the vocabulary share went up (it must go up).
+Both must improve: FAIL.
+
+No R4 rule was changed after seeing the result. Limitations: the final drafts were written
+while the coach app was barely used (exams), and the 12/17 draft was written quickly.

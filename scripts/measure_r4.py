@@ -3,7 +3,8 @@
     .venv/bin/python scripts/measure_r4.py
 
 Reads my_writing/ (files named YYYY-MM-DD*.md, optional --- frontmatter ---). Prints numbers
-only, never any text. Periods: first week 12/5-12/11, last week 12/13-12/17 (change with
+only, never any text. With --detail it also prints the flagged expressions (not sentences),
+in the terminal only; do not paste that output into the repository. Periods: first week 12/5-12/11, last week 12/13-12/17 (change with
 --first-start/--first-end/--last-start/--last-end). The last week must be drafts written
 before using the coach.
 """
@@ -41,6 +42,8 @@ def main(argv=None, out=print):
     parser.add_argument("--first-end", default="2026-12-11")
     parser.add_argument("--last-start", default="2026-12-13")
     parser.add_argument("--last-end", default="2026-12-17")
+    parser.add_argument("--detail", action="store_true",
+                        help="also print, in the terminal only, the count per flagged expression")
     args = parser.parse_args(argv)
     first = load_period(args.dir, args.first_start, args.first_end)
     last = load_period(args.dir, args.last_start, args.last_end)
@@ -52,6 +55,10 @@ def main(argv=None, out=print):
         out(f"{name}: {part['texts']} texts, {part['eojeol']} eojeol, {part['flagged']} slang/repeated, "
             f"{part['per_100']:.2f} per 100 eojeol, {part['distinct']}/{part['vocab_tokens']} different words "
             f"= {part['ratio']:.3f}")
+    if args.detail:
+        for name, key in (("First week", "first"), ("Last week ", "last")):
+            counts = sorted(result["details"][key].items(), key=lambda kv: (-kv[1], kv[0]))
+            out(f"{name} by expression: " + ", ".join(f"{word} {n}" for word, n in counts))
     out(f"Slang/repeats per 100 eojeol went {'down' if result['per_100_improved'] else 'not down'}; "
         f"different-word share went {'up' if result['ratio_improved'] else 'not up'}.")
     out("R4: " + ("PASS" if result["passed"] else "FAIL"))
