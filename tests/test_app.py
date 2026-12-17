@@ -331,3 +331,25 @@ def test_a_draft_with_nothing_to_change_gets_a_pass_message_and_no_suggestions(t
     assert "고칠 곳이 없어 보여요" in texts(at)
     assert "코치의 질문" not in texts(at) and "써 볼 만한 표현" not in texts(at)
     assert len(services.model.requests) == 1
+
+
+def test_chat_spelling_is_asked_first_and_the_model_waits_for_the_answer(tmp_path):
+    services = fake_services(tmp_path, call("ask_question", question="무슨 일이 있었나요?", reason="근거"))
+    draft = "오늘 미쳣다 시험이 너무 길었다."
+    at = send(start(services), draft)
+    assert "혹시 '미쳤다'를 쓰려던 거예요?" in texts(at)
+    assert services.model.requests == []  # nothing is sent to the model until I answer
+    at.button(key="spell_yes_3").click().run()
+    assert at.session_state["draft"] == draft  # my text is never changed
+    assert any(i["expression"] == "미쳤다" for i in at.session_state["findings"]["items"])
+    at.button(key="send").click().run()
+    assert len(services.model.requests) == 1 and "혹시 '미쳤다'" not in texts(at)
+
+
+def test_saying_no_ignores_the_word_and_does_not_ask_again(tmp_path):
+    services = fake_services(tmp_path, call("ask_question", question="무슨 일이 있었나요?", reason="근거"))
+    at = send(start(services), "오늘 미쳣다 시험이 너무 길었다.")
+    at.button(key="spell_no_3").click().run()
+    assert not any(i["expression"] == "미쳤다" for i in at.session_state["findings"]["items"])
+    at.button(key="send").click().run()
+    assert "혹시 '미쳤다'" not in texts(at) and len(services.model.requests) == 1
