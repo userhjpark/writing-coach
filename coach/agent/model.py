@@ -23,7 +23,7 @@ class LimitError(ModelError):
 
 class ModelClient:
     def __init__(self, key: str, model: str, usage_path: Path | None = None, post=requests.post,
-                 sleep=time.sleep, clock=time.monotonic):
+                 sleep=time.sleep, clock=time.monotonic, session_limit: int = SESSION_LIMIT):
         if not model.endswith(":free"):
             raise ValueError(f"Only free models are allowed (id ending in ':free'), not '{model}'.")
         self._key = key
@@ -32,6 +32,7 @@ class ModelClient:
         self._memory_usage = {}
         self._post, self._sleep, self._clock = post, sleep, clock
         self._last = None
+        self.session_limit = session_limit
         self.session_calls = 0
         self._click_calls = None
 
@@ -54,8 +55,8 @@ class ModelClient:
         """Count before sending: failed requests use up the quota too."""
         if self._click_calls is not None and self._click_calls >= CLICK_LIMIT:
             raise LimitError(f"Stopped after {CLICK_LIMIT} model calls for one click.")
-        if self.session_calls >= SESSION_LIMIT:
-            raise LimitError(f"This session reached its limit of {SESSION_LIMIT} model calls.")
+        if self.session_calls >= self.session_limit:
+            raise LimitError(f"This session reached its limit of {self.session_limit} model calls.")
         if self.remaining_today() == 0:
             raise LimitError(f"Today's limit of {DAILY_LIMIT} model calls is used up.")
         self.session_calls += 1
@@ -81,7 +82,7 @@ class ModelClient:
                 response = self._post(
                     URL,
                     headers={"Authorization": f"Bearer {self._key}"},
-                    json={"model": self.model, "messages": messages, "tools": tools},
+                    json={"model": self.model, "messages": messages, **({"tools": tools} if tools else {})},
                     timeout=60,
                 )
             except (requests.ConnectionError, requests.Timeout) as error:
