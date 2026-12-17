@@ -130,3 +130,4 @@
 - R2 scored by me with `./score`: 118 of 124 marks found (95.2%), 9 false hits. PASS (line 90%). Saved to `data/eval/r2_result.txt`
 - Published the answer key as planned: copied `/home/user/r2-answers/answers.json` to `data/eval/answers.json`. Its SHA-256 (f2105389…e509) matches `data/examples/answers.sha256`, committed 12/6 before any detector code. Only `answers.json` was published; `marking.txt` stays outside the repo for now
 - Misses (6): 폼미쳣다 and 미쳣다 (chat-style ㅅ for ㅆ spelling), 손님 once, 시간 three times (t18, t19 x2). False hits (9, all repeats): 빵 x3, 사다 forms (샀, 사, 살), 오다 forms (옴, 오, 옴). Listed in `data/eval/r2_details.txt` for the README. No fixes: the detector and slang list are frozen after scoring
+- Published the marked `marking.txt` the same way: copied to `data/eval/marking.txt`. Its SHA-256 matches the marking.txt line in `data/examples/answers.sha256` (committed 12/6)
