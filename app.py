@@ -10,7 +10,9 @@ import streamlit as st
 from coach.agent.levels import hint_text, is_slang
 from coach.agent.loop import question_stage, suggestion_stage
 from coach.dictionary.parse import display_example, examples_for_display
+from coach.drops import MARKERS, clean, drop_word, marked_view, restore_word
 from coach.metrics.chat_spelling import apply_answers, find_spelling_candidates, question as spelling_question
+from coach.metrics.counts import compare_counts
 from coach.metrics.hints import asides, long_sentences
 from coach.metrics.laughter import LaughterRule
 from coach.metrics.overused import find_overused
@@ -77,6 +79,30 @@ def remove_inserted():
         del state[key]
 
 
+def toggle_drop(word):
+    """Leave every standalone `word` out of the rewrite box, or put my words back."""
+    text = state.get("revised_input", state["draft"])
+    if state[f"drop_{word}"]:
+        text, count = drop_word(text, word)
+        if not count:
+            state[f"drop_{word}"] = False
+            st.toast("빼 볼 수 있는 곳이 없어요. 다른 말에 붙어 있거나 글 끝에 있는 것은 건드리지 않아요.")
+    else:
+        text = restore_word(text, word)
+    state["revised_input"] = text
+    state["prefilled"] = state["draft"]  # the box now holds my own edit; do not reset it
+    state["box_opened"] = True  # and it stays on the page, so my words are still there
+
+
+def counts_after(revised, period):
+    """The same detection on the rewrite, with the chat spellings I said yes to."""
+    found = find_overused(revised, period)
+    yes = {c["written"] for c in state.get("spell_candidates", [])
+           if state.get("spelling_answers", {}).get(str(c["start"])) == "yes"}
+    candidates = [c for c in find_spelling_candidates(revised) if c["written"] in yes]
+    return apply_answers(found, candidates, {str(c["start"]): "yes" for c in candidates})
+
+
 def answer_spelling(start, answer):
     """My yes/no about a chat spelling. Only the findings change, never my text."""
     state["spelling_answers"][str(start)] = answer
@@ -123,8 +149,10 @@ if st.button("코치에게 보내기", key="send"):
         if draft != state.get("draft"):  # a new draft: save it before any suggestion
             remove_inserted()
             for key in ("question", "suggested", "judgement", "record_id", "prefilled",
-                        "spelling_answers"):
+                        "spelling_answers", "counts", "box_opened"):
                 state.pop(key, None)
+            for key in [k for k in state if str(k).startswith("drop_")]:
+                del state[key]
             from_file = picked if picked and not own.strip() and not picked["error"] else None
             saved = store.save_draft(
                 draft,
@@ -135,7 +163,7 @@ if st.button("코치에게 보내기", key="send"):
             state["record_id"] = saved["id"]
             log.add("save_record", "saved" if saved["saved"] else "not saved", saved["reason"])
             state["draft"] = draft
-        period = store.recent_drafts(exclude=state.get("record_id"))
+        period = state["period"] = store.recent_drafts(exclude=state.get("record_id"))
         state["base_findings"] = find_overused(draft, period)
         state["spell_candidates"] = find_spelling_candidates(draft)
         state.setdefault("spelling_answers", {})
@@ -170,7 +198,14 @@ if state.get("draft"):
     if findings["items"]:
         for item in findings["items"]:
             label = "유행어·말버릇" if item["type"] == "slang" else "반복"
-            st.markdown(f"- **{item['expression']}** · {label} · {item['count']}번")
+            line = f"- **{item['expression']}** · {label} · {item['count']}번"
+            if item["expression"] in MARKERS:
+                left, right = st.columns([3, 2])
+                left.markdown(line)
+                right.toggle("빼 보기", key=f"drop_{item['expression']}", on_change=toggle_drop,
+                             args=(item["expression"],))
+            else:
+                st.markdown(line)
     else:
         st.success("유행어나 반복 표현을 찾지 못했어요.")
 
@@ -255,6 +290,8 @@ if suggested:
     if suggested["suggestions"]:
         st.caption("뜻과 예문: 국립국어원 우리말샘")
 
+dropping = any(state.get(f"drop_{word}") for word in MARKERS)
+if state.get("draft") and (suggested or dropping or state.get("box_opened")):
     st.subheader("직접 고쳐 써 보기")
     my_answer = state.get("answer_input", "").strip()
     if my_answer:  # shown for reference, never inserted
@@ -263,22 +300,36 @@ if suggested:
     # Starts as the user's own draft, exactly; nothing is ever inserted for them.
     if state.get("prefilled") != state["draft"] or "revised_input" not in state:
         state["revised_input"] = state["prefilled"] = state["draft"]
-    revised = st.text_area("고쳐 쓴 글", key="revised_input", height=200, max_chars=3000)
-    # A text box cannot highlight, so show where the inserted words are underneath it.
+    edited = st.text_area("고쳐 쓴 글", key="revised_input", height=200, max_chars=3000)
+    # A text box cannot highlight, so show underneath it the inserted words and the spots
+    # where I left something out. The markers for left-out words are invisible characters.
+    revised, spots = marked_view(edited)
     marks = [[at, at + len(token)] for _, token in state.get("inserted", {}).values()
-             if (at := revised.find(token)) >= 0]
+             if (at := revised.find(token)) >= 0] + spots
     if marks:
-        st.html(highlight(revised, [{"type": "slang", "positions": marks}]))
-    if st.button("판정 받기", key="judge"):
+        st.html(highlight(revised, [{"type": "slang", "positions": sorted(marks)}]))
+        if spots:
+            st.caption("노란 곳이 뺀 자리예요. 다시 켜면 내 말이 돌아와요.")
+    if services.model and st.button("판정 받기", key="judge"):
         with st.spinner("읽어 보는 중..."):
             state["judgement"] = judge_revision(
-                services.model, state["draft"], revised, suggested["suggestions"], log)
+                services.model, state["draft"], revised,
+                suggested["suggestions"] if suggested else [], log)
         judged = state["judgement"]
+        if judged["sentences"]:
+            state["counts"] = compare_counts(state["findings"],
+                                             counts_after(revised, state.get("period", [])))
+            save(counts=state["counts"])
         services.memory.learn(  # expressions I used in a rewrite that read naturally
             name for sentence in judged["sentences"] if sentence["natural"] is not False
             for name in sentence["used"])
         if judged["sentences"] or judged["error"]:  # something was changed: keep it
             save(revised=revised, judgement={"sentences": judged["sentences"]})
+
+if state.get("counts"):
+    st.subheader("표현 횟수 변화")
+    for row in state["counts"]:
+        st.markdown(f"- {row['expression']} {row['before']}번 → {row['after']}번")
 
 judgement = state.get("judgement")
 if judgement:

@@ -57,6 +57,15 @@ else:
     for expression, count in habit_totals(entries)[:10]:
         st.markdown(f"- **{expression}** · {count}번")
 
+changes = [e for e in entries if e.get("counts")]
+if changes:
+    st.subheader("표현 횟수 변화")
+    st.caption("고쳐 쓴 글을 판정받은 뒤의 횟수예요. 계산은 코드가 해요.")
+    for entry in changes:
+        st.markdown(f"**{entry['created'][:10]}**")
+        for row in entry["counts"]:
+            st.markdown(f"- {row['expression']} {row['before']}번 → {row['after']}번")
+
 list_editor("배운 표현", memory.learned(), memory.remove_learned, memory.add_learned, "learned",
             "고쳐 쓴 글에 쓰고 자연스럽다고 판정받은 표현이 자동으로 들어와요. 직접 넣거나 뺄 수 있어요.")
 list_editor("쓰기 싫은 표현", memory.dont_want(), memory.remove_dont_want, memory.add_dont_want,
