@@ -89,3 +89,22 @@ def test_requests_are_at_least_three_seconds_apart():
     c.complete([], [])
     c.complete([], [])
     assert waits == [3.0]
+
+
+def test_session_limit_can_be_raised_for_a_judge_run():
+    c = client(Post(), session_limit=30)
+    for _ in range(30):
+        c.complete([], [])
+    with pytest.raises(LimitError):
+        c.complete([], [])
+
+
+def test_no_tools_key_is_sent_when_there_are_no_tools():
+    sent = []
+
+    def post(url, headers, json, timeout):
+        sent.append(json)
+        return Response(OK)
+
+    client(post).complete([{"role": "user", "content": "x"}], [])
+    assert "tools" not in sent[0]
