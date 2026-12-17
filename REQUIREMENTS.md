@@ -10,6 +10,7 @@ CLAUDE.md의 합격 기준 5개를 확인할 수 있는 요구사항으로 옮�
 | R3 | 표현 수준 판단 | 85% 이상 (30건 중 26건) | AI 판정자 vs 내 판정 |
 | R4 | 글의 수치 변화 | 두 지표 모두 개선 | 코드 |
 | R5 | 친구 블라인드 평가 | 과반 | 사람 |
+| R5-추가 | 초고 대 코치 사용 뒤 고쳐 쓴 글, 블라인드 평가 | 과반 | 사람 |
 
 ## R1. 제안 표현은 사전 원본과 일치한다
 
@@ -111,6 +112,20 @@ CLAUDE.md의 합격 기준 5개를 확인할 수 있는 요구사항으로 옮�
   - 글 3쌍 (친구에게 보여도 되는 글)
   - 어느 쪽이 마지막 주 글인지 적은 정답표
   - 친구별 응답 (이름 대신 번호로 기록)
+
+## R5-추가. 친구들이 코치를 쓴 뒤 고쳐 쓴 글을 더 잘 쓴 글로 고른다
+
+Added on 12/17, before any R5 survey was sent and before any R5 result existed. The original R5 above is unchanged.
+
+- **Why:** Exams meant the coach was barely used in the final period, so the original R5 (first week vs. last week) cannot show the coach's effect on its own. This was a communication mistake during planning: I did not make clear that the final-period drafts would not be coach-assisted, so R5 was never going to test the coach. R5-추가 tests it directly.
+- **Measured:** the share of friends who pick my own rewrite (written after using the coach) over the final draft it came from.
+- **Pass line:** the same rule as R5. A friend counts as choosing the rewrite if they pick it in at least 2 of the 3 pairs. More than half of the friends must (exactly half fails). At least 5 friends, an odd number preferred.
+- **Pairs, fixed by rule:** the first three final drafts, in file order (entries 1 to 3: experience, opinion, emotion), each against my own rewrite of that draft after using the coach. I do not choose pairs after seeing results. If a rewrite for one of the three is missing, the survey is not made.
+- **Rewrites are mine:** the coach never writes sentences (CLAUDE.md principle). I rewrite the draft myself after the coach's question and expression suggestions. Dates are removed and the left/right order is random, as in R5.
+- **Method:** the same blind method and the same scripts as R5 (`make_r5.py --kind rewrite`, `tally_r5.py --kind rewrite`). The rewrites are kept in `my_writing/rewrites/`, named like the draft they come from, and are never counted in R4 or in the original R5 (both use drafts only).
+- **Schedule:** the survey goes out on 12/18 and is tallied on 12/19, like R5.
+- **Caveat to report:** a friend who also answered the original R5 may recognize the drafts. Report how many friends answered both surveys. A rewrite that scores better shows that a rewrite after coaching reads better; it does not show how much the coach itself contributed beyond my own second pass.
+- **Needed data:** 3 pairs of texts friends may see, an answer sheet saying which side is the rewrite, and each friend's answers (numbered, no names). All of it stays in `records/r5_rewrite/` and is never committed.
 
 ## 공통 규칙
 
