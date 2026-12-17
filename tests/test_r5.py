@@ -82,3 +82,74 @@ def test_an_incomplete_or_invalid_answer_is_refused():
     base["f0"] = answers("A", "B", "C")
     with pytest.raises(SystemExit):
         tally(base, KEY)
+
+
+# ---- R5-추가: the final draft against my own rewrite of it after using the coach ----
+import make_r5  # noqa: E402
+import tally_r5  # noqa: E402
+
+
+def write_drafts_and_rewrites(tmp_path, rewrites=("13", "15", "16")):
+    for day in ("13", "15", "16", "17"):
+        (tmp_path / f"2026-12-{day}.md").write_text(f"---\ndate: x\n---\n초고{day}", encoding="utf-8")
+    (tmp_path / "rewrites").mkdir(exist_ok=True)
+    for day in rewrites:
+        (tmp_path / "rewrites" / f"2026-12-{day}.md").write_text(f"고침{day}", encoding="utf-8")
+    return tmp_path
+
+
+def test_the_first_three_final_drafts_are_paired_with_their_rewrites(tmp_path):
+    write_drafts_and_rewrites(tmp_path)
+    drafts, rewrites = make_r5.rewrite_inputs(tmp_path, tmp_path / "rewrites", "2026-12-13", "2026-12-17")
+    assert drafts == ["초고13", "초고15", "초고16"] and rewrites == ["고침13", "고침15", "고침16"]
+
+
+def test_a_missing_rewrite_stops_the_survey_without_naming_any_text(tmp_path):
+    write_drafts_and_rewrites(tmp_path, rewrites=("13", "16"))
+    with pytest.raises(SystemExit) as stop:
+        make_r5.rewrite_inputs(tmp_path, tmp_path / "rewrites", "2026-12-13", "2026-12-17")
+    assert "초고" not in str(stop.value) and "고침" not in str(stop.value)
+
+
+def test_a_rewrite_of_the_fourth_draft_does_not_replace_a_missing_one(tmp_path):
+    write_drafts_and_rewrites(tmp_path, rewrites=("13", "15", "17"))  # no rewrite for entry 3
+    with pytest.raises(SystemExit):
+        make_r5.rewrite_inputs(tmp_path, tmp_path / "rewrites", "2026-12-13", "2026-12-17")
+
+
+def test_the_rewrite_survey_is_blind_and_goes_to_its_own_folder(tmp_path):
+    write_drafts_and_rewrites(tmp_path)
+    out = tmp_path / "out"
+    make_r5.main(["--kind", "rewrite", "--dir", str(tmp_path), "--out", str(out)], rng=random.Random(5))
+    survey = (out / "survey.md").read_text(encoding="utf-8")
+    key = json.loads((out / "key.json").read_text(encoding="utf-8"))
+    assert all(f"초고{d}" in survey and f"고침{d}" in survey for d in ("13", "15", "16"))
+    assert "초고17" not in survey and "date:" not in survey and "rewrite" not in survey
+    assert set(key) == {"1", "2", "3"} and set(key.values()) <= {"A", "B"}
+
+
+def test_the_default_rewrite_survey_folder_is_separate_from_the_first_survey():
+    assert make_r5.default_out("rewrite").name == "r5_rewrite"
+    assert make_r5.default_out("drafts").name == "r5"
+    assert tally_r5.default_dir("rewrite").name == "r5_rewrite"
+
+
+def test_the_rewrite_tally_uses_the_same_majority_rule_and_says_which_survey(tmp_path):
+    (tmp_path / "key.json").write_text(json.dumps(KEY), encoding="utf-8")
+    responses = {str(n): answers("A", "B", "A") for n in range(1, 4)}  # all choose the rewrite
+    responses.update({str(n): answers("B", "A", "B") for n in range(4, 6)})
+    (tmp_path / "responses.json").write_text(json.dumps(responses), encoding="utf-8")
+    lines = []
+    tally_r5.main(["--kind", "rewrite", "--responses", str(tmp_path / "responses.json"),
+                   "--key", str(tmp_path / "key.json")], out=lines.append)
+    assert "R5-추가" in lines[0] and "3 of 5" in lines[0] and "PASS" in lines[0]
+
+
+def test_the_first_survey_output_is_unchanged(tmp_path):
+    (tmp_path / "key.json").write_text(json.dumps(KEY), encoding="utf-8")
+    responses = {str(n): answers("A", "B", "A") for n in range(1, 6)}
+    (tmp_path / "responses.json").write_text(json.dumps(responses), encoding="utf-8")
+    lines = []
+    tally_r5.main(["--responses", str(tmp_path / "responses.json"), "--key", str(tmp_path / "key.json")],
+                  out=lines.append)
+    assert lines[0].startswith("R5: 5 of 5 friends chose the last week's texts")

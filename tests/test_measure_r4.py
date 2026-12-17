@@ -71,3 +71,13 @@ def test_without_detail_no_expression_is_printed(folder):
     lines = []
     main(["--dir", str(folder)], out=lines.append)
     assert "진짜" not in "\n".join(lines)
+
+
+def test_files_come_with_their_names_and_the_rewrites_folder_is_never_read(tmp_path):
+    from measure_r4 import load_period_files
+
+    write(tmp_path, "2026-12-13.md", "초고")
+    (tmp_path / "rewrites").mkdir()
+    write(tmp_path / "rewrites", "2026-12-13.md", "고쳐 쓴 글")
+    assert load_period_files(tmp_path, "2026-12-13", "2026-12-17") == [("2026-12-13.md", "초고")]
+    assert load_period(tmp_path, "2026-12-13", "2026-12-17") == ["초고"]
