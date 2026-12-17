@@ -27,10 +27,10 @@ MINE = ROOT / "data" / "eval" / "r3_mine.json"
 RUNS = ROOT / "data" / "eval" / "r3_judge"
 LEVELS = ROOT / "data" / "levels.md"
 USAGE = ROOT / "records" / "usage.json"
-# Google, not NVIDIA, so the judge is from another company than the agent. One model for all
-# three runs: gemma-4-31b answered HTTP 429 on 12/11 and twice on 12/17, and the fallback
-# meta/muse-ember-1.1:free does not exist (HTTP 404).
-MODELS = ("google/gemma-4-26b-a4b-it:free",)
+# Z.ai (GLM): a different company from the agent (NVIDIA) and from Google. One model for all
+# three runs. Google's free models (gemma-4-31b, gemma-4-26b) kept returning HTTP 429, and the
+# first fallback meta/muse-ember-1.1:free does not exist (HTTP 404).
+MODELS = ("z-ai/glm-5.3:free",)
 LABELS = ("괜찮음", "과함")
 RUN_COUNT = 3
 CALLS_PER_RUN = 30
