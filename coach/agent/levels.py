@@ -111,15 +111,15 @@ def _fits_grown_up(entry: dict, for_slang: bool) -> bool:
 
 def check_option(entry: dict, level: str, phrase: str, draft: str, findings: dict) -> str | None:
     """Why this option is not allowed, or None."""
-    if findings["items"]:
-        words = overused_in_phrase(phrase, draft, findings)
-        if not words:
-            return ("'replaces' must be a phrase copied from the writing that contains an "
-                    "overused word together with the words it belongs to.")
-    elif not phrase or phrase not in draft:
-        return "'replaces' must be a phrase copied from the writing."
-    else:
-        words = []
+    # A repeated noun (친구) is detected but cannot be swapped for a verb, so it never makes a phrase.
+    eligible = {**findings, "items": [i for i in findings["items"] if not (
+        i["type"] == "repetition" and _is_plain_noun(i["expression"]))]}
+    if not eligible["items"]:
+        return "No expression was detected, so there is no phrase to replace."
+    words = overused_in_phrase(phrase, draft, eligible)
+    if not words:
+        return ("'replaces' must be a phrase copied from the writing that contains an "
+                "overused word together with the words it belongs to.")
     if not entry["examples"]:
         return "The dictionary has no example for this expression."
     if set(entry["variants"]) & _words_in(phrase):
@@ -178,12 +178,18 @@ def _phrase_around(draft: str, start: int, word: str) -> str:
     return draft[words[first][0] : words[last][1]]
 
 
+def _is_plain_noun(word: str) -> bool:
+    """A repeated noun (친구) cannot be swapped for a verb or adjective, so it gets no phrase."""
+    tags = {base_tag(t.tag) for t in tokenize(word)}
+    return bool(tags) and tags <= {"NNG", "NNP"}
+
+
 def target_phrases(draft: str, findings: dict) -> list:
     """Up to three phrases worth a better expression: slang first, then intensifiers."""
     ranked = []
     for item in findings["items"]:
         word = item["expression"]
-        if word in FUNCTION_WORDS:
+        if word in FUNCTION_WORDS or (item["type"] == "repetition" and _is_plain_noun(word)):
             continue
         rank = 0 if is_slang(word) else 1 if item["type"] == "slang" else 2
         start = item["positions"][0][0]

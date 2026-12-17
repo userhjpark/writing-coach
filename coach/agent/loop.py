@@ -191,9 +191,10 @@ def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str,
 
     def levels_for(entry):
         return usable_levels(entry, has_slang)
-    if expressions and not targets:
+    if not targets:
         log.add("suggest_expressions", "skipped",
-                "Only function words were found, so there is no expression to look up.")
+                "Nothing was detected, so there is no phrase to improve." if not expressions else
+                "Only function words or repeated nouns were found, so there is no phrase to replace.")
         return {"suggestions": [], "drops": hints, "error": None}
     new_click(model)
     messages = [
