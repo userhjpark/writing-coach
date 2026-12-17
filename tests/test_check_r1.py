@@ -27,8 +27,8 @@ def cache(tmp_path):
     return folder
 
 
-def suggestion(code="1", headword="녹초", definition="맥이 풀어진 상태.", examples=("{녹초가} 되어 잠이 들다.",), raw=None):
-    return {"target_code": code, "headword": headword, "headword_raw": raw or headword,
+def suggestion(target_code="1", headword="녹초", definition="맥이 풀어진 상태.", examples=("{녹초가} 되어 잠이 들다.",), headword_raw=None):
+    return {"target_code": target_code, "headword": headword, "headword_raw": headword_raw or headword,
             "definition": definition, "examples": list(examples), "level": "일상", "replaces": "x"}
 
 
@@ -43,7 +43,7 @@ def test_a_matching_suggestion_counts(cache):
 
 
 def test_idiom_headwords_come_from_the_search_response(cache):
-    s = suggestion("2", "파김치가 되다", "몹시 지쳐서 기운이 없게 되다.", ("{파김치가 되어} 돌아왔다.",), raw="파김치(가) 되다")
+    s = suggestion("2", "파김치가 되다", "몹시 지쳐서 기운이 없게 되다.", ("{파김치가 되어} 돌아왔다.",), headword_raw="파김치(가) 되다")
     assert check_r1(entries(s), cache, needed=1)["passed"] is True
 
 

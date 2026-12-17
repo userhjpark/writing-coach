@@ -63,10 +63,10 @@ def test_a_friend_counts_for_the_last_period_with_two_of_three_pairs():
 
 
 def test_exactly_half_fails():
-    responses = {"f1": answers("A", "B", "A"), "f2": answers("A", "B", "A"),
-                 "f3": answers("B", "A", "B"), "f4": answers("B", "A", "B")}
+    responses = {f"f{n}": answers("A", "B", "A") for n in range(3)}  # last, last, last
+    responses.update({f"g{n}": answers("B", "A", "B") for n in range(3)})  # first, first, first
     result = tally(responses, KEY)
-    assert result["chose_last"] == 2 and result["friends"] == 4 and result["passed"] is False
+    assert result["chose_last"] == 3 and result["friends"] == 6 and result["passed"] is False
 
 
 def test_fewer_than_five_friends_is_refused():

@@ -5,7 +5,6 @@ The expressions are real dictionary entries found in cache/ (meaning and example
 the saved dictionary responses, never reworded). The sentences are short and made up for this
 test. The items carry NO judgment: my own answers are collected by scripts/r3_judge_me.py.
 """
-import html
 import json
 import random
 import sys
@@ -14,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from coach.dictionary.headword import display_headword, variants  # noqa: E402
+from coach.dictionary.saved import headwords  # noqa: E402
 from coach.dictionary.parse import display_example, examples_for_display, parse_view  # noqa: E402
 
 CACHE = ROOT / "cache"
@@ -61,26 +60,6 @@ SPECS = [
 ]
 
 
-def _headwords(code: str, cache: Path) -> list:
-    """Every spelling the saved responses give for this entry (view response, search responses)."""
-    raws = []
-    view = json.loads((cache / f"view_{code}.json").read_text(encoding="utf-8"))
-    word = ((view["channel"]["item"].get("wordInfo")) or {}).get("word")
-    if word:
-        raws.append(word)
-    for path in cache.glob("search_*.json"):
-        body = json.loads(path.read_text(encoding="utf-8"))
-        items = body.get("channel", {}).get("item") or []
-        for item in items if isinstance(items, list) else [items]:
-            senses = item["sense"] if isinstance(item["sense"], list) else [item["sense"]]
-            if any(str(s["target_code"]) == code for s in senses):
-                raws.append(html.unescape(item["word"]))
-    forms = []
-    for raw in raws:
-        forms += [display_headword(raw), *variants(raw)]
-    return forms
-
-
 def dictionary_entry(code: str, cache: Path = CACHE) -> dict:
     """Meaning and the first source-free example, as the coach would show them."""
     body = json.loads((cache / f"view_{code}.json").read_text(encoding="utf-8"))
@@ -96,7 +75,7 @@ def dictionary_entry(code: str, cache: Path = CACHE) -> dict:
 def build(cache: Path = CACHE) -> dict:
     items = []
     for (level, situation), code, expression, sentence in SPECS:
-        if expression not in _headwords(code, cache):
+        if expression not in headwords(code, cache):
             raise ValueError(f"{code}: '{expression}' is not a headword in the saved responses")
         entry = dictionary_entry(code, cache)
         items.append({
