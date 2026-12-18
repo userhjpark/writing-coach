@@ -8,7 +8,7 @@ import streamlit as st
 
 from coach.habits import habit_rows, habit_totals
 from coach.highlight import highlight
-from coach.metrics.changes import changed_sentences
+from coach.compare_view import change_marks
 from coach.services import build_services
 
 st.set_page_config(page_title="내 기록", page_icon="📒")
@@ -69,16 +69,13 @@ if entries:
             with st.container(border=True):
                 st.caption(entry["created"][11:16] + (f" · {entry['prompt_text']}" if entry.get("prompt_text") else ""))
                 draft, revised = entry["draft"], entry.get("revised")
-                changed = changed_sentences(draft, revised) if revised else []
+                left_marks, right_marks = change_marks(draft, revised) if revised else ([], [])
                 left, right = st.columns(2)
                 left.markdown("**내 글**")
-                marks = [[draft.find(c["original"]), draft.find(c["original"]) + len(c["original"])]
-                         for c in changed if c["original"] and c["original"] in draft]
-                left.html(highlight(draft, [{"type": "slang", "positions": marks}]))
+                left.html(highlight(draft, [{"type": "slang", "positions": left_marks}]))
                 right.markdown("**고쳐 쓴 글**")
                 if revised:
-                    right.html(highlight(revised, [{"type": "slang",
-                                                    "positions": [[c["start"], c["end"]] for c in changed]}]))
+                    right.html(highlight(revised, [{"type": "slang", "positions": right_marks}]))
                 else:
                     right.info("아직 고쳐 쓴 글이 없어요.")
                 for row in entry.get("counts") or []:

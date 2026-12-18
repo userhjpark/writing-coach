@@ -10,6 +10,10 @@ from coach.agent.levels import hint_text, is_slang
 from coach.agent.loop import question_stage, suggestion_stage
 from coach.agent.model import RESET_NOTE
 from coach.dictionary.parse import display_example, examples_for_display
+from datetime import datetime
+
+from coach.compare_view import change_marks
+from coach.finish import expressions_used, save_finished_text
 from coach.drops import MARKERS, clean, drop_word, marked_view, restore_word
 from coach.highlight import edit_view, highlight
 from coach.insertion import droppable_words, replace_predicate
@@ -110,6 +114,33 @@ def with_loanwords(findings, text):
     return add_loanwords(findings, text, services.memory.loanwords())
 
 
+def finish_now(revised):
+    """I decide when I am done, even if the judge still says 어색해요; the override is logged."""
+    draft = state["draft"]
+    if revised.split() == draft.split():
+        st.toast("아직 고친 곳이 없어요.")
+        return
+    sentences = (state.get("judgement") or {}).get("sentences") or []
+    awkward = sum(1 for s in sentences if s["natural"] is False and not s.get("stale"))
+    if awkward:
+        log.add("finish", "overrode judge", f"The user finished although {awkward} sentence(s) were "
+                "still judged 어색해요. The writer decides, so it was allowed.")
+    else:
+        log.add("finish", "finished", "The user finished their rewrite.")
+    record = store.load(state.get("record_id")) or {}
+    date = str(record.get("created") or datetime.now().isoformat())[:10]
+    counts = compare_counts(state["findings"], counts_after(revised, state.get("period", [])))
+    path = save_finished_text(services.rewrites_dir if store.enabled else None, date, revised)
+    save(revised=revised, counts=counts, overrode_judge=awkward,
+         finished=datetime.now().isoformat(timespec="seconds"))
+    entries = (state.get("suggested") or {}).get("suggestions", [])
+    state["final"] = {"draft": draft, "revised": revised, "counts": counts, "awkward": awkward,
+                      "used": [{"headword": e["headword"], "level": e["level"]}
+                               for e in expressions_used(revised, entries)],
+                      "path": path.name if path else ""}
+    st.rerun()
+
+
 def counts_after(revised, period):
     """The same detection on the rewrite, with the chat spellings I said yes to."""
     found = find_overused(revised, period)
@@ -151,6 +182,34 @@ else:
     st.caption("쓴 글은 이 브라우저 세션 안에서만 쓰이고 서버에 저장되지 않습니다. 창을 닫으면 사라집니다.")
 if services.notice:
     st.warning(services.notice)
+
+final = state.get("final")
+if final:  # 이대로 완료하기: the final screen replaces the writing page
+    st.subheader("완료! 오늘 쓴 글")
+    left_marks, right_marks = change_marks(final["draft"], final["revised"])
+    left, right = st.columns(2)
+    left.markdown("**내 첫 초고**")
+    left.html(highlight(final["draft"], [{"type": "slang", "positions": left_marks}]))
+    right.markdown("**완성한 글**")
+    right.html(highlight(final["revised"], [{"type": "slang", "positions": right_marks}]))
+    st.caption("노란 곳이 고친 문장이에요.")
+    if final["awkward"]:
+        st.warning(f"판정이 어색하다고 했지만 내가 정해서 완료했어요 ({final['awkward']}문장).")
+    st.subheader("표현 횟수 변화")
+    for row in final["counts"]:
+        st.markdown(f"- {row['expression']} {row['before']}번 → {row['after']}번")
+    st.subheader("내가 쓴 표현")
+    for entry in final["used"]:
+        st.markdown(f"- **{entry['headword']}** · {ui_level(entry['level'])}")
+    if not final["used"]:
+        st.caption("코치가 제안한 표현은 쓰지 않았어요.")
+    if final["path"]:
+        st.caption(f"완성한 글을 저장했어요: my_writing/rewrites/{final['path']}")
+    if st.button("새 글 쓰기", key="new_text"):
+        for key in [k for k in state if k not in {"services", "laughter", "started"}]:
+            del state[key]
+        st.rerun()
+    st.stop()
 
 st.subheader("글감")
 if st.button("글감 뽑기", key="pick"):
@@ -346,6 +405,8 @@ if state.get("draft") and (suggested or dropping or state.get("box_opened")):
             st.caption("작은 ▾ 표시가 뺀 자리예요. 다시 켜면 내 말이 돌아와요.")
         if inserted_spans:
             st.caption("초록색은 넣어 본 표현이에요.")
+    if st.button("이대로 완료하기", key="finish"):
+        finish_now(revised)
     if services.model and action_button("판정 받기", "judge", revised):
         for key in [k for k in state if str(k).startswith(("redo_", "done_rejudge_"))]:
             del state[key]
