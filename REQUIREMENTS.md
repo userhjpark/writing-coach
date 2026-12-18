@@ -37,6 +37,8 @@ CLAUDE.md의 합격 기준 5개를 확인할 수 있는 요구사항으로 옮�
 - **확인한 것:** 검색 응답에는 뜻만 있고, 예문은 상세 조회 API에서 받는다. `view_311.json`(일반 어휘)은 출처 없는 예문 3개, `view_603249.json`(관용구)은 1개이고, `view_600498.json`(속담)은 예문이 없다. 파일은 `tests/fixtures/`에 있다. `view_311.json`은 원본에서 출처 있는 예문(신문 1개, 옛 문헌 4개)을 지운 것이다.
 - **검색 방법:** 관용구와 속담은 `advanced=y`, `type1=idiom` 또는 `proverb`, `method=include`로 찾았다. `가는[가던] 날이 장날`은 전체 구절로는 나오지 않아 `장날`로 검색했다.
 
+- **Added 12/19 (user testing):** the agent's own literary fragments ("AI 제안 (사전에 없는 표현)", only at the 문학처럼 situation) are not dictionary suggestions. They are saved apart (`ai_proposals`), so `check_r1.py` and the R1 sample runs never count them. Meanings and examples still come only from the dictionary.
+
 ## R2. 유행어와 반복 표현을 찾아낸다
 
 - **측정 대상:** 미리 표시해 둔 유행어·반복 표현 중 코드가 찾아낸 비율
