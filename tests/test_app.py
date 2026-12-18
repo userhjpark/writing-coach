@@ -243,7 +243,7 @@ def test_asking_for_suggestions_again_does_not_erase_my_edit(tmp_path):
     at, _ = suggested(
         tmp_path, call("suggest_expressions", reason="없다", suggestions=[]))
     at.text_area(key="revised_input").input(DRAFT + " 푹 잤다.")
-    at.text_area(key="answer_input").input("조금 다르게 답했어요.")  # the button is done until my answer changes
+    at.text_area(key="answer_input").input("조금 다르게 답했어요.").run()  # the button is done until my answer changes
     at.button(key="suggest").click().run()
     assert at.text_area(key="revised_input").value == DRAFT + " 푹 잤다."
 
