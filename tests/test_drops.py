@@ -32,11 +32,11 @@ def test_a_word_at_the_very_end_or_inside_another_word_is_left_alone():
     assert drop_word("진짜야 좋다", "진짜") == ("진짜야 좋다", 0)
 
 
-def test_the_marked_view_highlights_the_word_that_now_stands_at_each_spot():
+def test_the_marked_view_gives_the_position_of_each_left_out_spot():
     new, _ = drop_word("오늘 진짜 피곤했다. 진짜 좋았다.", "진짜")
-    text, spans = marked_view(new)
+    text, spots = marked_view(new)
     assert text == "오늘 피곤했다. 좋았다."
-    assert [text[s:e] for s, e in spans] == ["피곤했다.", "좋았다."]
+    assert spots == [3, 11]  # the words after them are not marked (see test_edit_marks.py)
 
 
 def test_clean_removes_only_the_markers():
