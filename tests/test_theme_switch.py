@@ -72,7 +72,7 @@ def test_the_switch_sits_at_the_top_right_and_the_page_paints_its_own_paper():
     assert "position:fixed" in block and "top:" in block and "right:" in block
     assert "z-index" in block
     assert re.search(r'\[data-testid="stSidebar"\]\{[^}]*background:var\(--shade\)', css)
-    assert re.search(r'\[data-testid="stApp"\][^{]*\{[^}]*background-color:var\(--paper\)', css)
+    assert re.search(r'\[data-testid="stApp"\][^{]*\{[^}]*background-color:var\(--bg\)', css)
 
 
 def test_the_mascot_frame_is_transparent_in_both_modes():

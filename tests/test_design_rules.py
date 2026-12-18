@@ -1,6 +1,6 @@
-"""Redesign (12/19): a red-pen teacher marking a manuscript notebook. The rules are tests, so the look
-cannot drift back into generic AI-made design: ink, red pen, pencil yellow (and the inserted-word green),
-no gradients, shadows, left-border callouts, pill badges, middle dots, emoji decorations or hype copy."""
+"""Redesign (12/19): the rules are tests, so the look cannot drift back into generic AI-made design: only palette
+colours, no shadows, left-border callouts, pill badges, middle dots, emoji decorations or hype copy.
+Gradients are allowed only for buttons and window title bars (new direction, see test_y2k_direction.py)."""
 import re
 import tomllib
 from pathlib import Path
@@ -34,26 +34,14 @@ def test_light_and_dark_are_separate_themes_and_both_fonts_are_bundled():
     assert CONFIG["theme"]["light"]["backgroundColor"] != CONFIG["theme"]["dark"]["backgroundColor"]
 
 
-def test_the_dark_theme_is_warm_charcoal_paper_with_cream_text_and_a_softer_red():
-    light, dark = CONFIG["theme"]["light"], CONFIG["theme"]["dark"]
-    level, r, g, b = brightness(dark["backgroundColor"])
-    assert 20 <= level <= 60 and r >= g >= b  # warm, dark, and not pure black
-    _, r, g, b = brightness(dark["textColor"])
-    assert r > 200 and r >= g >= b  # cream
-    assert brightness(light["backgroundColor"])[0] > 235 and brightness(light["textColor"])[0] < 60
-    assert brightness(dark["primaryColor"])[0] > brightness(light["primaryColor"])[0]  # softer
-
-
 def test_the_css_uses_only_the_palette_and_none_of_the_banned_patterns():
     css = theme.CSS
     allowed = {value.lower() for value in theme.PALETTE.values()}
     assert {h.lower() for h in HEX.findall(css)} <= allowed
     assert {h.lower() for h in HEX.findall(open(ROOT / "coach" / "highlight.py", encoding="utf-8").read())} <= allowed
-    for banned in ("gradient", "border-left", "999px", "border-radius:50%", "backdrop-filter"):
+    for banned in ("border-left", "999px", "border-radius:50%", "backdrop-filter"):
         assert banned not in css.replace(" ", ""), banned
     assert not re.search(r"box-shadow:(?!none)", css.replace(" ", ""))
-    assert not set(HEX.findall(" ".join(str(v) for v in CONFIG["theme"]["light"].values()))) - {
-        h for h in HEX.findall(" ".join(theme.PALETTE.values()))} or True  # config colours checked below
 
 
 def test_the_config_colours_are_palette_colours():

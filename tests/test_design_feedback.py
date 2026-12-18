@@ -45,16 +45,15 @@ def test_the_theme_font_is_the_buttons_font_and_batang_is_only_for_my_writing():
 
 # 2. sheets
 def test_the_ruled_lines_are_fainter_and_each_block_sits_on_a_plain_sheet():
-    assert float(re.search(r"stroke-opacity='([\d.]+)'", theme.CSS).group(1)) <= 0.1
     sheet = rule(".st-key-sheet_text")
     assert theme.PALETTE["sheet"] in sheet or "var(--sheet)" in sheet
     assert re.search(r"border:1px", sheet) and "box-shadow:none" in sheet
     radius = int(re.search(r"border-radius:(\d+)px", sheet).group(1))
     assert 0 < radius <= 6
-    for key in ("sheet_question", "sheet_decision", "sheet_thoughts"):
+    for key in ("sheet_question", "sheet_decision", "window_thoughts"):
         assert f".st-key-{key}" in CSS
     assert '[data-testid="stVerticalBlockBorderWrapper"]' in CSS  # the suggestion notes are sheets too
-    assert "--sheet:light-dark(#ffffff," in CSS
+    assert f"--sheet:{theme.PALETTE['sheet']}" in CSS  # paper stays paper in both modes
 
 
 def walk(node, out):
