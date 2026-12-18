@@ -11,6 +11,9 @@ CLAUDE.md의 합격 기준 5개를 확인할 수 있는 요구사항으로 옮�
 | R4 | 글의 수치 변화 | 두 지표 모두 개선 | 코드 |
 | R5 | 친구 블라인드 평가 | 과반 | 사람 |
 | R5-추가 | 초고 대 코치 사용 뒤 고쳐 쓴 글, 블라인드 평가 | 과반 | 사람 |
+| R4′ | 초고 대 코치 뒤 고쳐 쓴 글의 수치 (추가 확인, 12/19) | 두 지표 모두 개선 | 코드 |
+| R3″ | 코치가 "원하지 않는 표현"을 제안하지 않음 (추가 확인, 12/19) | 0건 | 코드 |
+| R3′ | 친구 판정과의 일치율 대 AI 판정자 (추가 확인, 12/19, 선택) | 판정자 ≥ 친구 평균 | 사람 + 코드 |
 
 ## R1. 제안 표현은 사전 원본과 일치한다
 
@@ -126,6 +129,31 @@ Added on 12/17, before any R5 survey was sent and before any R5 result existed. 
 - **Schedule:** the survey goes out on 12/18 and is tallied on 12/19, like R5.
 - **Caveat to report:** a friend who also answered the original R5 may recognize the drafts. Report how many friends answered both surveys. A rewrite that scores better shows that a rewrite after coaching reads better; it does not show how much the coach itself contributed beyond my own second pass.
 - **Needed data:** 3 pairs of texts friends may see, an answer sheet saying which side is the rewrite, and each friend's answers (numbered, no names). All of it stays in `records/r5_rewrite/` and is never committed.
+
+## 추가 확인 (결과를 본 뒤 추가, 12/19)
+
+Added on 12/19, after R3 runs 1 and 2 and the R4 result were known. **R3 and R4 above are unchanged, and their results stay as they are: R4 is FAIL (12/17); R3 is not final until run 3, and runs 1 and 2 (76.7% and 80.0%) are below the 85% line.** These checks do not replace them and are never reported as if they were the original criteria.
+
+- **Why they were added after seeing R3 and R4:** the original R3 and R4 did not match what the project could show. R3 asks an AI judge to agree with my *taste* on expression levels, and the borderline cases are matters of taste, so a miss does not show the coach is wrong. R4 compares two weeks, but the final week fell in exam week, and I used the coach barely at all, so the final drafts do not show the effect of coached practice. These three checks ask narrower questions the project can answer. I wrote them down and committed this text before measuring anything.
+
+### R4′. Final drafts 1–3 against my rewrites after using the coach
+- **Measured:** the same two numbers as R4, with the same code: slang/repeated expressions per 100 eojeol, and the share of different words.
+- **Texts:** the first three final drafts (12/13–12/17, in file order, entries 1 to 3) against my own rewrite of each (`my_writing/rewrites/`, named like the draft). The same pairs as R5-추가; I do not choose them after seeing results. A missing rewrite means no measurement.
+- **Method, exactly as R4:** both sets are joined in order and trimmed to the shorter set's length in eojeol for the per-100 count, and to the shorter set's word count for the vocabulary share. `ㅋㅋ`, `ㅠㅠ` are not counted. Repeats are counted over the whole set (R2 definition).
+- **Pass:** the per-100 count is **lower** and the vocabulary share is **higher** for the rewrites. Both must improve; equal fails.
+- **Script:** `scripts/measure_r4_prime.py`. It prints numbers only and I run it myself. Result goes to `data/eval/r4_prime_result.txt` (numbers only).
+- **Caveat to report:** a rewrite is a second pass by the same writer, so it can improve even without the coach. R4′ shows that the rewrites read better by the numbers, not how much the coach contributed.
+
+### R3″. The coach never suggests an expression on my "don't want" list
+- **Measured:** the number of suggested expressions that are on my don't-want list (any spelling of an item, as in the memory code). **Pass:** 0.
+- **How:** (1) tests: every code path that calls the suggestion stage (the app, `smoke.py`, `run_r1_samples.py`) blocks the list; (2) `scripts/check_dont_want.py` scans the suggestions saved in `records/` and prints the count and the expressions found (no sentences).
+- **Finding on 12/18:** the smoke run suggested `파김치가 되다`, which is on my list. The cause is that `scripts/smoke.py` called the suggestion stage without passing the list, so nothing was blocked. The app already passes it. The fix makes the list the default for every caller, and a test covers each script.
+
+### R3′ (optional). Friends judge the same 30 items, blind
+- **Only if 1–3 friends have time.** They get the same 30 items and the same level descriptions as the AI judge, and do not see my answers or the judge's.
+- **Measured:** each friend's agreement with me (matches out of 30), then the average over friends. **Pass:** the AI judge's agreement with me by majority of its 3 runs is at least that average.
+- **Reading it:** the friend average is the human ceiling for this taste task: if friends agree with me no better than the judge does, the 85% line asks more of the judge than people can give. It does not change the original R3 result.
+- **Files:** `data/eval/r3_friend_survey.md` (text to send, no answers), `scripts/tally_r3_friends.py` (reads `records/r3_friends/`, which is never committed; numbered answers, no names). The judge's number needs all 3 runs.
 
 ## 공통 규칙
 
