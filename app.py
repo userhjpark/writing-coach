@@ -16,7 +16,7 @@ from coach.insertion import droppable_words, replace_predicate
 from coach.loanwords import add_loanwords
 from coach.mascot import show_greeting
 from coach.mascot import waiting as coach_waiting
-from coach.situation import OVER, order_options
+from coach.situation import OVER, order_options, ui_level, ui_text
 from coach.page_counts import count_label, for_page
 from coach.metrics.chat_spelling import apply_answers, find_spelling_candidates, question as spelling_question
 from coach.metrics.counts import compare_counts
@@ -249,7 +249,8 @@ if state.get("draft"):
     for hint in spacing_hints(text):
         st.info(hint["message"])
 
-    situation = st.radio("어떤 상황의 글인가요?", LEVELS, index=None, horizontal=True, key="level")
+    situation = st.radio("어떤 상황의 글인가요?", LEVELS, index=None, horizontal=True, key="level",
+                         format_func=ui_level)
     marks = state["laughter"].decide(text, situation)
     if marks["question"]:
         st.info(marks["question"])
@@ -298,7 +299,7 @@ if suggested:
                 for drop in hints:
                     st.caption(hint_text(drop["word"]))
             for entry, too_high in order_options(options, state.get("level")):
-                st.markdown(f"### {entry['headword']} :gray[· {entry['level']}]")
+                st.markdown(f"### {entry['headword']} :gray[· {ui_level(entry['level'])}]")
                 if too_high:
                     st.caption(OVER)
                 st.text(f"뜻: {entry['definition']}")
@@ -414,9 +415,9 @@ thoughts = coach_thoughts(log.entries)
 if thoughts:
     st.subheader("코치의 생각")
     for thought in thoughts:
-        st.markdown(f"- **{thought['label']}**: {thought['reason']}")
+        st.markdown(f"- **{thought['label']}**: {ui_text(thought['reason'])}")
 with st.expander("코치의 판단 기록"):
     for entry in reversed(log.entries):
-        st.text(f"{entry['step']} · {entry['decision']}: {entry['reason']}")
+        st.text(ui_text(f"{entry['step']} · {entry['decision']}: {entry['reason']}"))
         if entry.get("blocked_text"):
             st.text(f"    막힌 질문: {entry['blocked_text']}")

@@ -5,6 +5,19 @@ higher ones come last with a note. Nothing is hidden: I decide. Only the order a
 """
 LEVELS = ["일상", "어른스럽게", "멋드러지게"]
 OVER = "이 글엔 과할 수 있어요"
+# What the page calls the levels. The internal names (and data/levels.md, used for R3) do not change.
+UI_NAMES = {"멋드러지게": "문학처럼"}
+
+
+def ui_level(level: str) -> str:
+    return UI_NAMES.get(level, level)
+
+
+def ui_text(text: str) -> str:
+    """A text for the page with the internal level names swapped for the UI names."""
+    for internal, shown in UI_NAMES.items():
+        text = text.replace(internal, shown)
+    return text
 
 
 def order_options(options: list, situation) -> list:
