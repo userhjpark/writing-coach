@@ -1,0 +1,15 @@
+R5 result (counted with scripts/tally_r5.py on 2026-12-18)
+
+Blind pairs: 3 (first-week text vs last-week text, order randomized, sources hidden).
+Friends: 5 (each answered separately). A friend counts for the last week if they chose
+the last-week text in at least 2 of the 3 pairs. Pass: more than half of the friends.
+
+  Friends who chose the last week's texts: 4 of 5 (80.0%)
+  Result: PASS
+
+Only counts are saved here. The individual answers (records/r5/responses.json) and names
+are not committed.
+
+Limitation: the final period was exam week and the coach was barely used (see worklog and
+REQUIREMENTS.md), so this compares first-week and last-week writing, not a week of coached
+practice. Five friends is the minimum number allowed, and all of them are my friends.

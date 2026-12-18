@@ -7,6 +7,8 @@ Run from the project root:
 It refuses to run unless data/eval/r3_mine.json is complete and committed with no later edits.
 All three runs use the same model (the first run's). The judge never sees my answers. Raw responses are saved to data/eval/r3_judge/run1..3.json.
 A failed call is not repeated today: only the missing items are asked again in a later invocation.
+An invocation stops after 3 answers in a row that failed with HTTP 429 (12/18: 29 calls were lost to
+429s in one invocation). Answers already saved are never asked again.
 """
 import argparse
 import json
@@ -34,6 +36,7 @@ MODELS = ("z-ai/glm-5.3:free",)
 LABELS = ("괜찮음", "과함")
 RUN_COUNT = 3
 CALLS_PER_RUN = 30
+STOP_AFTER_429 = 3  # consecutive items that failed with HTTP 429
 PASS_MATCHES = 26  # 26 of 30 = 86.7%; 25 of 30 = 83.3% fails the 85% line
 
 SYSTEM = (
@@ -163,14 +166,22 @@ def run_judge(items_doc, mine, runs_dir: Path, make_client, today: date | None =
         client = make_client(run["model"])
 
     show(f"Run {run['run']} with {run['model']}: {len(missing)} item(s) to ask.")
+    limited = 0
     for item in missing:
         try:
             _ask(client, item, levels_text, run)
+            limited = 0
         except LimitError as error:
             show(f"Stopped: {error}")
             break
         except ModelError as error:
             show(f"{item['id']}: {error}")
+            limited = limited + 1 if error.status == 429 else 0
+            if limited >= STOP_AFTER_429:
+                _write(path, run)
+                show(f"Stopped after {STOP_AFTER_429} answers in a row failed with HTTP 429. "
+                     "Saved answers are kept; try again later.")
+                break
         _write(path, run)
     run["complete"] = len(run["responses"]) == len(items)
     _write(path, run)

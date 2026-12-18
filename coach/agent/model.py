@@ -14,7 +14,11 @@ SPACING = 3.0
 
 
 class ModelError(RuntimeError):
-    """The message is safe to show: it never contains the key."""
+    """The message is safe to show: it never contains the key. `status` is the HTTP status, if any."""
+
+    def __init__(self, message: str = "", status: int | None = None):
+        super().__init__(message)
+        self.status = status
 
 
 class LimitError(ModelError):
@@ -72,6 +76,7 @@ class ModelClient:
     def complete(self, messages: list, tools: list) -> dict:
         """Return the assistant message. Retries once on connection errors, 429, and 5xx."""
         for attempt in (1, 2):
+            status = None
             self._count()
             if self._last is not None:
                 wait = SPACING - (self._clock() - self._last)
@@ -95,8 +100,9 @@ class ModelClient:
                         return response.json()["choices"][0]["message"]
                     except (ValueError, KeyError, IndexError, TypeError):
                         raise ModelError("The model's response had an unexpected shape.") from None
-                problem = f"The model returned HTTP {response.status_code}."
-                if response.status_code != 429 and response.status_code < 500:
-                    raise ModelError(problem)
+                status = response.status_code
+                problem = f"The model returned HTTP {status}."
+                if status != 429 and status < 500:
+                    raise ModelError(problem, status)
             if attempt == 2:
-                raise ModelError(problem)
+                raise ModelError(problem, status)
