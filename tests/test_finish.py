@@ -59,7 +59,7 @@ def test_the_final_screen_shows_both_texts_the_counts_and_the_note(tmp_path):
     at.button(key="finish").click().run()
     shown = texts(at)
     assert "완료" in shown and "내 첫 초고" in shown and "완성한 글" in shown
-    assert "표현 횟수 변화" in shown and "진짜" in shown and "→" in shown
+    assert "진짜" in shown and "→" in shown
     assert "어색하다고 했지만" in shown  # the judge's verdict is not hidden
     html = [h.proto.body for h in at.get("html")]
     assert any(FIRST in h and "<mark" in h for h in html)  # changed sentences are marked

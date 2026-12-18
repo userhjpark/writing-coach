@@ -68,7 +68,7 @@ def test_the_page_shows_this_draft_first_and_the_period_in_brackets(tmp_path):
         services.store.save_draft(earlier)
     at = send(start(services), "오늘 진짜 피곤했다.")
     assert not at.exception
-    assert "진짜** · 유행어·말버릇 · 이 글 1번 (이번 주 3번)" in texts(at)
+    assert "진짜** 말버릇, 이 글 1번 (이번 주 3번)" in texts(at)
 
 
 def test_the_period_total_counts_first_drafts_only(tmp_path):

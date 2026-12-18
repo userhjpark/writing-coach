@@ -66,7 +66,7 @@ def test_without_a_model_only_detection_runs_and_nothing_is_written():
     at = send(start())
     assert not at.exception
     assert at.session_state["draft"] == DRAFT
-    assert "어절 수: 8" in texts(at) and "진짜" in texts(at)
+    assert "8어절" in texts(at) and "진짜" in texts(at)
     assert snapshot(ROOT) == before
 
 
@@ -97,8 +97,8 @@ def test_whole_flow_from_draft_to_judgement(tmp_path):
     assert "사귀어 아는 사람이 많아" in texts(at)
     assert "빼도 뜻이 통하는지" in texts(at)
     captions = [c.value for c in at.caption]
-    assert "내 글: 진짜 아무것도 하기 싫었다 → 이렇게 바꿔본다면?" in captions  # small and muted
-    assert any(m.value.startswith("### 발이 넓다") for m in at.markdown)  # the main item
+    assert any("내 글: 진짜 아무것도 하기 싫었다" in m.value for m in at.markdown)  # the numbered note
+    assert any(m.value == "**발이 넓다**" for m in at.markdown)  # the main item
 
     revised = DRAFT.replace("진짜 아무것도 하기 싫었다.", "내 친구는 발이 넓다.")
     at.text_area(key="revised_input").input(revised)
@@ -155,7 +155,7 @@ def test_geot_gatda_shows_a_question_and_no_other_sentence(tmp_path):
     assert "짐작이에요, 내 마음이에요? 내 마음이면 단정해서 써 봐도 돼요." in texts(at)
     assert "빼도" not in texts(at)
     assert "찾지 못했어요" not in texts(at)
-    assert "이렇게 바꿔본다면" not in texts(at)  # nothing to change it to
+    assert "이렇게 바꿔 본다면" not in texts(at)  # nothing to change it to
 
 
 def boxes(at):
@@ -202,9 +202,9 @@ def suggested(tmp_path, *more):
 def test_each_phrase_has_its_own_box_with_its_hint_and_suggestions(tmp_path):
     at, _ = suggested(tmp_path)
     first, second = boxes(at)  # in the order of the text
-    assert first.startswith("내 글: 너무 피곤했다")
+    assert first.startswith("① 내 글: 너무 피곤했다")
     assert "‘너무’ 빼도" in first and "발이 넓다" not in first
-    assert second.startswith("내 글: 진짜 아무것도 하기 싫었다")
+    assert second.startswith("② 내 글: 진짜 아무것도 하기 싫었다")
     assert "‘진짜’ 빼도" in second and "발이 넓다" in second and "뜻:" in second
 
 
@@ -315,7 +315,7 @@ def test_a_concrete_draft_still_gets_a_question(tmp_path):
         tmp_path, call("ask_question", question="그때 어떤 마음이었나요?", reason="마음이 안 보인다"))
     at = send(start(services), "오늘 학교에서 발표를 했다. 자료는 어제 도서관에서 다듬었다.")
     assert not at.exception
-    assert "코치의 질문" in texts(at) and "그때 어떤 마음이었나요?" in texts(at)
+    assert "그때 어떤 마음이었나요?" in texts(at)
     assert "건너뛰었어요" not in texts(at) and "고칠 곳이 없어 보여요" not in texts(at)
     assert len(services.model.requests) == 1
 

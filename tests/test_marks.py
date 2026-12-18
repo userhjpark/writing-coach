@@ -31,7 +31,7 @@ def test_a_loanword_is_a_red_dotted_underline_and_a_changed_sentence_is_pencil_y
 
 
 def test_numbers_stand_after_the_phrase_they_belong_to_and_text_is_escaped():
-    html = highlight("<b>진짜</b> 피곤했다. 잤다.", [], notes=[(11, "①"), (15, "②")])
+    html = highlight("<b>진짜</b> 피곤했다. 잤다.", [], notes=[(14, "①"), (18, "②")])
     assert "<b>" not in html and "&lt;b&gt;" in html
     assert html.index("피곤했다") < html.index("①") < html.index("잤다") and "②" in html
     assert "<sup" in html
@@ -72,8 +72,8 @@ def margin_page(tmp_path):
 def test_on_the_page_my_text_carries_the_number_and_the_note_below_matches_it(tmp_path):
     at = margin_page(tmp_path)
     shown = [h.proto.body for h in at.get("html")][0]
-    assert "①" in shown and shown.index("하기 싫었다") < shown.index("①")
-    notes = [m.value for m in at.markdown if m.value.startswith("①")]
+    assert "②" in shown and shown.index("하기 싫었다") < shown.index("②")  # ① is the first phrase, 너무 피곤했다
+    notes = [m.value for m in at.markdown if m.value.startswith("②")]
     assert notes and "진짜 아무것도 하기 싫었다" in notes[0]  # the numbered note names the phrase
     assert "**발이 넓다**" in [m.value for m in at.markdown]  # the expression, plain
     assert "문학처럼" in [c.value for c in at.caption]  # the level, small plain text

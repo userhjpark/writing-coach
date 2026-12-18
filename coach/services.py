@@ -34,9 +34,9 @@ def build_services(settings=None) -> Services:
         try:
             settings = config.load_settings()
         except config.ConfigError as error:
-            return _detection_only(f"지금은 유행어·반복 표현 찾기만 돼요. ({error})")
+            return _detection_only(f"지금은 유행어와 반복 표현 찾기만 돼요. ({error})")
     if settings.source != "env":
-        return _detection_only("공개 페이지에서는 유행어·반복 표현 찾기만 돼요.")
+        return _detection_only("공개 페이지에서는 유행어와 반복 표현 찾기만 돼요.")
     save = settings.save_records
     try:
         model = ModelClient(settings.openrouter_api_key, settings.agent_model,

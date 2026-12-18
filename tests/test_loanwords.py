@@ -119,7 +119,7 @@ def test_the_page_lists_a_loanword_as_its_own_kind_with_its_own_colour(tmp_path)
     lines = [m.value for m in at.markdown if "외래어" in m.value]
     assert any("디깅" in line and "이 글 2번" in line for line in lines)
     shown = [h.proto.body for h in at.get("html")][0]
-    assert "#e6d7ff" in shown and ">디깅</mark>" in shown
+    assert "underline dotted" in shown and ">디깅</mark>" in shown  # a red dotted underline, its own kind
 
 
 def test_my_own_list_is_added_on_my_record_page_and_used_on_the_write_page(tmp_path):

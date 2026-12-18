@@ -4,3 +4,40 @@ gatherUsageStats = false
 [server]
 # No file uploads: writing is typed into the page and kept only in the session.
 maxUploadSize = 1
+# The two fonts are bundled in static/fonts/ (OFL), so the page works offline.
+enableStaticServing = true
+
+# A manuscript notebook. Light: warm paper and ink. Dark: the same notebook at night.
+# Streamlit follows the system setting, and the app menu can switch it. Colours: coach/theme.py PALETTE.
+[theme]
+font = "Gowun Batang"
+baseFontSize = 17
+showWidgetBorder = true
+baseRadius = "small"
+
+[theme.light]
+primaryColor = "#b3261e"
+backgroundColor = "#fbf7ee"
+secondaryBackgroundColor = "#f1eadb"
+textColor = "#1f1b16"
+
+[theme.dark]
+primaryColor = "#e8806f"
+backgroundColor = "#26221e"
+secondaryBackgroundColor = "#312c26"
+textColor = "#f1e9d8"
+
+[[theme.fontFaces]]
+family = "Gowun Batang"
+url = "app/static/fonts/GowunBatang-Regular.woff2"
+weight = 400
+
+[[theme.fontFaces]]
+family = "Gowun Batang"
+url = "app/static/fonts/GowunBatang-Bold.woff2"
+weight = 700
+
+[[theme.fontFaces]]
+family = "Gowun Dodum"
+url = "app/static/fonts/GowunDodum-Regular.woff2"
+weight = 400

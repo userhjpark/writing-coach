@@ -8,7 +8,7 @@ import re
 
 from coach import mascot
 
-LINES = ["사전 뒤적이는 중… 📖", "더 멋진 말 찾는 중!", "잠깐만, 거의 다 됐어!"]
+LINES = ["사전 뒤적이는 중…", "더 멋진 말 찾는 중", "잠깐만, 거의 다 됐어"]  # no emoji or ! (redesign)
 
 
 def decoded_svg(html):
@@ -44,7 +44,8 @@ def test_the_image_falls_back_to_the_pencil_emoji():
 def test_it_is_light_and_has_no_scripts_or_links():
     html = mascot.mascot_html()
     assert len(html) < 8000
-    assert "<script" not in html and "http" not in html and "url(" not in html
+    assert "<script" not in html and "http" not in html
+    assert set(re.findall(r"url\(([^)]*)\)", html)) == {"/app/static/fonts/GowunDodum-Regular.woff2"}  # our own font only
     assert "@keyframes" in html and "prefers-reduced-motion" in html  # gentle, and can be switched off
     assert not re.search(r"\bon\w+=", html)
 
@@ -58,7 +59,7 @@ def test_the_page_is_a_whole_document_with_no_margin_and_nothing_hidden():
 
 def test_the_greeting_says_안녕_with_the_pencil():
     html = mascot.greeting_html()
-    assert "안녕!" in html and "data:image/svg+xml;base64," in html and 'alt="✏️"' in html
+    assert "안녕! 오늘도 세 문장만 써 볼까?" in html and "data:image/svg+xml;base64," in html and 'alt="✏️"' in html
 
 
 class Holder:
@@ -115,7 +116,7 @@ def test_the_greeting_is_drawn_in_its_own_tall_frame(monkeypatch):
     monkeypatch.setattr(mascot, "st", fake_streamlit(calls))
     mascot.show_greeting()
     assert [c[0] for c in calls] == ["iframe"] and "안녕!" in calls[0][1]
-    assert isinstance(calls[0][2], int) and calls[0][2] >= 110
+    assert isinstance(calls[0][2], int) and calls[0][2] >= 170  # the bigger pencil fits
 
 
 def test_the_page_draws_it_while_the_model_works(tmp_path):

@@ -10,8 +10,10 @@ from coach.habits import habit_rows, habit_totals
 from coach.highlight import highlight
 from coach.compare_view import change_marks
 from coach.services import build_services
+from coach.theme import apply_theme
 
-st.set_page_config(page_title="내 기록", page_icon="📒")
+st.set_page_config(page_title="내 기록")
+apply_theme()
 state = st.session_state
 if "services" not in state:
     state["services"] = build_services()
@@ -48,16 +50,16 @@ entries = store.entries()
 if not entries:
     st.info("저장된 글이 아직 없어요. 로컬에서 .env에 SAVE_RECORDS=1을 넣고 쓰면 여기에 쌓여요.")
 else:
-    st.caption("한 글 안에서 찾은 유행어·반복 표현이에요. 계산은 코드가 해요.")
+    st.caption("한 글 안에서 찾은 유행어와 반복 표현이에요. 계산은 코드가 해요.")
     rows = habit_rows(entries)
     if len(rows) > 1:
         st.line_chart(pd.DataFrame(rows).set_index("date")["per_100"])
     for row in rows:
-        st.markdown(f"- {row['date']} · 글 {row['drafts']}편 · {row['eojeol']}어절 · "
+        st.markdown(f"- {row['date']}, 글 {row['drafts']}편, {row['eojeol']}어절, "
                     f"100어절당 {row['per_100']}")
     st.markdown("**가장 자주 나온 표현**")
     for expression, count in habit_totals(entries)[:10]:
-        st.markdown(f"- **{expression}** · {count}번")
+        st.markdown(f"- **{expression}** {count}번")
 
 st.subheader("지난 글")
 if entries:
@@ -67,15 +69,15 @@ if entries:
         for entry in sorted((e for e in entries if e["created"][:10] == date),
                             key=lambda e: e["created"], reverse=True):
             with st.container(border=True):
-                st.caption(entry["created"][11:16] + (f" · {entry['prompt_text']}" if entry.get("prompt_text") else ""))
+                st.caption(entry["created"][11:16] + (f", {entry['prompt_text']}" if entry.get("prompt_text") else ""))
                 draft, revised = entry["draft"], entry.get("revised")
                 left_marks, right_marks = change_marks(draft, revised) if revised else ([], [])
                 left, right = st.columns(2)
                 left.markdown("**내 글**")
-                left.html(highlight(draft, [{"type": "slang", "positions": left_marks}]))
+                left.html(highlight(draft, [{"type": "changed", "positions": left_marks}]))
                 right.markdown("**고쳐 쓴 글**")
                 if revised:
-                    right.html(highlight(revised, [{"type": "slang", "positions": right_marks}]))
+                    right.html(highlight(revised, [{"type": "changed", "positions": right_marks}]))
                 else:
                     right.info("아직 고쳐 쓴 글이 없어요.")
                 for row in entry.get("counts") or []:

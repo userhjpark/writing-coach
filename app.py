@@ -16,6 +16,7 @@ from coach.compare_view import change_marks
 from coach.finish import expressions_used, save_finished_text
 from coach.drops import MARKERS, clean, drop_word, marked_view, restore_word
 from coach.highlight import edit_view, highlight
+from coach.marginalia import number_phrases
 from coach.insertion import droppable_words, replace_predicate
 from coach.loanwords import add_loanwords
 from coach.mascot import show_greeting
@@ -30,6 +31,8 @@ from coach.metrics.laughter import LaughterRule
 from coach.metrics.overused import find_overused
 from coach.metrics.spacing import spacing_hints
 from coach.services import build_services
+from coach.start_line import start_line
+from coach.theme import apply_theme
 from coach.thoughts import coach_thoughts
 from coach.tools.judge_sentence import judge_revision
 from coach.tools.pick_prompt import pick_prompt
@@ -50,7 +53,8 @@ def mark_done(key, current):
     state[f"done_{key}"] = current
     st.rerun()
 
-st.set_page_config(page_title="글쓰기 표현 코치", page_icon="✍️")
+st.set_page_config(page_title="글쓰기 표현 코치")
+apply_theme()
 state = st.session_state
 if "services" not in state:
     state["services"] = build_services()
@@ -168,6 +172,9 @@ def save(**fields):
 if not state.get("started"):  # the start screen: the pencil says 안녕! and one button opens the page
     st.title("글쓰기 표현 코치")
     show_greeting()
+    line = start_line(store.entries())
+    if line:
+        st.caption(line)
     if st.button("오늘의 글 고쳐 보기", key="start_today"):
         state["started"] = True
         st.rerun()
@@ -185,23 +192,22 @@ if services.notice:
 
 final = state.get("final")
 if final:  # 이대로 완료하기: the final screen replaces the writing page
-    st.subheader("완료! 오늘 쓴 글")
+    st.subheader("글을 완료했어요")
     left_marks, right_marks = change_marks(final["draft"], final["revised"])
     left, right = st.columns(2)
     left.markdown("**내 첫 초고**")
-    left.html(highlight(final["draft"], [{"type": "slang", "positions": left_marks}]))
+    left.html(highlight(final["draft"], [{"type": "changed", "positions": left_marks}]))
     right.markdown("**완성한 글**")
-    right.html(highlight(final["revised"], [{"type": "slang", "positions": right_marks}]))
+    right.html(highlight(final["revised"], [{"type": "changed", "positions": right_marks}]))
     st.caption("노란 곳이 고친 문장이에요.")
     if final["awkward"]:
         st.warning(f"판정이 어색하다고 했지만 내가 정해서 완료했어요 ({final['awkward']}문장).")
-    st.subheader("표현 횟수 변화")
     for row in final["counts"]:
         st.markdown(f"- {row['expression']} {row['before']}번 → {row['after']}번")
-    st.subheader("내가 쓴 표현")
-    for entry in final["used"]:
-        st.markdown(f"- **{entry['headword']}** · {ui_level(entry['level'])}")
-    if not final["used"]:
+    if final["used"]:
+        st.markdown("내가 쓴 표현: " + ", ".join(
+            f"**{entry['headword']}** ({ui_level(entry['level'])})" for entry in final["used"]))
+    else:
         st.caption("코치가 제안한 표현은 쓰지 않았어요.")
     if final["path"]:
         st.caption(f"완성한 글을 저장했어요: my_writing/rewrites/{final['path']}")
@@ -211,7 +217,6 @@ if final:  # 이대로 완료하기: the final screen replaces the writing page
         st.rerun()
     st.stop()
 
-st.subheader("글감")
 if st.button("글감 뽑기", key="pick"):
     state["prompt"] = pick_prompt(store.entries())
     log.add("pick_prompt", "picked" if state["prompt"]["text"] else "no prompt",
@@ -273,14 +278,17 @@ if action_button("코치에게 보내기", "send", draft):
 
 if state.get("draft"):
     text, findings = state["draft"], state["findings"]
-    st.subheader("내 글")
-    st.html(highlight(text, findings["items"]))
-    st.markdown(f"어절 수: {findings['eojeol_count']} (kiwipiepy)")
+    shown = state.get("suggested") or {"suggestions": [], "drops": [], "proposals": []}
+    numbered = number_phrases(text, [e["replaces"] for e in shown["suggestions"]]
+                              + [d["phrase"] for d in shown["drops"]]
+                              + [p["replaces"] for p in shown.get("proposals", [])])
+    st.html(highlight(text, findings["items"], notes=[(n["end"], n["label"]) for n in numbered]))
+    st.caption(f"{findings['eojeol_count']}어절")
     if findings["items"]:
         for item in findings["items"]:
-            label = {"slang": "유행어·말버릇", "loanword": "외래어"}.get(item["type"], "반복")
-            line = (f"- **{item['expression']}** · {label} · "
-                    f"{count_label(item, bool(state.get('period')))}")
+            label = ("외래어" if item["type"] == "loanword" else "반복" if item["type"] != "slang"
+                     else "유행어" if is_slang(item["expression"]) else "말버릇")
+            line = f"- **{item['expression']}** {label}, {count_label(item, bool(state.get('period')))}"
             if item["expression"] in MARKERS:
                 left, right = st.columns([3, 2])
                 left.markdown(line)
@@ -322,7 +330,6 @@ if state.get("draft"):
 
 question = state.get("question")
 if state.get("draft") and question and question["action"] == "ask":
-    st.subheader("코치의 질문")
     if question["error"]:
         st.error(question["error"])
     st.info(question["question"])
@@ -342,19 +349,19 @@ if state.get("draft") and question and question["action"] == "ask":
 
 suggested = state.get("suggested")
 if suggested:
-    st.subheader("써 볼 만한 표현")
     if suggested["error"]:
         st.error(suggested["error"])
     elif not suggested["suggestions"] and not suggested["drops"] and not suggested.get("proposals"):
         st.info("이번에는 알맞은 표현을 찾지 못했어요.")
     entries, drops = suggested["suggestions"], suggested["drops"]
     ai = suggested.get("proposals", [])
-    phrases = dict.fromkeys([e["replaces"] for e in entries] + [d["phrase"] for d in drops]
-                            + [p["replaces"] for p in ai])
-    for phrase in sorted(phrases, key=state["draft"].find):
+    numbered = number_phrases(state["draft"], [e["replaces"] for e in entries]
+                              + [d["phrase"] for d in drops] + [p["replaces"] for p in ai])
+    for note in numbered:  # one numbered note per marked phrase, in the order they stand in my text
+        phrase = note["phrase"]
         options = [e for e in entries if e["replaces"] == phrase]
-        with st.container(border=True):  # one box per phrase
-            st.caption(f"내 글: {phrase}" + (" → 이렇게 바꿔본다면?" if options else ""))
+        with st.container(border=True):
+            st.markdown(f"{note['label']} 내 글: {phrase}" + ("  이렇게 바꿔 본다면?" if options else ""))
             hints = [d for d in drops if d["phrase"] == phrase]
             slang = any(is_slang(w["expression"]) and w["expression"] in phrase
                         for w in state["findings"]["items"]) or any(
@@ -363,7 +370,8 @@ if suggested:
                 for drop in hints:
                     st.caption(hint_text(drop["word"]))
             for entry, too_high in order_options(options, state.get("level")):
-                st.markdown(f"### {entry['headword']} :gray[· {ui_level(entry['level'])}]")
+                st.markdown(f"**{entry['headword']}**")
+                st.caption(ui_level(entry["level"]))
                 if too_high:
                     st.caption(OVER)
                 st.text(f"뜻: {entry['definition']}")
@@ -373,7 +381,8 @@ if suggested:
                 st.toggle("넣어 보기", key=key, on_change=toggle_insert,
                           args=(key, phrase, entry["headword"]))
             for proposal in [p for p in ai if p["replaces"] == phrase]:
-                st.markdown(f"### {proposal['expression']} :gray[· {AI_LABEL}]")
+                st.markdown(f"**{proposal['expression']}**")
+                st.caption(AI_LABEL)
                 st.caption("사전에 없는 표현이에요. 뜻과 예문이 없고, 쓸지는 내가 정해요.")
             if slang:  # the slang is dealt with first, then the intensifier
                 for drop in hints:
@@ -385,7 +394,6 @@ if suggested:
 
 dropping = any(state.get(f"drop_{word}") for word in MARKERS)
 if state.get("draft") and (suggested or dropping or state.get("box_opened")):
-    st.subheader("직접 고쳐 써 보기")
     my_answer = state.get("answer_input", "").strip()
     if my_answer:  # shown for reference, never inserted
         st.markdown("**내 대답**")
@@ -402,7 +410,7 @@ if state.get("draft") and (suggested or dropping or state.get("box_opened")):
     if inserted_spans or gaps:
         st.html(edit_view(revised, inserted_spans, gaps))
         if gaps:
-            st.caption("작은 ▾ 표시가 뺀 자리예요. 다시 켜면 내 말이 돌아와요.")
+            st.caption("빨간 ∧ 표시가 뺀 자리예요. 다시 켜면 내 말이 돌아와요.")
         if inserted_spans:
             st.caption("초록색은 넣어 본 표현이에요.")
     if st.button("이대로 완료하기", key="finish"):
@@ -427,7 +435,6 @@ if state.get("draft") and (suggested or dropping or state.get("box_opened")):
         mark_done("judge", revised)
 
 if state.get("counts"):
-    st.subheader("표현 횟수 변화")
     for row in state["counts"]:
         st.markdown(f"- {row['expression']} {row['before']}번 → {row['after']}번")
 
@@ -490,9 +497,8 @@ if judgement:
     elif not judgement["sentences"]:
         st.info(judgement["message"])
     else:
-        st.subheader("고친 글")
         changes = [[c["start"], c["end"]] for c in judgement["sentences"]]
-        st.html(highlight(judgement["revised"], [{"type": "slang", "positions": changes}]))
+        st.html(highlight(judgement["revised"], [{"type": "changed", "positions": changes}]))
         for number, item in enumerate(judgement["sentences"]):
             with st.container(border=True):
                 st.text(item["sentence"])
@@ -535,7 +541,7 @@ if judgement:
                 st.caption("쓴 표현: " + (", ".join(item["used"]) or "없음"))
 
 if services.model and hasattr(services.model, "remaining_today"):
-    st.caption(f"오늘 남은 모델 호출: {services.model.remaining_today()}번 · " + RESET_NOTE)
+    st.caption(f"오늘 남은 모델 호출: {services.model.remaining_today()}번. " + RESET_NOTE)
 thoughts = coach_thoughts(log.entries)
 if thoughts:
     st.subheader("코치의 생각")
@@ -543,6 +549,6 @@ if thoughts:
         st.markdown(f"- **{thought['label']}**: {ui_text(thought['reason'])}")
 with st.expander("코치의 판단 기록"):
     for entry in reversed(log.entries):
-        st.text(ui_text(f"{entry['step']} · {entry['decision']}: {entry['reason']}"))
+        st.text(ui_text(f"{entry['step']} {entry['decision']}: {entry['reason']}"))
         if entry.get("blocked_text"):
             st.text(f"    막힌 질문: {entry['blocked_text']}")

@@ -1,5 +1,6 @@
 """User-testing fix 4: the situation I choose decides which suggestions come first and which are 과할 수 있어요."""
 import json
+import re
 
 from fakes import call
 from test_app import fake_services, send, start
@@ -46,7 +47,7 @@ def page(tmp_path, situation, high="어른스럽게"):
 
 
 def headings(at):
-    return [m.value for m in at.markdown if m.value.startswith("### ")]
+    return [m.value for m in at.markdown if re.fullmatch(r"\*\*[^*]+\*\*", m.value)]  # the bold expression line of a note
 
 
 def over_marks(at):
