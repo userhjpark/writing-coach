@@ -26,6 +26,19 @@ from coach.tools.judge_sentence import judge_revision
 from coach.tools.pick_prompt import pick_prompt
 
 LEVELS = ["일상", "어른스럽게", "멋드러지게"]
+DONE = "보냈어요 ✓"
+
+
+def action_button(label, key, current):
+    """A button that says 보냈어요 ✓ and is disabled once done, until the text it acted on changes."""
+    done = f"done_{key}" in state and state[f"done_{key}"] == current
+    return st.button(DONE if done else label, key=key, disabled=done)
+
+
+def mark_done(key, current):
+    """Remember what the action was done for, and draw the page again so the button shows it."""
+    state[f"done_{key}"] = current
+    st.rerun()
 
 st.set_page_config(page_title="글쓰기 표현 코치", page_icon="✍️")
 state = st.session_state
@@ -147,14 +160,14 @@ own = st.text_input("직접 글감 입력 (선택)", key="own_prompt")
 
 draft = st.text_area("하고 싶은 말을 써 보세요", height=200, max_chars=2000, key="draft_input")
 
-if st.button("코치에게 보내기", key="send"):
+if action_button("코치에게 보내기", "send", draft):
     if not draft.strip():
         st.warning("먼저 글을 써 주세요.")
     else:
         if draft != state.get("draft"):  # a new draft: save it before any suggestion
             remove_inserted()
             for key in ("question", "suggested", "judgement", "record_id", "prefilled",
-                        "spelling_answers", "counts", "box_opened"):
+                        "spelling_answers", "counts", "box_opened", "done_suggest", "done_judge"):
                 state.pop(key, None)
             for key in [k for k in state if str(k).startswith("drop_")]:
                 del state[key]
@@ -187,6 +200,8 @@ if st.button("코치에게 보내기", key="send"):
                 save(question=state["question"]["question"])
         else:
             log.add("find_overused", "detected", state["findings"]["reason"])
+        if not waiting:  # a pending spelling question stays on the page: nothing was sent yet
+            mark_done("send", draft)
 
 if state.get("draft"):
     text, findings = state["draft"], state["findings"]
@@ -243,7 +258,7 @@ if state.get("draft") and question and question["action"] == "ask":
         st.error(question["error"])
     st.info(question["question"])
     answer = st.text_area("내 대답", key="answer_input", max_chars=500)
-    if st.button("표현 추천 받기", key="suggest"):
+    if action_button("표현 추천 받기", "suggest", answer):
         state.pop("judgement", None)
         remove_inserted()
         with coach_waiting():
@@ -252,6 +267,7 @@ if state.get("draft") and question and question["action"] == "ask":
                 answer, log, state.setdefault("taken", {}),
                 blocked=services.memory.blocked_forms())
         save(answer=answer, suggestions=state["suggested"]["suggestions"])
+        mark_done("suggest", answer)
 
 suggested = state.get("suggested")
 if suggested:
@@ -307,7 +323,7 @@ if state.get("draft") and (suggested or dropping or state.get("box_opened")):
         st.html(highlight(revised, [{"type": "slang", "positions": sorted(marks)}]))
         if spots:
             st.caption("노란 곳이 뺀 자리예요. 다시 켜면 내 말이 돌아와요.")
-    if services.model and st.button("판정 받기", key="judge"):
+    if services.model and action_button("판정 받기", "judge", revised):
         with coach_waiting():
             state["judgement"] = judge_revision(
                 services.model, state["draft"], revised,
@@ -322,6 +338,7 @@ if state.get("draft") and (suggested or dropping or state.get("box_opened")):
             for name in sentence["used"])
         if judged["sentences"] or judged["error"]:  # something was changed: keep it
             save(revised=revised, judgement={"sentences": judged["sentences"]})
+        mark_done("judge", revised)
 
 if state.get("counts"):
     st.subheader("표현 횟수 변화")

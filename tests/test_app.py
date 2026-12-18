@@ -109,11 +109,12 @@ def test_whole_flow_from_draft_to_judgement(tmp_path):
     assert record["judgement"]["sentences"][0]["natural"] is True
 
 
-def test_sending_the_same_draft_again_saves_it_once(tmp_path):
+def test_sending_the_same_draft_saves_it_once_and_the_button_cannot_send_it_again(tmp_path):
     question = call("ask_question", question="무엇이 힘들었나요?", reason="이유가 없다")
     services = fake_services(tmp_path, question, question)
-    send(send(start(services)))
+    at = send(start(services))
     assert len(services.store.entries()) == 1
+    assert at.button(key="send").disabled  # the same draft cannot be sent twice
 
 
 def test_own_prompt_is_saved_with_the_draft(tmp_path):
@@ -242,6 +243,7 @@ def test_asking_for_suggestions_again_does_not_erase_my_edit(tmp_path):
     at, _ = suggested(
         tmp_path, call("suggest_expressions", reason="없다", suggestions=[]))
     at.text_area(key="revised_input").input(DRAFT + " 푹 잤다.")
+    at.text_area(key="answer_input").input("조금 다르게 답했어요.")  # the button is done until my answer changes
     at.button(key="suggest").click().run()
     assert at.text_area(key="revised_input").value == DRAFT + " 푹 잤다."
 
