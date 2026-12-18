@@ -307,29 +307,13 @@ def test_the_toggle_does_nothing_if_i_already_rewrote_the_phrase(tmp_path):
     assert insert_toggle(at).value is False
 
 
-def test_a_concrete_draft_goes_straight_to_suggestions_without_a_question(tmp_path):
+def test_a_concrete_draft_still_gets_a_question(tmp_path):
     services = fake_services(
-        tmp_path,
-        call("start_suggestions", reason="글이 이미 구체적이다"),
-        call("search_dictionary", query="발이 넓다", kind="idiom", reason="확인"),
-        call("suggest_expressions", reason="맞다",
-             suggestions=[{"target_code": "603249", "level": "멋드러지게",
-                           "replaces": "진짜 아무것도 하기 싫었다"}]),
-    )
-    at = send(start(services))
-    assert not at.exception
-    assert "발이 넓다" in texts(at) and "코치의 질문" not in texts(at)
-    assert "질문은 건너뛰었어요" in texts(at)
-    assert at.text_area(key="revised_input")  # the rewrite box is there
-    assert any(e["step"] == "choose_action" and e["decision"] == "suggest" for e in services.log.entries)
-
-
-def test_a_draft_with_nothing_to_change_gets_a_pass_message_and_no_suggestions(tmp_path):
-    services = fake_services(tmp_path, call("pass_draft", reason="바꿀 표현이 없다"))
+        tmp_path, call("ask_question", question="그때 어떤 마음이었나요?", reason="마음이 안 보인다"))
     at = send(start(services), "오늘 학교에서 발표를 했다. 자료는 어제 도서관에서 다듬었다.")
     assert not at.exception
-    assert "고칠 곳이 없어 보여요" in texts(at)
-    assert "코치의 질문" not in texts(at) and "써 볼 만한 표현" not in texts(at)
+    assert "코치의 질문" in texts(at) and "그때 어떤 마음이었나요?" in texts(at)
+    assert "건너뛰었어요" not in texts(at) and "고칠 곳이 없어 보여요" not in texts(at)
     assert len(services.model.requests) == 1
 
 

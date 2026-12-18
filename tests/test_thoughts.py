@@ -25,10 +25,8 @@ def test_each_step_with_a_model_reason_becomes_one_line():
 
 
 def test_the_first_action_is_named_in_plain_korean():
-    labels = {action: coach_thoughts([entry("choose_action", action, "이유")])[0]["label"]
-              for action in ("ask", "suggest", "pass")}
-    assert len(set(labels.values())) == 3
-    assert "질문" in labels["ask"] and "표현" in labels["suggest"] and "넘" in labels["pass"]
+    (line,) = coach_thoughts([entry("choose_action", "ask", "이유")])
+    assert "질문" in line["label"]
 
 
 def test_rejected_steps_and_code_reasons_in_english_are_left_out():
