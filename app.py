@@ -16,6 +16,7 @@ from coach.insertion import droppable_words, replace_predicate
 from coach.loanwords import add_loanwords
 from coach.mascot import show_greeting
 from coach.mascot import waiting as coach_waiting
+from coach.sentence_edit import refresh_positions, replace_sentence
 from coach.situation import OVER, order_options, ui_level, ui_text
 from coach.page_counts import count_label, for_page
 from coach.metrics.chat_spelling import apply_answers, find_spelling_candidates, question as spelling_question
@@ -346,6 +347,8 @@ if state.get("draft") and (suggested or dropping or state.get("box_opened")):
         if inserted_spans:
             st.caption("초록색은 넣어 본 표현이에요.")
     if services.model and action_button("판정 받기", "judge", revised):
+        for key in [k for k in state if str(k).startswith(("redo_", "done_rejudge_"))]:
+            del state[key]
         with coach_waiting():
             state["judgement"] = judge_revision(
                 services.model, state["draft"], revised,
@@ -374,6 +377,49 @@ def open_example(number):
         item["example_opened"] = True
         log.add("show_example", "opened", "The user asked to see the coach's example sentence.")
         save(judgement={"sentences": state["judgement"]["sentences"]})
+
+
+def edit_sentence(number):
+    """My edit in the small box goes into the same sentence of the full rewrite. Nothing is asked."""
+    item = state["judgement"]["sentences"][number]
+    new = state[f"redo_{number}"]
+    changed = replace_sentence(state.get("revised_input", state["draft"]), item["sentence"], new,
+                               near=item["start"])
+    if changed is None:
+        st.toast("고쳐 쓴 글에서 그 문장을 찾지 못했어요.")
+        return
+    state["revised_input"] = changed
+    state["prefilled"] = state["draft"]
+    item["sentence"], item["stale"] = new, True  # the verdict is for the sentence before this edit
+    state["judgement"]["sentences"] = refresh_positions(state["judgement"]["sentences"], changed)
+    state["judgement"]["revised"] = changed
+
+
+def rejudge_sentence(number):
+    """Judge only this sentence: one model call. The other sentences keep their verdicts."""
+    judgement = state["judgement"]
+    item = judgement["sentences"][number]
+    with coach_waiting():
+        result = judge_revision(services.model, item["original"], item["sentence"],
+                                suggested["suggestions"] if suggested else [], log)
+    if not result["sentences"]:
+        st.toast(result["error"] or result["message"] or "판정을 받지 못했어요.")
+        return
+    revised = state["revised_input"]
+    new_items = [{**sentence, "original": item["original"]} for sentence in result["sentences"]]
+    judgement["sentences"][number : number + 1] = new_items
+    judgement["sentences"] = refresh_positions(judgement["sentences"], revised)
+    judgement["revised"] = revised
+    if len(new_items) == 1:  # the same box stays, and its button says it was sent for this text
+        state[f"done_rejudge_{number}"] = state.get(f"redo_{number}", item["sentence"])
+    else:  # the sentence became several: the boxes start again from the sentences as they stand
+        for key in [k for k in state if str(k).startswith(("redo_", "done_rejudge_"))]:
+            del state[key]
+    state["counts"] = compare_counts(state["findings"], counts_after(revised, state.get("period", [])))
+    services.memory.learn(name for sentence in new_items if sentence["natural"] is not False
+                          for name in sentence["used"])
+    save(revised=revised, judgement={"sentences": judgement["sentences"]}, counts=state["counts"])
+    st.rerun()
 
 
 judgement = state.get("judgement")
@@ -416,6 +462,15 @@ if judgement:
                 elif item["example"]:
                     st.button("예시 문장 보기", key=f"example_{number}",
                               on_click=open_example, args=(number,))
+                if item["natural"] is False:
+                    state.setdefault(f"redo_{number}", item["sentence"])
+                    st.text_area("이 문장 다시 쓰기", key=f"redo_{number}", height=80, max_chars=500,
+                                 on_change=edit_sentence, args=(number,))
+                    if item.get("stale"):
+                        st.caption("고쳤어요. 아래 버튼으로 이 문장만 다시 판정받아 보세요.")
+                    if services.model and action_button("이 문장만 다시 판정", f"rejudge_{number}",
+                                                        state[f"redo_{number}"]):
+                        rejudge_sentence(number)
                 st.caption("쓴 표현: " + (", ".join(item["used"]) or "없음"))
 
 if services.model and hasattr(services.model, "remaining_today"):
