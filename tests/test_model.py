@@ -169,3 +169,9 @@ def test_utc_today_is_the_utc_date_not_the_local_one():
 def test_the_reset_note_says_when_the_limit_comes_back_in_korean_time():
     from coach.agent.model import RESET_NOTE
     assert "UTC" in RESET_NOTE and "09:00" in RESET_NOTE
+
+
+def test_the_coach_is_claude_haiku_and_it_is_the_default():
+    from coach.config import DEFAULT_AGENT_MODEL
+    assert COACH_MODELS == ("anthropic/claude-haiku-5.5",)
+    assert DEFAULT_AGENT_MODEL == "anthropic/claude-haiku-5.5"

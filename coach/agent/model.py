@@ -21,7 +21,7 @@ RESET_NOTE = ("OpenRouter 무료 모델 한도(하루 1000회)는 UTC 하루 단
 # The only models this project may call: the free R3 judge, and the coach. The judge is from a
 # different company than the coach. Changing either is a decision, so it is changed here only.
 JUDGE_MODEL = "z-ai/glm-5.3:free"
-COACH_MODELS = ("nvidia/nemotron-3-ultra-550b-a55b:free",)  # to be replaced by the paid coach model
+COACH_MODELS = ("anthropic/claude-haiku-5.5",)  # paid, chosen 12/18
 REAL_ALLOWED = frozenset({JUDGE_MODEL, *COACH_MODELS})
 ALLOWED_MODELS = REAL_ALLOWED  # looked up at call time, so tests can add made-up ids
 

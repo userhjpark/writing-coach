@@ -15,8 +15,8 @@ from dotenv import dotenv_values
 ROOT = Path(__file__).resolve().parent.parent
 DOTENV_PATH = ROOT / ".env"
 REQUIRED_KEYS = ("OPENROUTER_API_KEY", "OPENDICT_KEY")
-# Passed a live run on 12/11; override with AGENT_MODEL in .env.
-DEFAULT_AGENT_MODEL = "nvidia/nemotron-3-ultra-550b-a55b:free"
+# Paid coach model chosen 12/18 (the free ones kept failing); AGENT_MODEL in .env must be on the allowlist.
+DEFAULT_AGENT_MODEL = "anthropic/claude-haiku-5.5"
 
 
 class ConfigError(RuntimeError):
