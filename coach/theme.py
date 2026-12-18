@@ -27,11 +27,21 @@ CSS = """
   --ui:'Gowun Dodum',sans-serif; --writing:'Gowun Batang',serif;
 }
 [data-testid="stMain"]{background-image:__RULES__;background-attachment:local;background-position:0 12px}
+[data-testid="stApp"],[data-testid="stApp"] [data-testid="stAppViewContainer"]{background-color:var(--paper)}
+[data-testid="stSidebar"]{background:var(--shade)!important}
+[data-testid="stSidebarContent"]{background:var(--shade)!important}
+.st-key-theme_switch{position:fixed;top:.7rem;right:1.2rem;z-index:1000002;width:auto}
+.st-key-theme_switch label p{font-size:.92rem}
+.st-key-theme_switch label > div:first-of-type{border:1.5px solid var(--ink)!important;box-sizing:content-box}
+.st-key-theme_switch label:has(input:not(:checked)) > div:first-of-type{background:var(--shade)!important}
+.st-key-theme_switch label:has(input:not(:checked)) > div:first-of-type > div{background:var(--ink)!important}
+.st-key-theme_switch label:has(input:checked) > div:first-of-type > div{background:var(--sheet)!important}
+.st-key-theme_switch label:has(input:checked) > div:first-of-type{background:var(--pen)!important}
 [data-testid="stHeader"]{background:var(--paper)}
 [data-testid="stMainBlockContainer"]{max-width:46rem;padding-top:4.5rem;text-align:left}
 html,body,[data-testid="stApp"],[data-testid="stApp"] *:not(mark):not(sup):not([data-testid="stIconMaterial"]){font-family:var(--ui)}
 html,body,[data-testid="stApp"],.stMarkdown,p,li{line-height:2rem;color:var(--ink)}
-h1{font-weight:700;font-size:2rem;letter-spacing:0;padding:0 0 .6rem}
+h1{color:var(--ink);font-weight:700;font-size:2rem;letter-spacing:0;padding:0 0 .6rem}
 h2,h3,[data-testid="stHeading"] h2,[data-testid="stHeading"] h3{font-weight:400;font-size:1.05rem;
   color:var(--pen);letter-spacing:.02em;padding:.4rem 0 .1rem}
 [data-testid="stCaptionContainer"]{opacity:1!important}
@@ -69,6 +79,47 @@ hr{border:0;border-top:1px solid var(--ink)}
 """.replace("__RULES__", _RULES)
 
 
+def mode_of(chosen, system):
+    """"dark" or "light": my choice if I made one, else the system's, else light."""
+    if chosen is not None:
+        return "dark" if chosen else "light"
+    return "dark" if system == "dark" else "light"
+
+
+def system_mode():
+    try:
+        return st.context.theme.type
+    except Exception:  # not inside a running page (tests, scripts)
+        return None
+
+
+def forced_mode():
+    """"dark" or "light" only if I chose differently from the system or touched the switch, else None."""
+    state = st.session_state
+    if "theme_night" not in state:
+        return None
+    system = system_mode()
+    differs = bool(state["theme_night"]) != (system == "dark")
+    return mode_of(state["theme_night"], system) if differs or state.get("theme_touched") else None
+
+
+def current_mode():
+    """The mode the page is shown in (the mascot frame cannot see it, so it is told)."""
+    return forced_mode() or mode_of(None, system_mode())
+
+
+def _remember():
+    st.session_state["theme_touched"] = True
+    st.session_state["theme_choice"] = "dark" if st.session_state["theme_night"] else "light"
+
+
 def apply_theme():
-    """Add the notebook CSS to the page. It is plain text of ours, never the user's."""
-    st.markdown(f"<style>{CSS}</style>", unsafe_allow_html=True)
+    """The 낮/밤 switch (top right, the toolbar menu is hidden) and the notebook CSS. Plain text of ours."""
+    state = st.session_state
+    if "theme_night" not in state and "theme_choice" in state:
+        state["theme_night"] = state["theme_choice"] == "dark"
+    with st.container(key="theme_switch"):
+        st.toggle("밤", key="theme_night", value=system_mode() == "dark", on_change=_remember)
+    forced = forced_mode()
+    force = (f':root,[data-testid="stApp"],[data-testid="stSidebar"]{{color-scheme:{forced}!important}}' if forced else "")
+    st.markdown(f"<style>{force}{CSS}</style>", unsafe_allow_html=True)

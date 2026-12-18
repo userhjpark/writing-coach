@@ -10,6 +10,8 @@ from contextlib import contextmanager
 
 import streamlit as st
 
+from coach.theme import current_mode
+
 LINES = ["사전 뒤적이는 중…", "더 멋진 말 찾는 중", "잠깐만, 거의 다 됐어"]
 
 # The bubbles are pencil yellow with ink text, so they read on the paper and on the night page, whatever
@@ -25,7 +27,7 @@ TIPS = [
 
 _STYLE = """<style>
 @font-face{font-family:'Gowun Dodum';src:url(/app/static/fonts/GowunDodum-Regular.woff2) format('woff2')}
-html,body{margin:0;padding:0;background:transparent;font-family:'Gowun Dodum',sans-serif;color:#1f1b16;color-scheme:light dark}
+html,body{margin:0;padding:0;background:transparent;font-family:'Gowun Dodum',sans-serif;color:#1f1b16}
 .nc-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;padding:8px 4px}
 .nc-wait,.nc-greet{display:flex;align-items:center}
 .nc-wait{gap:12px}.nc-greet{gap:22px}
@@ -44,7 +46,7 @@ html,body{margin:0;padding:0;background:transparent;font-family:'Gowun Dodum',sa
 .nc-tip-item{position:absolute;left:0;right:0;top:0;bottom:0;padding:.7em 1em;display:flex;align-items:center;opacity:0;animation:nc-tip 30s infinite}
 .nc-tip-item:nth-child(2){animation-delay:5s}.nc-tip-item:nth-child(3){animation-delay:10s}
 .nc-tip-item:nth-child(4){animation-delay:15s}.nc-tip-item:nth-child(5){animation-delay:20s}.nc-tip-item:nth-child(6){animation-delay:25s}
-@media (prefers-color-scheme:dark){.nc-tips{background:#1b1815;color:#f1e9d8;border-color:#f1e9d8}}
+.nc-dark .nc-tips{background:#1b1815;color:#f1e9d8;border-color:#f1e9d8}
 @media (max-width:560px){.nc-greet .nc-pencil{width:80px;height:80px}.nc-greet .nc-bubble{font-size:1.2rem}.nc-tips{flex-basis:100%}}
 @keyframes nc-bob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-6px) rotate(6deg)}}
 @keyframes nc-line{0%{opacity:0}4%,30%{opacity:1}34%,100%{opacity:0}}
@@ -71,8 +73,6 @@ _SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox
 <path d="M29 33.5 Q32 37 35 33.5" stroke="#333" stroke-width="1.5" fill="none" stroke-linecap="round"/>
 </svg>"""
 
-HEIGHT = 172  # pencil, bubble and tip box; on a narrow screen the tip box sits below
-GREETING_HEIGHT = 210
 
 
 def _pencil() -> str:
@@ -86,25 +86,42 @@ def _tips() -> str:
     return f'<div class="nc-tips">{items}</div>'
 
 
-def _page(body: str) -> str:
-    return (f'<!doctype html><html><head><meta charset="utf-8">{_STYLE}</head>'
-            f"<body>{body}</body></html>")
+# Fits the frame to its content: Streamlit measures once when the frame loads, which can be before the
+# fonts and the tip box have settled. This only sets this frame's own height; it reads and sends nothing.
+_FIT = """<script>(function(){var f=window.frameElement;if(!f)return;
+function fit(){f.style.height=Math.ceil(document.body.getBoundingClientRect().height)+"px"}
+fit();addEventListener("load",fit);addEventListener("resize",fit);
+if(window.ResizeObserver){new ResizeObserver(fit).observe(document.body)}
+setTimeout(fit,300);setTimeout(fit,1200)})()</script>"""
 
 
-def mascot_html() -> str:
+def _page(body: str, dark: bool) -> str:
+    """The frame is transparent. Streamlit's iframe element has the normal (light) colour scheme, so the page says
+    light too: a page whose scheme differs from its frame gets an opaque backdrop (a black box in dark mode).
+    The dark look of the tip box comes from the nc-dark class instead."""
+    return (f'<!doctype html><html><head><meta charset="utf-8"><meta name="color-scheme" content="light">'
+            f'{_STYLE}</head><body{" class=" + chr(34) + "nc-dark" + chr(34) if dark else ""}>{body}{_FIT}</body></html>')
+
+
+def _is_dark(dark) -> bool:
+    return current_mode() == "dark" if dark is None else bool(dark)
+
+
+def mascot_html(dark=None) -> str:
     lines = "".join(f"<span>{line}</span>" for line in LINES)
     return _page(f'<div class="nc-row"><div class="nc-wait">{_pencil()}<div class="nc-bubble">'
-                 f'<div class="nc-name">내 코치</div><div class="nc-lines">{lines}</div></div></div>{_tips()}</div>')
+                 f'<div class="nc-name">내 코치</div><div class="nc-lines">{lines}</div></div></div>{_tips()}</div>',
+                 _is_dark(dark))
 
 
-def greeting_html(text: str = "안녕! 오늘도 세 문장만 써 볼까?") -> str:
+def greeting_html(text: str = "안녕! 오늘도 세 문장만 써 볼까?", dark=None) -> str:
     return _page(f'<div class="nc-row"><div class="nc-greet">{_pencil()}<div class="nc-bubble">{text}</div></div>'
-                 f'{_tips()}</div>')
+                 f'{_tips()}</div>', _is_dark(dark))
 
 
 def show_greeting():
     """The start screen: the pencil says 안녕!. The HTML is ours, never the user's text."""
-    st.iframe(greeting_html(), height=GREETING_HEIGHT)
+    st.iframe(greeting_html(), height="content")
 
 
 @contextmanager
@@ -112,7 +129,7 @@ def waiting():
     """Show the mascot while the block runs, and take it away afterwards, whatever happens."""
     holder = st.empty()
     with holder:
-        st.iframe(mascot_html(), height=HEIGHT)
+        st.iframe(mascot_html(), height="content")
     try:
         yield
     finally:

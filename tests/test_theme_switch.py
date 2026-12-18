@@ -14,6 +14,10 @@ RECORD_PAGE = str(ROOT / "pages" / "1_내_기록.py")
 CONFIG = tomllib.loads((ROOT / ".streamlit" / "config.toml").read_text(encoding="utf-8"))
 
 
+FORCE_DARK = ':root,[data-testid="stApp"],[data-testid="stSidebar"]{color-scheme:dark'
+FORCE_LIGHT = ':root,[data-testid="stApp"],[data-testid="stSidebar"]{color-scheme:light'
+
+
 def page(path, tmp_path, **state):
     at = AppTest.from_file(path, default_timeout=60)
     at.session_state["services"] = fake_services(tmp_path)
@@ -43,22 +47,22 @@ def test_every_page_has_a_small_night_switch_that_follows_the_system_by_default(
         at = page(path, tmp_path)
         switch = [t for t in at.toggle if t.key == "theme_night"]
         assert len(switch) == 1 and "밤" in switch[0].label
-        assert "color-scheme:" not in css_of(at).split("--ui")[0] and ":root{color-scheme" not in css_of(at)
+        assert "color-scheme:dark" not in css_of(at) and "color-scheme:light" not in css_of(at)
 
 
 def test_choosing_night_or_day_forces_the_colour_scheme_at_once_and_is_kept(tmp_path):
     at = page(APP, tmp_path)
     at.toggle(key="theme_night").set_value(True).run()
-    assert ":root{color-scheme:dark" in css_of(at)
+    assert FORCE_DARK in css_of(at)
     at.run()  # the next run of the same session keeps it
-    assert ":root{color-scheme:dark" in css_of(at) and at.session_state["theme_night"] is True
+    assert FORCE_DARK in css_of(at) and at.session_state["theme_night"] is True
     at.toggle(key="theme_night").set_value(False).run()
-    assert ":root{color-scheme:light" in css_of(at)
+    assert FORCE_LIGHT in css_of(at)
 
 
 def test_the_choice_carries_over_to_the_other_page(tmp_path):
     other = page(RECORD_PAGE, tmp_path, theme_night=True)
-    assert ":root{color-scheme:dark" in css_of(other)
+    assert FORCE_DARK in css_of(other)
     assert [t for t in other.toggle if t.key == "theme_night"][0].value is True
 
 
@@ -76,7 +80,7 @@ def test_the_mascot_frame_is_transparent_in_both_modes():
         for html in (mascot.greeting_html(dark=dark), mascot.mascot_html(dark=dark)):
             compact = html.replace(" ", "")
             assert "background:transparent" in compact
-            assert f'<metaname="color-scheme"content="{"dark" if dark else "light"}">' in compact
+            assert '<metaname="color-scheme"content="light">' in compact  # the frame's own scheme, so no backdrop
             assert "color-scheme:lightdark" not in compact and "prefers-color-scheme" not in compact
 
 

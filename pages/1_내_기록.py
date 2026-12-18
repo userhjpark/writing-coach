@@ -68,7 +68,7 @@ if entries:
         st.markdown(f"**{date}**")
         for entry in sorted((e for e in entries if e["created"][:10] == date),
                             key=lambda e: e["created"], reverse=True):
-            with st.container(border=True):
+            with st.container(border=True, key=f"sheet_entry_{entry['id']}"):
                 st.caption(entry["created"][11:16] + (f", {entry['prompt_text']}" if entry.get("prompt_text") else ""))
                 draft, revised = entry["draft"], entry.get("revised")
                 left_marks, right_marks = change_marks(draft, revised) if revised else ([], [])

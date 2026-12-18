@@ -43,8 +43,11 @@ def test_the_image_falls_back_to_the_pencil_emoji():
 
 def test_it_is_light_and_has_no_scripts_or_links():
     html = mascot.mascot_html()
-    assert len(html) < 8000
-    assert "<script" not in html and "http" not in html
+    assert len(html) < 9000
+    scripts = re.findall(r"<script>(.*?)</script>", html, re.S)
+    assert len(scripts) == 1 and "frameElement" in scripts[0]  # only the one that fits the frame to its content
+    assert not re.search(r"fetch|XMLHttp|parent|top\.|location|cookie|storage", scripts[0])
+    assert "<script" not in html.replace("<script>", "", 1) and "http" not in html
     assert set(re.findall(r"url\(([^)]*)\)", html)) == {"/app/static/fonts/GowunDodum-Regular.woff2"}  # our own font only
     assert "@keyframes" in html and "prefers-reduced-motion" in html  # gentle, and can be switched off
     assert not re.search(r"\bon\w+=", html)
