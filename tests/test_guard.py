@@ -1,4 +1,6 @@
-"""Rule: the coach never writes sentences for the user."""
+"""Rule: the coach never edits the user's text on its own, and questions and feedback never
+contain wording for the user. Alternatives for an awkward part and one example sentence on
+request come only through their own fields (see test_teaching.py), never through these checks."""
 import pytest
 
 from coach.agent.guard import check_message, check_question
@@ -56,3 +58,8 @@ def test_a_near_exact_quote_of_the_users_words_passes(question):
 ])
 def test_a_rewritten_quote_is_still_blocked(question):
     assert check_question(question, QUOTED)
+
+
+def test_an_example_sentence_cannot_slip_into_feedback_or_a_question():
+    assert check_message("예를 들면: 그날은 손가락 하나 까딱할 힘도 없었다.", DRAFT)
+    assert check_question("이렇게 써 보세요: 그날은 힘이 없었다.", DRAFT)
