@@ -241,3 +241,15 @@ User-testing feedback, as given: (1) [넣어 보기] for "음악을 듣고" repl
 ## 12/19 (R4′ result, measured by the owner with scripts/measure_r4_prime.py)
 - R4′ (final drafts 1–3 vs my rewrites after using the coach): PASS. Slang/repeats per 100 eojeol 30.87 → 25.22 (down); different-word share 0.620 → 0.650 (up); 3 texts each, 230 eojeol, 71 → 58 flagged. Numbers are in `data/eval/r4_prime_result.txt` (it was committed together with the 외래어 commit 0114395, because I staged all of `data/`; it holds numbers only)
 - Read it carefully: the rewrites are a second pass by the same writer, so this shows that the rewrites read better by the numbers, not how much the coach contributed. The original R4 stays FAIL (28.87 → 29.90 per 100 eojeol; 0.615 → 0.625) and is not replaced by this
+
+## 12/19 (visual redesign: a red-pen teacher marking a manuscript notebook)
+Why: the professor dislikes generic AI-made design, so the look was rebuilt around one idea instead of default Streamlit widgets. No new features except one small stat line; no live model calls.
+- Themes: `.streamlit/config.toml` now has separate `[theme.light]` (warm paper, ink, red pen) and `[theme.dark]` (warm charcoal paper, cream text, softer coral pen). Streamlit 1.68 follows the system setting, so no manual day/night switch was needed (verified by a probe). Custom CSS uses `light-dark()` so it follows the active theme.
+- Fonts: Gowun Batang (body) and Gowun Dodum (UI), OFL licence files included, bundled as woff2 in `static/fonts/` and served by Streamlit, so the page works offline (the sandbox had no Korean font).
+- Colours: only ink, red pen, pencil yellow and the green of inserted words (plus paper tones), listed in `coach/theme.py` PALETTE; a test fails if the CSS uses any other hex colour, a gradient, a coloured left border, a pill radius or a shadow. The old purple for loanwords is gone.
+- Marks: slang and repeats are red wavy underlines, loanwords a red dotted underline, changed sentences a pencil-yellow highlight, a left-out word a small red caret.
+- Teacher's marks: suggestions appear as small numbers in my text with matching numbered notes below (expression, level and meaning in plain small text), in the order they stand in the text (`coach/marginalia.py`).
+- Removed: middle-dot separators, label headers on every block, coloured callouts (st.info and friends are plain red-pen text), emoji, exclamation marks in the waiting lines, bordered card look. Writing pages are left-aligned. Tests enforce no middle dots and no label headers.
+- Start screen: bigger pencil, bubble "안녕! 오늘도 세 문장만 써 볼까?", wide chunky yellow "오늘의 글 고쳐 보기" button with a thick bottom border, and one line from the records, "쓴 글 N편, '표현' N번 줄었어요" (`coach/start_line.py`, counted by code; only a real decrease is named).
+- Checked in headless Chrome in both modes (start, write with notes, judged, final, 내 기록) using a scratch wrapper with fake services. Tests: 669 pass.
+- Known leftovers: the flagged-word line now says "유행어" or "말버릇" separately (it was one combined label); the app menu still shows Streamlit's Deploy button in local runs.

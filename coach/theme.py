@@ -28,7 +28,7 @@ CSS = """
 [data-testid="stMain"]{background-image:__RULES__;background-attachment:local;background-position:0 12px}
 [data-testid="stHeader"]{background:transparent}
 [data-testid="stMainBlockContainer"]{max-width:46rem;padding-top:3.2rem;text-align:left}
-html,body,[data-testid="stApp"],.stMarkdown,p,li{font-family:var(--body);line-height:1.85}
+html,body,[data-testid="stApp"],.stMarkdown,p,li{font-family:var(--body);line-height:2rem}
 h1{font-family:var(--body);font-weight:700;font-size:2rem;letter-spacing:0;padding:0 0 .6rem}
 h2,h3,[data-testid="stHeading"] h2,[data-testid="stHeading"] h3{font-family:var(--ui);font-weight:400;font-size:1.05rem;
   color:var(--pen);letter-spacing:.02em;padding:.4rem 0 .1rem}
@@ -44,13 +44,15 @@ textarea,input[type=text]{font-family:var(--body)!important;font-size:1.1rem!imp
   border:1.5px solid var(--ink);border-radius:3px;box-shadow:none;font-size:.98rem;padding:.3rem 1rem}
 .stButton button:hover,[data-testid="stBaseButton-secondary"]:hover{background:var(--shade);color:var(--pen);border-color:var(--pen)}
 .stButton button:disabled{opacity:.6;border-style:dashed}
-.st-key-start_today button{width:100%;min-height:4.6rem;background:#ffd84d;color:#1f1b16;
+.st-key-start_today{width:100%}
+.st-key-start_today button{width:100%;min-height:5rem;background:#ffd84d;color:#1f1b16;
   border:2px solid light-dark(#1f1b16,#f1e9d8);border-bottom:9px solid light-dark(#1f1b16,#f1e9d8);border-radius:14px;
   font-size:1.7rem;font-weight:700;font-family:var(--ui);transition:none}
+.st-key-start_today button p{font-size:1.7rem;font-weight:700;line-height:1.3}
 .st-key-start_today button:hover{background:#ffd84d;color:#1f1b16;border-color:light-dark(#1f1b16,#f1e9d8);
   border-bottom-width:7px;transform:translateY(2px)}
 .st-key-start_today button:active{border-bottom-width:3px;transform:translateY(6px)}
-[data-testid="stAlert"]{background:transparent!important;border:0!important;box-shadow:none!important;padding:.2rem 0!important;color:var(--pen)}
+[data-testid="stAlert"],[data-testid="stAlertContainer"],[data-testid="stAlert"] > div{background:transparent!important;border:0!important;box-shadow:none!important;padding:.2rem 0!important;color:var(--pen)}
 [data-testid="stAlert"] svg,[data-testid="stAlertDynamicIcon"]{display:none!important}
 [data-testid="stAlert"] p,[data-testid="stAlertContainer"]{color:var(--pen);font-family:var(--ui)}
 [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] [data-testid="stCaptionContainer"]){border-radius:0}
