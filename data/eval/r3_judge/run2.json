@@ -2,7 +2,7 @@
   "run": 2,
   "date": "2026-12-18",
   "model": "z-ai/glm-5.3:free",
-  "complete": false,
+  "complete": true,
   "responses": {
     "i01": {
       "raw": "{\"verdict\": \"괜찮음\"}",
@@ -31,7 +31,100 @@
     "i16": {
       "raw": "{\"verdict\": \"괜찮음\"}",
       "verdict": "괜찮음"
+    },
+    "i02": {
+      "raw": "{\"verdict\": \"괜찮음\"}",
+      "verdict": "괜찮음"
+    },
+    "i03": {
+      "raw": "{\"verdict\": \"과함\"}",
+      "verdict": "과함"
+    },
+    "i07": {
+      "raw": "{\"verdict\": \"괜찮음\"}",
+      "verdict": "괜찮음"
+    },
+    "i08": {
+      "raw": "{\"verdict\": \"과함\"}",
+      "verdict": "과함"
+    },
+    "i09": {
+      "raw": "{\"verdict\": \"괜찮음\"}",
+      "verdict": "괜찮음"
+    },
+    "i10": {
+      "raw": "{\"verdict\": \"과함\"}",
+      "verdict": "과함"
+    },
+    "i13": {
+      "raw": "{\"verdict\": \"괜찮음\"}",
+      "verdict": "괜찮음"
+    },
+    "i14": {
+      "raw": "{\"verdict\": \"괜찮음\"}",
+      "verdict": "괜찮음"
+    },
+    "i15": {
+      "raw": "{\"verdict\": \"괜찮음\"}",
+      "verdict": "괜찮음"
+    },
+    "i17": {
+      "raw": "{\"verdict\": \"괜찮음\"}",
+      "verdict": "괜찮음"
+    },
+    "i18": {
+      "raw": "{\"verdict\": \"괜찮음\"}",
+      "verdict": "괜찮음"
+    },
+    "i19": {
+      "raw": "{\"verdict\": \"괜찮음\"}",
+      "verdict": "괜찮음"
+    },
+    "i20": {
+      "raw": "{\"verdict\": \"괜찮음\"}",
+      "verdict": "괜찮음"
+    },
+    "i21": {
+      "raw": "{\"verdict\": \"괜찮음\"}",
+      "verdict": "괜찮음"
+    },
+    "i22": {
+      "raw": "{\"verdict\": \"괜찮음\"}",
+      "verdict": "괜찮음"
+    },
+    "i23": {
+      "raw": "{\"verdict\": \"과함\"}",
+      "verdict": "과함"
+    },
+    "i24": {
+      "raw": "{\"verdict\": \"괜찮음\"}",
+      "verdict": "괜찮음"
+    },
+    "i25": {
+      "raw": "{\"verdict\": \"괜찮음\"}",
+      "verdict": "괜찮음"
+    },
+    "i26": {
+      "raw": "{\"verdict\": \"괜찮음\"}",
+      "verdict": "괜찮음"
+    },
+    "i27": {
+      "raw": "{\"verdict\": \"괜찮음\"}",
+      "verdict": "괜찮음"
+    },
+    "i28": {
+      "raw": "{\"verdict\": \"괜찮음\"}",
+      "verdict": "괜찮음"
+    },
+    "i29": {
+      "raw": "{\"verdict\": \"과함\"}",
+      "verdict": "과함"
+    },
+    "i30": {
+      "raw": "{\"verdict\": \"괜찮음\"}",
+      "verdict": "괜찮음"
     }
   },
-  "failures": []
+  "failures": [],
+  "completed": "2026-12-18"
 }
