@@ -35,6 +35,11 @@ def contrast(a, b):
     return (hi + 0.05) / (lo + 0.05)
 
 
+def test_the_day_background_is_light_enough_that_streamlit_counts_it_as_a_light_theme():
+    # Streamlit decides light or dark from the background's luminance (above .5 is light)
+    assert luminance(P["sky"]) > 0.5 and luminance(P["navy"]) < 0.5
+
+
 def test_the_background_is_sky_blue_by_day_and_deep_navy_at_night():
     light, dark = CONFIG["theme"]["light"], CONFIG["theme"]["dark"]
     for color in (light["backgroundColor"], dark["backgroundColor"]):

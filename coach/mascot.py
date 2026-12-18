@@ -46,7 +46,7 @@ html,body{margin:0;padding:0;background:transparent;font-family:'Gowun Dodum',sa
 .nc-tip-item{position:absolute;left:0;right:0;top:0;bottom:0;padding:.7em 1em;display:flex;align-items:center;opacity:0;animation:nc-tip 30s infinite}
 .nc-tip-item:nth-child(2){animation-delay:5s}.nc-tip-item:nth-child(3){animation-delay:10s}
 .nc-tip-item:nth-child(4){animation-delay:15s}.nc-tip-item:nth-child(5){animation-delay:20s}.nc-tip-item:nth-child(6){animation-delay:25s}
-.nc-dark .nc-tips{background:#1b1815;color:#f1e9d8;border-color:#f1e9d8}
+.nc-dark .nc-tips{background:#fbf6e9;color:#1f1b16;border-color:#1f1b16}
 @media (max-width:560px){.nc-greet .nc-pencil{width:80px;height:80px}.nc-greet .nc-bubble{font-size:1.2rem}.nc-tips{flex-basis:100%}}
 @keyframes nc-bob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-6px) rotate(6deg)}}
 @keyframes nc-line{0%{opacity:0}4%,30%{opacity:1}34%,100%{opacity:0}}

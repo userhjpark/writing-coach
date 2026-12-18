@@ -61,7 +61,7 @@ def test_choosing_night_or_day_forces_the_colour_scheme_at_once_and_is_kept(tmp_
 
 
 def test_the_choice_carries_over_to_the_other_page(tmp_path):
-    other = page(RECORD_PAGE, tmp_path, theme_night=True)
+    other = page(RECORD_PAGE, tmp_path, theme_choice="dark")
     assert FORCE_DARK in css_of(other)
     assert [t for t in other.toggle if t.key == "theme_night"][0].value is True
 

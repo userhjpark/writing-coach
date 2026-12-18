@@ -11,7 +11,7 @@ maxUploadSize = 1
 # The two fonts are bundled in static/fonts/ (OFL), so the page works offline.
 enableStaticServing = true
 
-# A manuscript notebook. Light: warm paper and ink. Dark: the same notebook at night.
+# Y2K diary decorating: felt-textured sky blue by day, deep navy at night; paper stays paper in both modes.
 # Streamlit follows the system setting, and the app menu can switch it. Colours: coach/theme.py PALETTE.
 [theme]
 font = "Gowun Dodum"
@@ -21,15 +21,15 @@ baseRadius = "small"
 
 [theme.light]
 primaryColor = "#b3261e"
-backgroundColor = "#fbf7ee"
-secondaryBackgroundColor = "#f1eadb"
-textColor = "#1f1b16"
+backgroundColor = "#94c8f5"
+secondaryBackgroundColor = "#bcdcf8"
+textColor = "#0e2340"
 
 [theme.dark]
 primaryColor = "#e8806f"
-backgroundColor = "#26221e"
-secondaryBackgroundColor = "#312c26"
-textColor = "#f1e9d8"
+backgroundColor = "#0f2b52"
+secondaryBackgroundColor = "#0a1f3f"
+textColor = "#f3ecdc"
 
 [[theme.fontFaces]]
 family = "Gowun Batang"

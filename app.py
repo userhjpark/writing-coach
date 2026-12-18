@@ -171,13 +171,14 @@ def save(**fields):
 
 if not state.get("started"):  # the start screen: the pencil says 안녕! and one button opens the page
     st.title("글쓰기 표현 코치")
-    show_greeting()
-    line = start_line(store.entries())
-    if line:
-        st.caption(line)
-    if st.button("오늘의 글 고쳐 보기", key="start_today"):
-        state["started"] = True
-        st.rerun()
+    with st.container(key="window_start"):  # a refined Windows-7-style window
+        show_greeting()
+        line = start_line(store.entries())
+        if line:
+            st.caption(line)
+        if st.button("오늘의 글 고쳐 보기", key="start_today"):
+            state["started"] = True
+            st.rerun()
     st.stop()
 
 st.title("글쓰기 표현 코치")
@@ -554,7 +555,7 @@ thoughts = coach_thoughts(log.entries)
 if thoughts and thoughts[0]["label"] == FIRST_ACTION["ask"] and question and question["action"] == "ask":
     thoughts = thoughts[1:]  # already shown above the question
 if thoughts:
-    with st.container(key="sheet_thoughts"):
+    with st.container(key="window_thoughts"):
         st.subheader("코치의 생각")
         for thought in thoughts:
             st.markdown(f"- **{thought['label']}**: {ui_text(thought['reason'])}")
