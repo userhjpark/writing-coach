@@ -12,6 +12,7 @@ from coach.agent.loop import question_stage, suggestion_stage
 from coach.agent.model import RESET_NOTE
 from coach.dictionary.parse import display_example, examples_for_display
 from coach.drops import MARKERS, clean, drop_word, marked_view, restore_word
+from coach.mascot import show_greeting
 from coach.mascot import waiting as coach_waiting
 from coach.page_counts import count_label, for_page
 from coach.metrics.chat_spelling import apply_answers, find_spelling_candidates, question as spelling_question
@@ -133,6 +134,14 @@ def save(**fields):
     if result["saved"]:
         log.add("save_record", "saved", result["reason"])
 
+
+if not state.get("started"):  # the start screen: the pencil says 안녕! and one button opens the page
+    st.title("글쓰기 표현 코치")
+    show_greeting()
+    if st.button("오늘의 글 고쳐 보기", key="start_today"):
+        state["started"] = True
+        st.rerun()
+    st.stop()
 
 st.title("글쓰기 표현 코치")
 if store.enabled:
