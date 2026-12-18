@@ -1,0 +1,37 @@
+{
+  "run": 2,
+  "date": "2026-12-18",
+  "model": "z-ai/glm-5.3:free",
+  "complete": false,
+  "responses": {
+    "i01": {
+      "raw": "{\"verdict\": \"괜찮음\"}",
+      "verdict": "괜찮음"
+    },
+    "i04": {
+      "raw": "{\"verdict\": \"괜찮음\"}",
+      "verdict": "괜찮음"
+    },
+    "i05": {
+      "raw": "{\"verdict\": \"괜찮음\"}",
+      "verdict": "괜찮음"
+    },
+    "i06": {
+      "raw": "{\"verdict\": \"괜찮음\"}",
+      "verdict": "괜찮음"
+    },
+    "i11": {
+      "raw": "{\"verdict\": \"괜찮음\"}",
+      "verdict": "괜찮음"
+    },
+    "i12": {
+      "raw": "{\"verdict\": \"괜찮음\"}",
+      "verdict": "괜찮음"
+    },
+    "i16": {
+      "raw": "{\"verdict\": \"괜찮음\"}",
+      "verdict": "괜찮음"
+    }
+  },
+  "failures": []
+}
