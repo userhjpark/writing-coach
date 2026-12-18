@@ -130,6 +130,6 @@ Added on 12/17, before any R5 survey was sent and before any R5 result existed. 
 ## 공통 규칙
 
 - 구현 전에 테스트를 먼저 쓴다.
-- 모델은 OpenRouter의 무료 모델(ID가 `:free`로 끝남)만 쓴다. 테스트는 API를 부르지 않는다.
+- 모델은 허용 목록(R3 판정 모델 `z-ai/glm-5.3:free`와 코치 모델)만 쓴다. (Changed 12/18: this was "free models only"; see CLAUDE.md and PLAN.md.) 테스트는 API를 부르지 않는다.
 - 개인 글과 API 키는 커밋하지 않는다.
 - 합격선과 (제안) 항목은 결과를 보기 전에 확정하고, 이후 바꾸면 이유를 작업 일지에 남긴다.

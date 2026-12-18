@@ -35,6 +35,7 @@
 ## 기술
 - Python, 5주차 도구 호출 구조(`03_assistant.py` 방식)
 - OpenRouter 키는 `.env`에 두고 Git에서 제외
+  - Changed 12/18: I bought $10 of OpenRouter credits, so the free-model limit is now 1000 requests per UTC day (it was 50). Reason: the free models kept failing during real use and testing, with HTTP 429s, timeouts, and malformed replies. The coach will move to a cheap paid model (chosen by me; not chosen yet, so the coach is still the free model). The R3 judge stays `z-ai/glm-5.3:free` for all three runs so the runs match. `model.py` now has an allowlist (the judge plus the coach model) instead of "free only", and a local safety cap of 300 calls per UTC day (it was 50).
 - 형태소 분석: kiwipiepy
 - 사전: 국립국어원 우리말샘 오픈 API
 - 결과는 간단한 웹페이지
@@ -50,7 +51,7 @@
 - 12/13~12/17: final period (unchanged). I wrote final drafts on 4 of 5 days (12/13, 12/15, 12/16, 12/17), with the same 4 categories as the 4 baseline entries (experience, opinion, emotion, description). Exams (12/14~12/17) meant the coach app was barely used. This is a limitation for R4/R5: the final drafts do not reflect a week of coached practice. Report it in the README.
 - 12/17 evening: prepare the R3 30 items and commit my judgments, then R3 run 1 (30 calls)
 - 12/18 (done): R3 run 1; R3 run 2 started but only 7 of 30 answered (HTTP 429); R2 scored (PASS); R4 measured (FAIL); R5 original tallied (4 of 5 friends, PASS); user-testing fixes
-- The free-model limit is 50 calls per UTC day (OpenRouter), and the call counter now counts UTC days. A UTC day runs from 09:00 KST to 08:59 KST the next day, so "12/19" below means 09:00 KST on 12/19 onward and "12/20" means 09:00 KST on 12/20 onward
+- The free-model limit was 50 calls per UTC day (OpenRouter) and is 1000 since the 12/18 credit purchase; the local call counter counts UTC days and caps at 300. A UTC day runs from 09:00 KST to 08:59 KST the next day, so "12/19" below means 09:00 KST on 12/19 onward and "12/20" means 09:00 KST on 12/20 onward
 - 12/19 (from 09:00 KST): R3 run 2, resumed, 23 calls; R1 sample runs with the rest (about 27 calls); R5-추가 survey sent out; README draft; video
 - 12/20: R3 run 3 (30 calls) as soon as the quota resets at 09:00 KST; R1 remainder (about 20 calls); final README numbers; submit by 23:59
 - Feature freeze from 12/18 evening: only bug fixes. The rest is runs (R3, R1, R5-추가), README, and video

@@ -1,4 +1,4 @@
-"""OpenRouter requests, limited to free models and to the free quota."""
+"""OpenRouter requests: only allowlisted models, and a local daily safety cap."""
 import json
 import time
 from datetime import datetime, timezone
@@ -8,14 +8,22 @@ import requests
 
 URL = "https://openrouter.ai/api/v1/chat/completions"
 SESSION_LIMIT = 10
-DAILY_LIMIT = 50
+DAILY_LIMIT = 300  # a local safety cap (OpenRouter's own limit is 1000 free-model calls a UTC day)
 CLICK_LIMIT = 3  # one button press, retries included
 SPACING = 3.0
 
 
 # OpenRouter counts the free-model daily limit per UTC day ("allowed per UTC day" in its docs),
 # so the call counter does too. In Korea that day starts at 09:00.
-RESET_NOTE = "무료 호출 한도는 UTC 하루 단위예요. 한국 시간 오전 09:00(UTC 00:00)에 다시 채워져요."
+RESET_NOTE = ("OpenRouter 무료 모델 한도(하루 1000회)는 UTC 하루 단위예요. "
+              "한국 시간 오전 09:00(UTC 00:00)에 다시 채워져요.")
+
+# The only models this project may call: the free R3 judge, and the coach. The judge is from a
+# different company than the coach. Changing either is a decision, so it is changed here only.
+JUDGE_MODEL = "z-ai/glm-5.3:free"
+COACH_MODELS = ("nvidia/nemotron-3-ultra-550b-a55b:free",)  # to be replaced by the paid coach model
+REAL_ALLOWED = frozenset({JUDGE_MODEL, *COACH_MODELS})
+ALLOWED_MODELS = REAL_ALLOWED  # looked up at call time, so tests can add made-up ids
 
 
 def utc_today() -> str:
@@ -37,8 +45,8 @@ class LimitError(ModelError):
 class ModelClient:
     def __init__(self, key: str, model: str, usage_path: Path | None = None, post=requests.post,
                  sleep=time.sleep, clock=time.monotonic, session_limit: int = SESSION_LIMIT):
-        if not model.endswith(":free"):
-            raise ValueError(f"Only free models are allowed (id ending in ':free'), not '{model}'.")
+        if model not in ALLOWED_MODELS:
+            raise ValueError(f"'{model}' is not on the model allowlist ({', '.join(sorted(ALLOWED_MODELS))}).")
         self._key = key
         self.model = model
         self._usage_path = usage_path

@@ -133,6 +133,8 @@ writing-coach/
 - **(제안)** 재시도는 요청당 1번까지. 연결 실패, 429, 5xx만 다시 부르고 그 밖의 오류는 바로 멈춘다. 도구 호출 반복은 최대 3라운드다.
 - **(제안)** 요청 간격은 3초 이상으로 하고, 하루 호출 수를 `records/usage.json`에 적어 50번이 되면 요청하지 않는다.
 
+**Changed 12/18 (credits bought):** the rules above ("free models only", "50 calls a day") are replaced. Reason: the free models kept failing in real use and testing (HTTP 429s, timeouts, malformed replies), so I bought $10 of OpenRouter credits. That raises the free-model limit to 1000 requests per UTC day. (1) `model.py` keeps a local safety cap, now 300 calls per UTC day instead of 50. (2) The ":free only" check is an allowlist: the free R3 judge `z-ai/glm-5.3:free` plus the coach model, and nothing else is accepted before a request. (3) The R3 judge stays on the free GLM model for all three runs, so the runs are comparable; the judge and the coach must be from different companies. (4) The coach moves to a cheap paid model that supports tool calling and handles Korean; the choice is mine and is recorded in the worklog when made. (5) "One complete R3 run per UTC day" still holds and now counts the day a run was finished.
+
 ### 할 일: 모델 데이터 정책 확인
 
 내 글이 모델 제공 회사로 전송된다. 모델을 정할 때, **실제 내 글을 보내기 전에** 확인한다.

@@ -22,7 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from coach.agent.model import LimitError, ModelClient, ModelError, utc_today  # noqa: E402
+from coach.agent.model import JUDGE_MODEL, LimitError, ModelClient, ModelError, utc_today  # noqa: E402
 
 ITEMS = ROOT / "data" / "eval" / "r3_items.json"
 MINE = ROOT / "data" / "eval" / "r3_mine.json"
@@ -32,7 +32,7 @@ USAGE = ROOT / "records" / "usage.json"
 # Z.ai (GLM): a different company from the agent (NVIDIA) and from Google. One model for all
 # three runs. Google's free models (gemma-4-31b, gemma-4-26b) kept returning HTTP 429, and the
 # first fallback meta/muse-ember-1.1:free does not exist (HTTP 404).
-MODELS = ("z-ai/glm-5.3:free",)
+MODELS = (JUDGE_MODEL,)
 LABELS = ("괜찮음", "과함")
 RUN_COUNT = 3
 CALLS_PER_RUN = 30
@@ -139,7 +139,7 @@ def run_judge(items_doc, mine, runs_dir: Path, make_client, today: date | None =
         if not existing["complete"]:
             run = existing
             break
-        if existing["date"] == today:
+        if existing.get("completed", existing["date"]) == today:  # the day it was finished
             sys.exit(f"Run {number} was finished today. Only one run a day; try again tomorrow.")
         earlier_model = earlier_model or existing["model"]
     if run is None:
@@ -184,6 +184,8 @@ def run_judge(items_doc, mine, runs_dir: Path, make_client, today: date | None =
                 break
         _write(path, run)
     run["complete"] = len(run["responses"]) == len(items)
+    if run["complete"]:
+        run.setdefault("completed", today)  # one complete run per UTC day counts the day it finished
     _write(path, run)
     show(f"Run {run['run']}: {len(run['responses'])}/{len(items)} answered"
          + ("" if run["complete"] else ". Run the script again later for the missing ones."))
