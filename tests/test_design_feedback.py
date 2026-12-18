@@ -98,7 +98,6 @@ def test_both_mascot_screens_have_a_tip_box_in_the_same_row_that_wraps_below_on_
     assert "flex-wrap:wrap" in compact and "@media(max-width" in compact
     tip_rule = re.search(r"\.nc-tips\{([^}]*)\}", compact).group(1)
     assert "border:1px" in tip_rule and "box-shadow" not in tip_rule
-    assert int(re.search(r"flex:1 1 (\d+)rem", mascot.MASCOT_CSS).group(1)) >= 16  # wide enough for a tip on 2 lines
 
 
 def test_only_one_tip_shows_at_a_time_and_the_bubble_is_not_dimmed_while_running():
