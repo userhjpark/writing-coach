@@ -1,6 +1,6 @@
 """Are the changed sentences natural? Code finds the changes and the expressions used."""
 from coach.agent import prompts
-from coach.agent.guard import check_message, check_question
+from coach.agent.guard import check_example, check_message, check_part, check_question
 from coach.agent.loop import new_click, parse_calls
 from coach.agent.model import ModelError
 from coach.metrics.changes import changed_sentences
@@ -15,11 +15,23 @@ SCHEMA = {"type": "function", "function": {
             "natural": {"type": "boolean"},
             "reason": {"type": "string"},
             "question": {"type": "string", "description": "어색할 때, 다시 생각하게 하는 질문 하나"},
+            "part": {"type": "string", "description": "어색할 때, 걸리는 부분을 고친 문장에서 그대로 옮긴 세 어절 이하"},
+            "example": {"type": "string", "description": "어색할 때, 같은 문제를 보여 주는 전혀 다른 주제의 짧은 문장 하나"},
         }, "required": ["number", "natural", "reason"]}},
     }, "required": ["results"]},
 }}
 FALLBACK_QUESTION = "소리 내어 읽었을 때 어느 부분이 걸리나요?"
 UNCHANGED = "아직 고친 곳이 없어요."
+TEACHING = (
+    "어색한 문장(natural=false)에는 다음을 채운다.\n"
+    "- part: 걸리는 부분. 고친 문장에서 세 어절 이하를 한 글자도 바꾸지 말고 그대로 옮긴다.\n"
+    "- reason: 무엇이 왜 어색한지 쉬운 말로 설명한다 (예: 주어와 끝맺음이 맞지 않는다). "
+    "고친 문장이나 대신 쓴 말은 쓰지 않는다. 예시는 reason이 아니라 example에만 쓴다.\n"
+    "- example: 같은 문제가 보이는 짧은 문장 하나(한 문장, 60자 이내). 글쓴이의 낱말을 하나도 쓰지 않는 "
+    "전혀 다른 주제로 쓴다. 글쓴이의 문장을 고쳐 쓴 것이면 안 된다. "
+    "이 항목에 한해 '예시 문장도 만들지 않는다'는 규칙의 예외다.\n"
+    "자연스러운 문장은 part와 example을 비운다."
+)
 ONLY_DELETED = "지운 곳만 있어서 판정할 문장이 없어요."
 
 
@@ -50,7 +62,8 @@ def expression_used(revised: str, entry: dict) -> bool:
 
 
 def _not_judged(item: dict) -> dict:
-    return {**item, "natural": None, "reason": "이 문장은 판정을 받지 못했어요.", "question": ""}
+    return {**item, "natural": None, "reason": "이 문장은 판정을 받지 못했어요.", "question": "",
+            "part": "", "example": ""}
 
 
 def _checked(item: dict, answer: dict, written: str, allowed: tuple, log) -> dict:
@@ -67,9 +80,27 @@ def _checked(item: dict, answer: dict, written: str, allowed: tuple, log) -> dic
         question = str(answer.get("question") or "").strip()
         if check_question(question, written):
             question = FALLBACK_QUESTION
+    part = example = ""
+    if not answer["natural"]:
+        part, example = _teaching(item, answer, written, allowed, log)
     log.add("judge_sentence", "natural" if answer["natural"] else "awkward", reason,
             used=item["used"])
-    return {**item, "natural": answer["natural"], "reason": reason, "question": question}
+    return {**item, "natural": answer["natural"], "reason": reason, "question": question,
+            "part": part, "example": example}
+
+
+def _teaching(item: dict, answer: dict, written: str, allowed: tuple, log) -> tuple:
+    """The part and the example, each dropped alone if the guard rejects it: the reason stays."""
+    part = str(answer.get("part") or "").strip()
+    example = str(answer.get("example") or "").strip()
+    problem = check_part(part, item["sentence"]) if part else None
+    if part and problem:
+        log.add("judge_sentence", "part dropped", problem)
+        part = ""
+    problem = check_example(example, written, allowed)
+    if example and problem:
+        log.add("judge_sentence", "example dropped", problem)
+    return part, "" if problem else example
 
 
 def judge_revision(model, draft: str, revised: str, suggestions: list, log) -> dict:
@@ -95,7 +126,7 @@ def judge_revision(model, draft: str, revised: str, suggestions: list, log) -> d
     messages = [
         {"role": "system", "content": prompts.RULES +
          "\n지금 할 일: 번호가 붙은 고친 문장이 각각 자연스러운지 판정한다. "
-         "report_judgements를 한 번 호출해 모든 번호에 답한다."},
+         "report_judgements를 한 번 호출해 모든 번호에 답한다.\n" + TEACHING},
         {"role": "user", "content": prompts.wrap("changed", listing)},
     ]
     new_click(model)

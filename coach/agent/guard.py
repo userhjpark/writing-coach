@@ -65,3 +65,41 @@ def check_question(question: str, draft: str) -> str | None:
     if len(question) > MAX_LENGTH:
         return "The question is too long."
     return check_message(question, draft)
+
+
+MAX_PART_WORDS = 3
+MAX_EXAMPLE_LENGTH = 60
+COMMON_STEMS = {"하", "있", "되", "않", "없", "이", "같"}  # too common to count as "reusing a word"
+
+
+def check_part(part: str, sentence: str) -> str | None:
+    """The quoted part must be a few of the user's own words, exactly as they are in the sentence."""
+    part = part.strip()
+    if not part:
+        return "No part was given."
+    if len(part.split()) > MAX_PART_WORDS:
+        return "The part is longer than three words."
+    if _normalized(part) not in _normalized(sentence):
+        return "The part is not in the sentence."
+    return None
+
+
+def check_example(example: str, written: str, allowed=()) -> str | None:
+    """One short sentence on another topic: none of the user's content words, no offers.
+
+    `written` is everything the user wrote; `allowed` holds the suggested expressions, which
+    the example must not use either. A heuristic, like the rest of this module.
+    """
+    example = example.strip()
+    if not example:
+        return "No example was given."
+    if len(example) > MAX_EXAMPLE_LENGTH:
+        return "The example is too long."
+    if "?" in example or len(_sentences(example)) != 1:
+        return "The example must be one statement."
+    if OFFERS.search(example) or QUOTED.search(example):
+        return "The example offers wording or quotes."
+    mine = _words(written) | set().union(*(_words(name) for name in allowed))
+    if (_words(example) - COMMON_STEMS) & (mine - COMMON_STEMS):
+        return "The example reuses a word of the user's writing or a suggested expression."
+    return None

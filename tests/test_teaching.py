@@ -56,7 +56,7 @@ def test_the_instructions_ask_for_plain_korean_and_an_unrelated_topic():
     model = FakeModel(awkward())
     second(model)
     system = model.requests[0]["messages"][0]["content"]
-    assert "쉬운 말" in system and "다른 주제" in system and "내 글의 낱말" in system
+    assert "쉬운 말" in system and "다른 주제" in system and "글쓴이의 낱말" in system
 
 
 @pytest.mark.parametrize("example", [

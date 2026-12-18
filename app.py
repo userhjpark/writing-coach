@@ -18,6 +18,7 @@ from coach.metrics.hints import asides, long_sentences
 from coach.metrics.laughter import LaughterRule
 from coach.metrics.overused import find_overused
 from coach.services import build_services
+from coach.thoughts import coach_thoughts
 from coach.tools.judge_sentence import judge_revision
 from coach.tools.pick_prompt import pick_prompt
 
@@ -349,13 +350,23 @@ if judgement:
                     st.success("자연스러워요.")
                 elif item["natural"] is False:
                     st.warning("조금 어색해요. 다시 써 볼까요?")
+                if item["part"]:
+                    st.markdown(f"**걸리는 부분:** “{item['part']}”")
                 st.text(item["reason"])
+                if item["example"]:
+                    st.markdown("**다른 주제로 보는 예**")
+                    st.text(item["example"])
                 if item["question"]:
                     st.info(item["question"])
                 st.caption("쓴 표현: " + (", ".join(item["used"]) or "없음"))
 
 if services.model and hasattr(services.model, "remaining_today"):
     st.caption(f"오늘 남은 모델 호출: {services.model.remaining_today()}번")
+thoughts = coach_thoughts(log.entries)
+if thoughts:
+    st.subheader("코치의 생각")
+    for thought in thoughts:
+        st.markdown(f"- **{thought['label']}**: {thought['reason']}")
 with st.expander("코치의 판단 기록"):
     for entry in reversed(log.entries):
         st.text(f"{entry['step']} · {entry['decision']}: {entry['reason']}")
