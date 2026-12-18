@@ -16,6 +16,7 @@ from coach.insertion import droppable_words, replace_predicate
 from coach.loanwords import add_loanwords
 from coach.mascot import show_greeting
 from coach.mascot import waiting as coach_waiting
+from coach.situation import OVER, order_options
 from coach.page_counts import count_label, for_page
 from coach.metrics.chat_spelling import apply_answers, find_spelling_candidates, question as spelling_question
 from coach.metrics.counts import compare_counts
@@ -296,8 +297,10 @@ if suggested:
             if not slang:
                 for drop in hints:
                     st.caption(hint_text(drop["word"]))
-            for entry in options:
+            for entry, too_high in order_options(options, state.get("level")):
                 st.markdown(f"### {entry['headword']} :gray[· {entry['level']}]")
+                if too_high:
+                    st.caption(OVER)
                 st.text(f"뜻: {entry['definition']}")
                 for example in examples_for_display(entry["examples"])[:2]:
                     st.text(f"예문: {display_example(example)}")
