@@ -1,7 +1,7 @@
 # 프로젝트 요약
 
 과목: 비즈니스에이전트설계 Project 2
-최종 제출: 12/19 23:59 (당초 12/20 23:59, 이제 12/19에 끝내는 일정으로 계획) (10~20분 영상 + 공개 GitHub 저장소, README 1,500단어 이하)
+최종 제출: 12/20 23:59 (실제 마감. 12/19에 끝내는 일정은 쓰지 않는다) (10~20분 영상 + 공개 GitHub 저장소, README 1,500단어 이하)
 주제: 생각을 깊게 하는 글쓰기 표현 코치 에이전트 (Project 1과 별개인 새 프로젝트)
 대상: 하고 싶은 말을 글과 말로 잘 표현하지 못해 답답한 20대 (검증은 나와 친구들)
 
@@ -49,8 +49,10 @@
 - 12/12: 휴식
 - 12/13~12/17: final period (unchanged). I wrote final drafts on 4 of 5 days (12/13, 12/15, 12/16, 12/17), with the same 4 categories as the 4 baseline entries (experience, opinion, emotion, description). Exams (12/14~12/17) meant the coach app was barely used. This is a limitation for R4/R5: the final drafts do not reflect a week of coached practice. Report it in the README.
 - 12/17 evening: prepare the R3 30 items and commit my judgments, then R3 run 1 (30 calls)
-- 12/18: R3 run 2 (30 calls), R2 measurement (publish the answer key after scoring), R4 calculation, R5 survey sent out, R1 coach runs (on the 20 sample texts, to collect enough expressions)
-- 12/19: R3 run 3 (30 calls), R1 check, R5 tally, README, video, submit by 23:59
+- 12/18 (done): R3 run 1; R3 run 2 started but only 7 of 30 answered (HTTP 429); R2 scored (PASS); R4 measured (FAIL); R5 original tallied (4 of 5 friends, PASS); user-testing fixes
+- The free-model limit is 50 calls per UTC day (OpenRouter), and the call counter now counts UTC days. A UTC day runs from 09:00 KST to 08:59 KST the next day, so "12/19" below means 09:00 KST on 12/19 onward and "12/20" means 09:00 KST on 12/20 onward
+- 12/19 (from 09:00 KST): R3 run 2, resumed, 23 calls; R1 sample runs with the rest (about 27 calls); R5-추가 survey sent out; README draft; video
+- 12/20: R3 run 3 (30 calls) as soon as the quota resets at 09:00 KST; R1 remainder (about 20 calls); final README numbers; submit by 23:59
 - Fallback (shifting the final period) is not used. Web design fits in around these steps.
 
 작업 계획 문서: https://claude.ai/artifact/QseRD5k7auFkH2a49ffX9B

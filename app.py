@@ -9,6 +9,7 @@ import streamlit as st
 
 from coach.agent.levels import hint_text, is_slang
 from coach.agent.loop import question_stage, suggestion_stage
+from coach.agent.model import RESET_NOTE
 from coach.dictionary.parse import display_example, examples_for_display
 from coach.drops import MARKERS, clean, drop_word, marked_view, restore_word
 from coach.mascot import waiting as coach_waiting
@@ -378,7 +379,7 @@ if judgement:
                 st.caption("쓴 표현: " + (", ".join(item["used"]) or "없음"))
 
 if services.model and hasattr(services.model, "remaining_today"):
-    st.caption(f"오늘 남은 모델 호출: {services.model.remaining_today()}번")
+    st.caption(f"오늘 남은 모델 호출: {services.model.remaining_today()}번 · " + RESET_NOTE)
 thoughts = coach_thoughts(log.entries)
 if thoughts:
     st.subheader("코치의 생각")

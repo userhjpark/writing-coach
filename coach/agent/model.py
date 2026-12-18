@@ -1,7 +1,7 @@
 """OpenRouter requests, limited to free models and to the free quota."""
 import json
 import time
-from datetime import date
+from datetime import datetime, timezone
 from pathlib import Path
 
 import requests
@@ -11,6 +11,15 @@ SESSION_LIMIT = 10
 DAILY_LIMIT = 50
 CLICK_LIMIT = 3  # one button press, retries included
 SPACING = 3.0
+
+
+# OpenRouter counts the free-model daily limit per UTC day ("allowed per UTC day" in its docs),
+# so the call counter does too. In Korea that day starts at 09:00.
+RESET_NOTE = "무료 호출 한도는 UTC 하루 단위예요. 한국 시간 오전 09:00(UTC 00:00)에 다시 채워져요."
+
+
+def utc_today() -> str:
+    return datetime.now(timezone.utc).date().isoformat()
 
 
 class ModelError(RuntimeError):
@@ -53,7 +62,7 @@ class ModelClient:
         return self._memory_usage
 
     def remaining_today(self) -> int:
-        return max(0, DAILY_LIMIT - self._usage().get(date.today().isoformat(), 0))
+        return max(0, DAILY_LIMIT - self._usage().get(utc_today(), 0))
 
     def _count(self):
         """Count before sending: failed requests use up the quota too."""
@@ -67,7 +76,7 @@ class ModelClient:
         if self._click_calls is not None:
             self._click_calls += 1
         usage = self._usage()
-        today = date.today().isoformat()
+        today = utc_today()
         usage[today] = usage.get(today, 0) + 1
         if self._usage_path:
             self._usage_path.parent.mkdir(parents=True, exist_ok=True)

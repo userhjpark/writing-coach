@@ -22,7 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from coach.agent.model import LimitError, ModelClient, ModelError  # noqa: E402
+from coach.agent.model import LimitError, ModelClient, ModelError, utc_today  # noqa: E402
 
 ITEMS = ROOT / "data" / "eval" / "r3_items.json"
 MINE = ROOT / "data" / "eval" / "r3_mine.json"
@@ -124,7 +124,7 @@ def run_judge(items_doc, mine, runs_dir: Path, make_client, today: date | None =
         sys.exit("r3_mine.json is not complete. Finish judging first.")
     if not is_committed():
         sys.exit("data/eval/r3_mine.json is not committed (or has changes). Commit it first, then run the judge.")
-    today = (today or date.today()).isoformat()
+    today = today.isoformat() if today else utc_today()
     levels_text = levels_text if levels_text is not None else LEVELS.read_text(encoding="utf-8")
 
     # Pick the run: resume the first unfinished one, else start the next, one complete run a day.
