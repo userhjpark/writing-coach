@@ -12,6 +12,7 @@ from coach.agent.model import RESET_NOTE
 from coach.dictionary.parse import display_example, examples_for_display
 from coach.drops import MARKERS, clean, drop_word, marked_view, restore_word
 from coach.highlight import highlight
+from coach.insertion import droppable_words, replace_predicate
 from coach.mascot import show_greeting
 from coach.mascot import waiting as coach_waiting
 from coach.page_counts import count_label, for_page
@@ -52,23 +53,24 @@ store, log = services.store, services.log
 
 
 def toggle_insert(key, phrase, headword):
-    """Swap my phrase for [headword] in the rewrite box, or put my words back.
+    """Swap the predicate of my phrase for [headword] in the rewrite box, or put my words back.
 
-    Only the dictionary form goes in: no conjugation, no sentence.
+    Only the dictionary form goes in: no conjugation, no sentence. The object and adverbs stay;
+    only an overused intensifier is dropped.
     """
     text = state.get("revised_input", state["draft"])
-    inserted = state.setdefault("inserted", {})  # phrase -> (toggle key, "[headword]")
+    inserted = state.setdefault("inserted", {})  # phrase -> (toggle key, "[headword]", what stands there)
     current = inserted.pop(phrase, None)
     if current:
-        other, token = current
-        text = text.replace(token, phrase, 1)
+        other, _, standing = current
+        text = text.replace(standing, phrase, 1)
         if other != key:
             state[other] = False
     if state[key]:
         if phrase in text:
-            token = f"[{headword}]"
-            text = text.replace(phrase, token, 1)
-            inserted[phrase] = (key, token)
+            standing, token = replace_predicate(phrase, headword, droppable_words(state["findings"]))
+            text = text.replace(phrase, standing, 1)
+            inserted[phrase] = (key, token, standing)
         else:
             state[key] = False
             st.toast("고쳐 쓴 글에서 그 구절을 찾지 못했어요.")
@@ -77,9 +79,9 @@ def toggle_insert(key, phrase, headword):
 
 def remove_inserted():
     """Before new suggestions replace the toggles, put my own words back."""
-    for phrase, (key, token) in state.pop("inserted", {}).items():
+    for phrase, (key, token, standing) in state.pop("inserted", {}).items():
         if "revised_input" in state:
-            state["revised_input"] = state["revised_input"].replace(token, phrase, 1)
+            state["revised_input"] = state["revised_input"].replace(standing, phrase, 1)
     for key in [k for k in state if str(k).startswith("insert_")]:
         del state[key]
 
@@ -313,7 +315,7 @@ if state.get("draft") and (suggested or dropping or state.get("box_opened")):
     # A text box cannot highlight, so show underneath it the inserted words and the spots
     # where I left something out. The markers for left-out words are invisible characters.
     revised, spots = marked_view(edited)
-    marks = [[at, at + len(token)] for _, token in state.get("inserted", {}).values()
+    marks = [[at, at + len(token)] for _, token, _ in state.get("inserted", {}).values()
              if (at := revised.find(token)) >= 0] + spots
     if marks:
         st.html(highlight(revised, [{"type": "slang", "positions": sorted(marks)}]))
