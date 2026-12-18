@@ -86,6 +86,9 @@ if entries:
 
 list_editor("배운 표현", memory.learned(), memory.remove_learned, memory.add_learned, "learned",
             "고쳐 쓴 글에 쓰고 자연스럽다고 판정받은 표현이 자동으로 들어와요. 직접 넣거나 뺄 수 있어요.")
+list_editor("내가 더한 외래어", memory.loanwords(), memory.remove_loanword, memory.add_loanword,
+            "loanwords", "코치가 기본으로 아는 외래어(디깅, 딥하게 등) 말고, 내가 더 찾고 싶은 외래어를 넣어요. "
+            "글에 있으면 '외래어'로 표시하고 우리말 표현을 제안해요.")
 list_editor("쓰기 싫은 표현", memory.dont_want(), memory.remove_dont_want, memory.add_dont_want,
             "dont_want", "여기 있는 표현은 코치가 제안하지 않아요. 사전에 적힌 형태로 써도 되고, "
             "( )와 [ ]도 쓸 수 있어요.")

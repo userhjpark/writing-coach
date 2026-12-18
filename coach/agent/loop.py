@@ -103,6 +103,19 @@ def _found_line(findings: dict) -> str:
         f"{i['expression']}({i['count']}번)" for i in items)
 
 
+def _loanword_note(target: dict, by_word: dict) -> str:
+    """For a loanword (디깅): look for the same meaning in Korean, 다듬은 말 first when the list has one."""
+    if target.get("kind") != "loanword":
+        return ""
+    item = by_word.get(target["word"], {})
+    note = " → 외래어. 같은 뜻의 우리말을 검색"
+    if item.get("means"):
+        note += f" (예: {item['means']})"
+    if item.get("refined"):
+        note += f". 국립국어원 다듬은 말이 있으면 먼저 검색: {', '.join(item['refined'])}"
+    return note
+
+
 def question_stage(model, draft: str, findings: dict, log) -> dict:
     """The coach always asks one deepening question; the model cannot skip it or pass.
 
@@ -155,7 +168,8 @@ def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str,
     expressions = [i["expression"] for i in findings["items"]]
     targets = target_phrases(draft, findings)
     hints = drop_options([], draft, findings)
-    has_slang = any(is_slang(t["word"]) for t in targets)
+    has_slang = any(is_slang(t["word"]) or t.get("kind") == "loanword" for t in targets)
+    by_word = {i["expression"]: i for i in findings["items"]}
 
     def levels_for(entry):
         return usable_levels(entry, has_slang)
@@ -174,7 +188,7 @@ def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str,
             prompts.wrap("phrases", "\n".join(
                 f"- {t['phrase']} ({t['word']})" + (
                     f" → 유행어의 뜻을 나타내는 말을 검색 (예: {SLANG_MEANINGS[t['word']]})"
-                    if t["word"] in SLANG_MEANINGS else "")
+                    if t["word"] in SLANG_MEANINGS else "") + _loanword_note(t, by_word)
                 for t in targets) or "없음"),
         ])},
     ]

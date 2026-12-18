@@ -1,0 +1,17 @@
+{
+  "_description": "외래어 (loanwords) that are worth a Korean word, as its own category: not slang, not part of R2 or R4 (data/slang.json is untouched). 'match' is the spelling looked for at the start of a word (딥하 also finds 딥하게, 딥한). 'means' is a search hint for the model (a meaning to look up in 우리말샘), never shown to the user. 'refined' lists 국립국어원 다듬은 말 to search first, when there is one I am sure of; it is empty until I add one. The meaning and examples shown always come from 우리말샘.",
+  "words": [
+    {"word": "디깅", "match": "디깅", "means": "깊이 파고들다", "refined": []},
+    {"word": "딥하게", "match": "딥하", "means": "깊다, 깊이 있다", "refined": []},
+    {"word": "인사이트", "match": "인사이트", "means": "통찰, 안목", "refined": []},
+    {"word": "레퍼런스", "match": "레퍼런스", "means": "참고, 참조", "refined": []},
+    {"word": "퀄리티", "match": "퀄리티", "means": "품질, 수준", "refined": []},
+    {"word": "루틴", "match": "루틴", "means": "일과, 습관", "refined": []},
+    {"word": "멘탈", "match": "멘탈", "means": "정신, 마음가짐", "refined": []},
+    {"word": "텐션", "match": "텐션", "means": "긴장, 기세", "refined": []},
+    {"word": "힐링", "match": "힐링", "means": "치유, 위로", "refined": []},
+    {"word": "리프레시", "match": "리프레시", "means": "기분 전환", "refined": []},
+    {"word": "뉘앙스", "match": "뉘앙스", "means": "어감, 느낌", "refined": []},
+    {"word": "어필", "match": "어필", "means": "호소하다, 알리다", "refined": []}
+  ]
+}

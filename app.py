@@ -13,6 +13,7 @@ from coach.dictionary.parse import display_example, examples_for_display
 from coach.drops import MARKERS, clean, drop_word, marked_view, restore_word
 from coach.highlight import edit_view, highlight
 from coach.insertion import droppable_words, replace_predicate
+from coach.loanwords import add_loanwords
 from coach.mascot import show_greeting
 from coach.mascot import waiting as coach_waiting
 from coach.page_counts import count_label, for_page
@@ -101,20 +102,27 @@ def toggle_drop(word):
     state["box_opened"] = True  # and it stays on the page, so my words are still there
 
 
+def with_loanwords(findings, text):
+    """The findings plus the 외래어 found in the text (my own list included); R2/R4 never see them."""
+    return add_loanwords(findings, text, services.memory.loanwords())
+
+
 def counts_after(revised, period):
     """The same detection on the rewrite, with the chat spellings I said yes to."""
     found = find_overused(revised, period)
     yes = {c["written"] for c in state.get("spell_candidates", [])
            if state.get("spelling_answers", {}).get(str(c["start"])) == "yes"}
     candidates = [c for c in find_spelling_candidates(revised) if c["written"] in yes]
-    return for_page(apply_answers(found, candidates, {str(c["start"]): "yes" for c in candidates}))
+    return with_loanwords(for_page(apply_answers(found, candidates, {str(c["start"]): "yes" for c in candidates})),
+                          revised)
 
 
 def answer_spelling(start, answer):
     """My yes/no about a chat spelling. Only the findings change, never my text."""
     state["spelling_answers"][str(start)] = answer
-    state["findings"] = for_page(apply_answers(state["base_findings"], state["spell_candidates"],
-                                               state["spelling_answers"]))
+    state["findings"] = with_loanwords(
+        for_page(apply_answers(state["base_findings"], state["spell_candidates"],
+                               state["spelling_answers"])), state["draft"])
 
 
 def save(**fields):
@@ -182,8 +190,9 @@ if action_button("코치에게 보내기", "send", draft):
         state["base_findings"] = find_overused(draft, period)
         state["spell_candidates"] = find_spelling_candidates(draft)
         state.setdefault("spelling_answers", {})
-        state["findings"] = for_page(apply_answers(state["base_findings"], state["spell_candidates"],
-                                                   state["spelling_answers"]))
+        state["findings"] = with_loanwords(
+            for_page(apply_answers(state["base_findings"], state["spell_candidates"],
+                                   state["spelling_answers"])), draft)
         waiting = [c for c in state["spell_candidates"] if str(c["start"]) not in state["spelling_answers"]]
         if waiting:  # ask first; the model is not called until I answer
             state.pop("question", None)
@@ -207,7 +216,7 @@ if state.get("draft"):
     st.markdown(f"어절 수: {findings['eojeol_count']} (kiwipiepy)")
     if findings["items"]:
         for item in findings["items"]:
-            label = "유행어·말버릇" if item["type"] == "slang" else "반복"
+            label = {"slang": "유행어·말버릇", "loanword": "외래어"}.get(item["type"], "반복")
             line = (f"- **{item['expression']}** · {label} · "
                     f"{count_label(item, bool(state.get('period')))}")
             if item["expression"] in MARKERS:

@@ -132,7 +132,9 @@ def check_option(entry: dict, level: str, phrase: str, draft: str, findings: dic
     for word in words:
         if forms & NEAR_SYNONYMS.get(word, set()):
             return "A near-synonym of the same word is not allowed above 일상."
-    if level == "어른스럽게" and not _fits_grown_up(entry, any(map(is_slang, words))):
+    kinds = {i["expression"]: i["type"] for i in eligible["items"]}
+    names_a_thing = any(is_slang(w) or kinds.get(w) == "loanword" for w in words)  # a noun may replace it
+    if level == "어른스럽게" and not _fits_grown_up(entry, names_a_thing):
         return "어른스럽게 needs a verb or adjective (a word ending in 다), or an everyday idiom."
     if level == "멋드러지게" and entry["kind"] not in {"idiom", "proverb"}:
         return "멋드러지게 needs an idiom or proverb."
@@ -161,7 +163,7 @@ def _belongs_to(previous: str) -> bool:
     return base_tag(tokens[-1].tag) == "JKO" or (len(tokens) == 1 and base_tag(tokens[0].tag) == "MAG")
 
 
-def _phrase_around(draft: str, start: int, word: str) -> str:
+def _phrase_around(draft: str, start: int, word: str, loanword: bool = False) -> str:
     """The words in the same sentence that the expression at `start` belongs to."""
     words = []  # (start, end) of each space-separated word in the sentence
     for sentence in re.finditer(r"[^.!?\n,]+", draft):
@@ -178,6 +180,8 @@ def _phrase_around(draft: str, start: int, word: str) -> str:
             tags = {base_tag(t.tag) for t in tokenize(draft[words[last][0] : words[last][1]])}
             if tags & {"VA", "VV", "XSA", "XSV", "VCP"}:
                 break
+    elif loanword:  # the loanword is only a part of a word (디깅, 딥하): it runs on to the next word
+        last = min(index + 1, len(words) - 1)
     elif word in FUNCTION_WORDS and word != "것 같다":
         last = min(index + 1, len(words) - 1)
     else:  # the expression is the predicate or a noun
@@ -201,14 +205,14 @@ def target_phrases(draft: str, findings: dict) -> list:
         word = item["expression"]
         if word in FUNCTION_WORDS or (item["type"] == "repetition" and _is_plain_noun(word)):
             continue
-        rank = 0 if is_slang(word) else 1 if item["type"] == "slang" else 2
+        rank = 0 if is_slang(word) or item["type"] == "loanword" else 1 if item["type"] == "slang" else 2
         start = item["positions"][0][0]
-        ranked.append((rank, start, word))
+        ranked.append((rank, start, word, item["type"] == "loanword"))
     targets = []
-    for _, start, word in sorted(ranked):
-        phrase = _phrase_around(draft, start, word)
+    for _, start, word, loanword in sorted(ranked):
+        phrase = _phrase_around(draft, start, word, loanword)
         if phrase and all(phrase != t["phrase"] for t in targets):
-            targets.append({"word": word, "phrase": phrase})
+            targets.append({"word": word, "phrase": phrase, **({"kind": "loanword"} if loanword else {})})
     return targets[:MAX_TARGETS]
 
 

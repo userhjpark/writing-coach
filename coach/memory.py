@@ -24,7 +24,7 @@ class MemoryStore:
     def __init__(self, path: Path | None = None, enabled: bool = False):
         self._path = Path(path) if path else None
         self.enabled = bool(enabled and path)
-        self._lists = {"dont_want": list(DEFAULT_DONT_WANT), "learned": []}
+        self._lists = {"dont_want": list(DEFAULT_DONT_WANT), "learned": [], "loanwords": []}
         if self.enabled and self._path.exists():
             try:
                 saved = json.loads(self._path.read_text(encoding="utf-8"))
@@ -60,6 +60,15 @@ class MemoryStore:
 
     def learned(self) -> list:
         return list(self._lists["learned"])
+
+    def loanwords(self) -> list:
+        return list(self._lists["loanwords"])
+
+    def add_loanword(self, word: str) -> bool:
+        return self._add("loanwords", word)
+
+    def remove_loanword(self, word: str) -> bool:
+        return self._remove("loanwords", word)
 
     def add_dont_want(self, expression: str) -> bool:
         return self._add("dont_want", expression)

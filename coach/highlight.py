@@ -8,7 +8,7 @@ def highlight(text, items):
     for start, end, kind in spans:
         if start < last:
             continue
-        color = "#ffe08a" if kind == "slang" else "#bfe3ff"
+        color = {"slang": "#ffe08a", "loanword": "#e6d7ff"}.get(kind, "#bfe3ff")
         out.append(html.escape(text[last:start]))
         out.append(f'<mark style="background:{color}">{html.escape(text[start:end])}</mark>')
         last = end
