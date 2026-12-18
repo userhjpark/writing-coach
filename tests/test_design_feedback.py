@@ -34,14 +34,13 @@ def rule(selector):
 # 1. fonts: my writing in Gowun Batang, everything else in Gowun Dodum
 def test_the_theme_font_is_the_buttons_font_and_batang_is_only_for_my_writing():
     assert CONFIG["theme"]["font"] == "Gowun Dodum"
-    assert "Gowun Batang" in rule("textarea") + rule("textarea")  # the draft and rewrite boxes
-    outside = CSS.replace(rule("textarea"), "")
-    assert outside.count("GowunBatang") <= 2  # a variable for my writing and the rules that use it
+    assert "var(--writing)" in rule("textarea")  # the draft and rewrite boxes
+    assert CSS.count("GowunBatang") == 1  # only the variable for my writing
     for sample in (highlight("내 글", []), edit_view("내 글", [], [])):
         assert "Gowun Batang" in sample  # my text shown back to me
     assert "Gowun Batang" not in mascot.mascot_html() + mascot.greeting_html()
     body = rule("html,body") if "html,body" in CSS else rule("[data-testid=\"stApp\"]")
-    assert "Gowun Dodum" in body or "var(--ui)" in body
+    assert "var(--ui)" in body
 
 
 # 2. sheets
@@ -49,7 +48,7 @@ def test_the_ruled_lines_are_fainter_and_each_block_sits_on_a_plain_sheet():
     assert float(re.search(r"stroke-opacity='([\d.]+)'", theme.CSS).group(1)) <= 0.1
     sheet = rule(".st-key-sheet_text")
     assert theme.PALETTE["sheet"] in sheet or "var(--sheet)" in sheet
-    assert re.search(r"border:1px", sheet) and "box-shadow" not in sheet
+    assert re.search(r"border:1px", sheet) and "box-shadow:none" in sheet
     radius = int(re.search(r"border-radius:(\d+)px", sheet).group(1))
     assert 0 < radius <= 6
     for key in ("sheet_question", "sheet_decision", "sheet_thoughts"):

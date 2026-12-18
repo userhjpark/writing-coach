@@ -1,6 +1,10 @@
 [browser]
 gatherUsageStats = false
 
+[client]
+# No Deploy button in the toolbar.
+toolbarMode = "minimal"
+
 [server]
 # No file uploads: writing is typed into the page and kept only in the session.
 maxUploadSize = 1
@@ -10,7 +14,7 @@ enableStaticServing = true
 # A manuscript notebook. Light: warm paper and ink. Dark: the same notebook at night.
 # Streamlit follows the system setting, and the app menu can switch it. Colours: coach/theme.py PALETTE.
 [theme]
-font = "Gowun Batang"
+font = "Gowun Dodum"
 baseFontSize = 17
 showWidgetBorder = true
 baseRadius = "small"

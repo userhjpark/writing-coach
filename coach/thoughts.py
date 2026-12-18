@@ -28,6 +28,12 @@ def _line(entry: dict) -> str | None:
     return None
 
 
+def first_decision(entries: list):
+    """The first thought if it is the choice to ask first, else None (it is shown above the question)."""
+    lines = coach_thoughts(entries)
+    return lines[0] if lines and lines[0]["label"] == FIRST_ACTION["ask"] else None
+
+
 def coach_thoughts(entries: list) -> list:
     """[{'label', 'reason'}] in the order things happened."""
     lines = []

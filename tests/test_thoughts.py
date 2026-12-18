@@ -55,10 +55,10 @@ def test_the_page_shows_the_thoughts_of_the_whole_flow(tmp_path):
             {"number": 1, "natural": True, "reason": "읽기에 걸리는 곳이 없다."}]),
     )
     at = send(start(services))
-    assert "코치의 생각" in [s.value for s in at.subheader]
-    assert "이유가 없다" in texts(at)  # visible without opening the log
+    assert "이유가 없다" in texts(at)  # visible without opening the log, above the question
 
     at.button(key="suggest").click().run()
+    assert "코치의 생각" in [s.value for s in at.subheader]
     assert "관용구를 확인한다" in texts(at) and "뜻이 맞는 것만 골랐다" in texts(at)
 
     at.text_area(key="revised_input").input(DRAFT.replace("진짜 아무것도 하기 싫었다.", "내 친구는 발이 넓다."))

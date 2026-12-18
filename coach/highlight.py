@@ -55,7 +55,7 @@ def highlight(text, items, notes=()):
             out.append(_number(notes[state["next"]][1]))
             state["next"] += 1
     flush(len(text))
-    return f'<div style="white-space:pre-wrap">{"".join(out)}</div>'
+    return f'<div style="white-space:pre-wrap;font-family:\'Gowun Batang\',serif">{"".join(out)}</div>'
 
 
 def edit_view(text, inserted, gaps):
@@ -74,4 +74,4 @@ def edit_view(text, inserted, gaps):
             out.append(f'<mark style="{INSERTED}">{html.escape(text[start:end])}</mark>')
             last = end
     out.append(html.escape(text[last:]))
-    return f'<div style="white-space:pre-wrap">{"".join(out)}</div>'
+    return f'<div style="white-space:pre-wrap;font-family:\'Gowun Batang\',serif">{"".join(out)}</div>'

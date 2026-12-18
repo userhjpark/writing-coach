@@ -33,7 +33,7 @@ from coach.metrics.spacing import spacing_hints
 from coach.services import build_services
 from coach.start_line import start_line
 from coach.theme import apply_theme
-from coach.thoughts import coach_thoughts
+from coach.thoughts import FIRST_ACTION, coach_thoughts, first_decision
 from coach.tools.judge_sentence import judge_revision
 from coach.tools.pick_prompt import pick_prompt
 
@@ -282,8 +282,9 @@ if state.get("draft"):
     numbered = number_phrases(text, [e["replaces"] for e in shown["suggestions"]]
                               + [d["phrase"] for d in shown["drops"]]
                               + [p["replaces"] for p in shown.get("proposals", [])])
-    st.html(highlight(text, findings["items"], notes=[(n["end"], n["label"]) for n in numbered]))
-    st.caption(f"{findings['eojeol_count']}어절")
+    with st.container(key="sheet_text"):
+        st.html(highlight(text, findings["items"], notes=[(n["end"], n["label"]) for n in numbered]))
+        st.caption(f"{findings['eojeol_count']}어절")
     if findings["items"]:
         for item in findings["items"]:
             label = ("외래어" if item["type"] == "loanword" else "반복" if item["type"] != "slang"
@@ -332,7 +333,12 @@ question = state.get("question")
 if state.get("draft") and question and question["action"] == "ask":
     if question["error"]:
         st.error(question["error"])
-    st.info(question["question"])
+    first = first_decision(log.entries)
+    if first:  # the agent's own judgement comes first, in its own sheet
+        with st.container(key="sheet_decision"):
+            st.markdown(f"**{first['label']}**: {ui_text(first['reason'])}")
+    with st.container(key="sheet_question"):
+        st.info(question["question"])
     answer = st.text_area("내 대답", key="answer_input", max_chars=500)
     if action_button("표현 추천 받기", "suggest", answer):
         state.pop("judgement", None)
@@ -543,10 +549,13 @@ if judgement:
 if services.model and hasattr(services.model, "remaining_today"):
     st.caption(f"오늘 남은 모델 호출: {services.model.remaining_today()}번. " + RESET_NOTE)
 thoughts = coach_thoughts(log.entries)
+if thoughts and thoughts[0]["label"] == FIRST_ACTION["ask"] and question and question["action"] == "ask":
+    thoughts = thoughts[1:]  # already shown above the question
 if thoughts:
-    st.subheader("코치의 생각")
-    for thought in thoughts:
-        st.markdown(f"- **{thought['label']}**: {ui_text(thought['reason'])}")
+    with st.container(key="sheet_thoughts"):
+        st.subheader("코치의 생각")
+        for thought in thoughts:
+            st.markdown(f"- **{thought['label']}**: {ui_text(thought['reason'])}")
 with st.expander("코치의 판단 기록"):
     for entry in reversed(log.entries):
         st.text(ui_text(f"{entry['step']} {entry['decision']}: {entry['reason']}"))
