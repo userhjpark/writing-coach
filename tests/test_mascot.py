@@ -95,7 +95,7 @@ def test_it_is_drawn_in_a_tall_enough_frame_and_taken_away_when_the_work_is_done
     monkeypatch.setattr(mascot, "st", fake_streamlit(calls))
     with mascot.waiting():
         assert [c[0] for c in calls] == ["iframe"]
-        assert isinstance(calls[0][2], int) and calls[0][2] >= 90  # the whole pencil fits
+        assert calls[0][2] == "content"  # the frame is measured to fit pencil, bubble and tip box
         assert "내 코치" in calls[0][1]
     assert [c[0] for c in calls] == ["iframe", "empty"]
 
@@ -116,7 +116,7 @@ def test_the_greeting_is_drawn_in_its_own_tall_frame(monkeypatch):
     monkeypatch.setattr(mascot, "st", fake_streamlit(calls))
     mascot.show_greeting()
     assert [c[0] for c in calls] == ["iframe"] and "안녕!" in calls[0][1]
-    assert isinstance(calls[0][2], int) and calls[0][2] >= 170  # the bigger pencil fits
+    assert calls[0][2] == "content"
 
 
 def test_the_page_draws_it_while_the_model_works(tmp_path):
