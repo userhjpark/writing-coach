@@ -18,6 +18,7 @@ from coach.metrics.counts import compare_counts
 from coach.metrics.hints import asides, long_sentences
 from coach.metrics.laughter import LaughterRule
 from coach.metrics.overused import find_overused
+from coach.metrics.spacing import spacing_hints
 from coach.services import build_services
 from coach.thoughts import coach_thoughts
 from coach.tools.judge_sentence import judge_revision
@@ -221,6 +222,8 @@ if state.get("draft"):
     for aside in asides(text):
         st.info(aside["message"])
         st.caption(f"내 글의 {aside['text']}")
+    for hint in spacing_hints(text):
+        st.info(hint["message"])
 
     situation = st.radio("어떤 상황의 글인가요?", LEVELS, index=None, horizontal=True, key="level")
     marks = state["laughter"].decide(text, situation)
