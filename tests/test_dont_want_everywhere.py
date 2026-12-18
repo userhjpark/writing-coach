@@ -60,7 +60,7 @@ def test_other_expressions_are_still_offered_by_default():
 
 
 def test_the_callers_own_list_replaces_the_default_one():
-    model = FakeModel(search("파김치가 되다"), pick("7", "멋드러지게"))
+    model = FakeModel(search("파김치가 되다"), pick("7"))
     result = run(model, blocked={"기진맥진하다"})  # a list that does not contain it: it may be offered
     assert [s["headword"] for s in result["suggestions"]] == ["파김치가 되다"]
 

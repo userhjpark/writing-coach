@@ -9,6 +9,7 @@ from coach.agent.guard import check_message
 from coach.agent.levels import (HIGHER, SLANG_MEANINGS, check_option, drop_options, is_slang,
                                 target_phrases, usable_levels)
 from coach.agent.model import ModelError
+from coach.memory import MemoryStore
 from coach.metrics.overused import listed_expressions
 from coach.tools import ask_question, search_dictionary
 
@@ -146,9 +147,11 @@ def question_stage(model, draft: str, findings: dict, log) -> dict:
 def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str, log,
                      taken: dict | None = None, blocked: set | None = None) -> dict:
     """`taken` (headword -> phrase) lasts a whole session, so no expression is used twice.
-    `blocked` holds every spelling of the expressions the user does not want to see."""
+    `blocked` holds every spelling of the expressions the user does not want to see. A caller that
+    passes nothing gets the default list, so no script can forget it (R3″); a caller's own list,
+    even an empty one, replaces the default."""
     taken = {} if taken is None else taken
-    blocked = blocked or set()
+    blocked = MemoryStore().blocked_forms() if blocked is None else blocked
     expressions = [i["expression"] for i in findings["items"]]
     targets = target_phrases(draft, findings)
     hints = drop_options([], draft, findings)

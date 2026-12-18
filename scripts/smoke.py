@@ -14,6 +14,7 @@ from coach.agent.log import DecisionLog  # noqa: E402
 from coach.agent.loop import question_stage, suggestion_stage  # noqa: E402
 from coach.config import load_settings  # noqa: E402
 from coach.dictionary.parse import display_example  # noqa: E402
+from coach.memory import MemoryStore  # noqa: E402
 from coach.metrics.overused import find_overused  # noqa: E402
 from coach.services import build_services  # noqa: E402
 from coach.tools.search_dictionary import search_dictionary  # noqa: E402
@@ -46,7 +47,9 @@ def main():
     print("Question:", question["question"] or question["error"])
     if question["question"]:
         suggested = suggestion_stage(services.model, services.dictionary, SAMPLE, findings,
-                                     "힘들었지만 준비한 만큼 말해서 마음이 놓였어요.", log)
+                                     "힘들었지만 준비한 만큼 말해서 마음이 놓였어요.", log,
+                                     blocked=MemoryStore(Path(__file__).resolve().parent.parent
+                                                         / "records" / "memory.json", enabled=True).blocked_forms())
         print("Suggestions:", suggested["error"] or "")
         for s in suggested["suggestions"]:
             print(f"  [{s['level']}] {s['replaces']} -> {s['headword']}")

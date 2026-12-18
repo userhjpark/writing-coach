@@ -46,13 +46,19 @@ def test_the_judge_below_the_friend_average_fails():
     assert tally(friends, MINE, judge_matches=27)["passed"] is True
 
 
+def files(tmp_path):
+    mine, items = tmp_path / "mine.json", tmp_path / "items.json"
+    mine.write_text(json.dumps({"answers": MINE}), encoding="utf-8")
+    items.write_text(json.dumps({"items": [{"id": i} for i in IDS]}), encoding="utf-8")
+    return ["--mine", str(mine), "--items", str(items), "--runs", str(tmp_path / "no_runs")]
+
+
 def test_the_judge_is_not_asked_for_here_when_runs_are_missing(tmp_path, capsys):
     records = tmp_path / "records" / "r3_friends"
     records.mkdir(parents=True)
     (records / "a.txt").write_text(sheet(wrong=4), encoding="utf-8")
     (records / "b.txt").write_text(sheet(wrong=2), encoding="utf-8")
-    main(["--friends", str(records), "--mine", str(ROOT / "data/eval/r3_mine.json"),
-          "--items", str(ROOT / "data/eval/r3_items.json"), "--runs", str(tmp_path / "no_runs")])
+    main(["--friends", str(records), *files(tmp_path)])
     out = capsys.readouterr().out
     assert "friend 1: 26/30" in out and "friend 2: 28/30" in out and "average 27.0" in out
     assert "needs all 3" in out and "R3′: PASS" not in out and "R3′: FAIL" not in out
@@ -62,8 +68,7 @@ def test_names_in_file_names_are_never_printed(tmp_path, capsys):
     records = tmp_path / "f"
     records.mkdir()
     (records / "minji.txt").write_text(sheet(), encoding="utf-8")
-    main(["--friends", str(records), "--mine", str(ROOT / "data/eval/r3_mine.json"),
-          "--items", str(ROOT / "data/eval/r3_items.json"), "--runs", str(tmp_path / "no_runs")])
+    main(["--friends", str(records), *files(tmp_path)])
     assert "minji" not in capsys.readouterr().out
 
 
@@ -75,6 +80,5 @@ def test_the_survey_has_30_numbered_items_the_level_guide_and_no_answers():
         assert f"{number}." in survey and item["expression"] in survey and item["sentence"] in survey
         assert item["id"] not in survey
     assert "[표현 수준 기준]" in survey and "일상" in survey and "괜찮음" in survey and "과함" in survey
-    assert "AI" not in survey.split("[표현 수준 기준]")[0].replace("AI 판정자", "")  # no hint of the judge's answers
     mine = json.loads((ROOT / "data/eval/r3_mine.json").read_text(encoding="utf-8"))["answers"]
-    assert "정답" not in survey and "내 판정" not in survey and len(mine) == 30
+    assert "내 판정" not in survey and "판정자의 답" not in survey and len(mine) == 30

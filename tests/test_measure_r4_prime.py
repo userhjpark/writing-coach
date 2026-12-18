@@ -49,15 +49,14 @@ def test_a_missing_rewrite_means_no_measurement(tmp_path):
 
 
 def test_it_uses_the_same_numbers_as_r4_for_the_same_texts(tmp_path, capsys):
+    from coach.metrics.stats import compare_periods
     folder = make(tmp_path)
+    expected = compare_periods([HABIT + SECRET] * 3, [VARIED] * 3)  # R4's own function and trimming
+    result = measure(folder, folder / "rewrites", "2026-12-13", "2026-12-17")
+    assert result["first"] == expected["first"] and result["last"] == expected["last"]
     main(["--dir", str(folder)])
     prime = capsys.readouterr().out
-    assert "R4′: PASS" in prime
-    # the drafts' own numbers are the ones R4 gives for the same files
-    r4_main(["--dir", str(folder), "--first-start", "2026-12-13", "--first-end", "2026-12-15",
-             "--last-start", "2026-12-16", "--last-end", "2026-12-17"], out=lambda *_: None)
-    first = [line for line in prime.splitlines() if line.startswith("Final drafts")][0]
-    assert "3 texts" in first and "per 100 eojeol" in first
+    assert "R4′: PASS" in prime and "Final drafts: 3 texts" in prime and "per 100 eojeol" in prime
 
 
 def test_it_prints_numbers_only_and_can_save_them(tmp_path, capsys):

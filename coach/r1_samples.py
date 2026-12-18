@@ -87,7 +87,7 @@ class _Counted:
 
 
 def run_samples(samples: list, model, dictionary, store, taken: dict, have: set, show=print,
-                max_calls: int = 0, target: int = 30) -> dict:
+                max_calls: int = 0, target: int = 30, blocked: set | None = None) -> dict:
     """Run the suggestion stage text by text. `have` (target codes) is updated in place.
 
     A text is saved only after a stage without an error, so a failed text is tried again later.
@@ -105,7 +105,8 @@ def run_samples(samples: list, model, dictionary, store, taken: dict, have: set,
             show(f"Stopped: the call budget ({max_calls}) could be passed by the next text.")
             break
         findings = find_overused(sample["text"], sample["others"])
-        stage = suggestion_stage(counted, dictionary, sample["text"], findings, "", DecisionLog(), taken)
+        stage = suggestion_stage(counted, dictionary, sample["text"], findings, "", DecisionLog(), taken,
+                                 blocked=blocked)  # my don't-want list; None means the default one
         if stage["error"]:
             show(f"{sample['id']}: {stage['error']}")
             limited = limited + 1 if "429" in stage["error"] else 0

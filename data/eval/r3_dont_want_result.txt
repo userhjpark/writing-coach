@@ -1,0 +1,9 @@
+R3'' result (scripts/check_dont_want.py, 2026-12-19, after the default-blocking fix)
+
+List: 2 expressions (파김치가 되다, 가슴에 멍이 들다). Scanned 5 saved entries, 7 suggestions.
+On my don't-want list: 0
+R3'': PASS
+
+Limits: only 5 entries are saved, so the scan is a small sample. The 12/18 smoke run (not saved) did
+suggest 파김치가 되다: scripts/smoke.py called the suggestion stage without the list. Since then the list
+is the default for every caller (tests/test_dont_want_everywhere.py). R4' has not been measured yet.

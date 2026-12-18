@@ -57,13 +57,15 @@ def main(argv=None, out=print):
     from coach.config import load_settings
     from coach.agent.model import ModelClient
     from coach.dictionary.client import DictionaryClient
+    from coach.memory import MemoryStore
     settings = load_settings()
     model = ModelClient(settings.openrouter_api_key, settings.agent_model,
                         usage_path=ROOT / "records" / "usage.json", session_limit=args.max_calls)
     dictionary = DictionaryClient(settings.opendict_key, cache_dir=Path(args.cache))
     taken = {s["headword"]: s["replaces"] for e in entries for s in e.get("suggestions") or []}
     run = run_samples(samples, model, dictionary, RecordStore(Path(args.records) / "r1", enabled=True),
-                      taken, have, show=out, max_calls=args.max_calls, target=args.needed)
+                      taken, have, show=out, max_calls=args.max_calls, target=args.needed,
+                      blocked=MemoryStore(ROOT / "records" / "memory.json", enabled=True).blocked_forms())
     out(f"Run: {run['texts']} texts, {run['calls']} calls, {run['distinct']} distinct expressions in all.")
 
 
