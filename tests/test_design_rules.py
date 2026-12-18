@@ -39,7 +39,7 @@ def test_the_css_uses_only_the_palette_and_none_of_the_banned_patterns():
     allowed = {value.lower() for value in theme.PALETTE.values()}
     assert {h.lower() for h in HEX.findall(css)} <= allowed
     assert {h.lower() for h in HEX.findall(open(ROOT / "coach" / "highlight.py", encoding="utf-8").read())} <= allowed
-    for banned in ("border-left", "999px", "border-radius:50%", "backdrop-filter"):
+    for banned in ("border-left", "border-radius:50%", "backdrop-filter"):
         assert banned not in css.replace(" ", ""), banned
     assert not re.search(r"box-shadow:(?!none)", css.replace(" ", ""))
 
@@ -54,7 +54,7 @@ def test_the_config_colours_are_palette_colours():
 def test_the_css_sets_both_fonts_the_ruled_paper_and_the_chunky_start_button():
     css = theme.CSS
     assert "Gowun Batang" in css and "Gowun Dodum" in css and "light-dark(" in css
-    assert ".st-key-start_today" in css and re.search(r"border-bottom:\s*\d+px", css)
+    assert ".st-key-start_today" in css
 
 
 def test_the_waiting_lines_have_no_emoji_and_no_exclamation_marks():

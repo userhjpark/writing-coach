@@ -1,5 +1,4 @@
-"""Design fixes 12/19 (dark-mode screenshot): a 낮/밤 switch on every page (the toolbar menu is hidden),
-a transparent mascot frame, and a frame that is as tall as its content."""
+"""Design fixes 12/19 (dark-mode screenshot): a 낮/밤 switch on every page (the toolbar menu is hidden)."""
 import re
 import tomllib
 from pathlib import Path
@@ -75,43 +74,11 @@ def test_the_switch_sits_at_the_top_right_and_the_page_paints_its_own_paper():
     assert re.search(r'\[data-testid="stApp"\][^{]*\{[^}]*background-color:var\(--bg\)', css)
 
 
-def test_the_mascot_frame_is_transparent_in_both_modes():
-    for dark in (False, True):
-        for html in (mascot.greeting_html(dark=dark), mascot.mascot_html(dark=dark)):
-            compact = html.replace(" ", "")
-            assert "background:transparent" in compact
-            assert '<metaname="color-scheme"content="light">' in compact  # the frame's own scheme, so no backdrop
-            assert "color-scheme:lightdark" not in compact and "prefers-color-scheme" not in compact
+def test_there_is_no_mascot_frame_to_be_opaque_or_to_size(tmp_path):
+    at = page(APP, tmp_path)
+    assert not at.get("iframe")  # the mascot is part of the page, so no black box and no height to fit
 
 
-def test_the_tip_box_colours_follow_the_mode_given_not_the_system():
-    dark, light = mascot.mascot_html(dark=True), mascot.mascot_html(dark=False)
-    assert 'class="nc-dark"' in dark.replace(" ", "") or "nc-dark" in dark
-    assert "nc-dark" not in re.sub(r"<style>.*?</style>", "", light, flags=re.S)
-    assert ".nc-dark .nc-tips" in dark
-
-
-class Recorder:
-    def __init__(self):
-        self.calls = []
-
-    def iframe(self, src, height=None, **kwargs):
-        self.calls.append(height)
-
-    def empty(self):
-        return self
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self, *exc):
-        return False
-
-
-def test_the_frame_is_as_tall_as_its_content(monkeypatch):
-    rec = Recorder()
-    monkeypatch.setattr(mascot, "st", rec)
-    mascot.show_greeting()
-    with mascot.waiting():
-        pass
-    assert rec.calls == ["content", "content"]
+def test_the_dusk_and_the_forced_modes_still_paint_the_page_from_our_variables():
+    css = theme.CSS.replace(" ", "")
+    assert "--bg-top:light-dark(" in css and "--bg-bottom:light-dark(" in css

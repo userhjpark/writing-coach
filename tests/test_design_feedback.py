@@ -93,21 +93,18 @@ def test_the_tips_are_exactly_the_six_i_wrote():
 
 def test_both_mascot_screens_have_a_tip_box_in_the_same_row_that_wraps_below_on_narrow_screens():
     for html in (mascot.greeting_html(), mascot.mascot_html()):
-        assert all(tip in html for tip in TIPS)
-        compact = html.replace(" ", "")
-        assert 'class="nc-tips"' in compact and "flex-wrap:wrap" in compact
-        tip_rule = re.search(r"\.nc-tips\{([^}]*)\}", compact).group(1)
-        assert "border:1px" in tip_rule and "box-shadow" not in tip_rule
-        assert "@media(max-width" in compact  # narrow: the box goes below
-        assert compact.count("<span>") + compact.count("<span ") >= 6 or html.count("nc-tip-item") >= 6
-        assert "prefers-reduced-motion" in html
+        assert all(tip in html for tip in TIPS) and 'class="nc-tips"' in html
+    compact = mascot.MASCOT_CSS.replace(" ", "")
+    assert "flex-wrap:wrap" in compact and "@media(max-width" in compact
+    tip_rule = re.search(r"\.nc-tips\{([^}]*)\}", compact).group(1)
+    assert "border:1px" in tip_rule and "box-shadow" not in tip_rule
+    assert int(re.search(r"flex:1 1 (\d+)rem", mascot.MASCOT_CSS).group(1)) >= 16  # wide enough for a tip on 2 lines
 
 
 def test_only_one_tip_shows_at_a_time_and_the_bubble_is_not_dimmed_while_running():
-    html = mascot.mascot_html().replace(" ", "")
-    assert html.count("@keyframesnc-tip") == 1
-    assert "animation-delay:" in html
-    assert ".stElementContainer:has(iframe)" in CSS and "opacity:1" in rule(".stElementContainer:has(iframe)")
+    compact = mascot.MASCOT_CSS.replace(" ", "")
+    assert compact.count("@keyframesnc-tip") == 1 and "animation-delay:" in compact
+    assert ".stElementContainer:has(.nc-row)" in CSS and "opacity:1" in rule(".stElementContainer:has(.nc-row)")
 
 
 # 7. readability
