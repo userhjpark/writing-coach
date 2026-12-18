@@ -108,3 +108,11 @@ def test_no_tools_key_is_sent_when_there_are_no_tools():
 
     client(post).complete([{"role": "user", "content": "x"}], [])
     assert "tools" not in sent[0]
+
+
+def test_a_failed_request_keeps_its_http_status_for_the_caller():
+    from fakes import Response
+    model = ModelClient("k", "v/m:free", post=lambda *a, **k: Response({}, 429), sleep=lambda s: None)
+    with pytest.raises(ModelError) as error:
+        model.complete([{"role": "user", "content": "hi"}], [])
+    assert error.value.status == 429

@@ -205,3 +205,51 @@ def test_report_needs_three_complete_runs(tmp_path):
     judge(tmp_path)
     with pytest.raises(SystemExit):
         report(tmp_path / "runs", MINE)
+
+
+# --- 12/18: 29 calls were lost to HTTP 429 in one invocation; resume without re-asking -----------
+
+def rate_limited():
+    return ModelError("The model returned HTTP 429.", status=429)
+
+
+def test_three_429s_in_a_row_stop_the_run_and_keep_what_was_saved(tmp_path):
+    fake = FakeJudge(MODELS[0], fail=IDS[4:], error=rate_limited())
+    shown = []
+    runs, _ = judge(tmp_path, factory=lambda model: fake, show=shown.append)
+    run = saved(runs, 1)
+    assert fake.calls == IDS[:7]  # i05, i06, i07 failed, then nothing more was asked
+    assert len(run["responses"]) == 4 and run["complete"] is False
+    assert any("429" in line and "3" in line for line in shown)
+
+
+def test_a_success_between_429s_resets_the_count(tmp_path):
+    fake = FakeJudge(MODELS[0], fail={"i05", "i06", "i08", "i09"}, error=rate_limited())
+    runs, _ = judge(tmp_path, factory=lambda model: fake)
+    assert fake.calls == IDS  # never three in a row
+    assert len(saved(runs, 1)["responses"]) == 26
+
+
+def test_other_errors_do_not_count_as_429s(tmp_path):
+    fake = FakeJudge(MODELS[0], fail=set(IDS[4:9]), error=ModelError("The model returned HTTP 500.", status=500))
+    runs, _ = judge(tmp_path, factory=lambda model: fake)
+    assert fake.calls == IDS and len(saved(runs, 1)["responses"]) == 25
+
+
+def test_a_run_with_seven_saved_answers_asks_only_the_other_twenty_three(tmp_path):
+    first = FakeJudge(MODELS[0], fail=IDS[7:], error=rate_limited())
+    runs, _ = judge(tmp_path, factory=lambda model: first, today=date(2026, 12, 18))
+    path = runs / "run1.json"
+    run = json.loads(path.read_text(encoding="utf-8"))
+    keep = {i: run["responses"][i] for i in IDS[:7]}
+    run["responses"], run["failures"], run["complete"] = dict(keep), [], False
+    path.write_text(json.dumps(run, ensure_ascii=False), encoding="utf-8")
+
+    second = FakeJudge(MODELS[0])
+    asked = []
+    judge(tmp_path, factory=lambda model: asked.append(model) or second, today=date(2026, 12, 19))
+    assert second.calls == IDS[7:] and len(second.calls) == 23  # no probe, no repeats
+    assert asked == [MODELS[0]]
+    done = saved(runs, 1)
+    assert done["complete"] is True and len(done["responses"]) == 30
+    assert {i: done["responses"][i] for i in IDS[:7]} == keep  # the saved raw answers are untouched
