@@ -261,3 +261,22 @@ def test_the_run_date_is_the_utc_date_like_the_quota(tmp_path, monkeypatch):
     judge_r3.run_judge(ITEMS, MINE, runs, lambda model: FakeJudge(model), is_committed=lambda: True,
                        levels_text="L")
     assert saved(runs, 1)["date"] == "2026-12-19"
+
+
+def test_the_one_run_a_day_rule_counts_the_day_a_run_was_finished_not_started(tmp_path):
+    # run 1 started on 12/18 with a few answers, and is finished on 12/19 (UTC)
+    first = FakeJudge(MODELS[0], fail=IDS[7:], error=rate_limited())
+    runs, _ = judge(tmp_path, factory=lambda model: first, today=date(2026, 12, 18))
+    assert "completed" not in saved(runs, 1)
+    judge(tmp_path, factory=lambda model: FakeJudge(MODELS[0]), today=date(2026, 12, 19))
+    done = saved(runs, 1)
+    assert done["complete"] is True and done["date"] == "2026-12-18" and done["completed"] == "2026-12-19"
+    with pytest.raises(SystemExit):  # run 2 may not start on the day run 1 was finished
+        judge(tmp_path, today=date(2026, 12, 19))
+    judge(tmp_path, today=date(2026, 12, 20))
+    assert saved(runs, 2)["complete"] is True
+
+
+def test_the_judge_model_comes_from_the_one_place_that_names_the_allowed_models():
+    from coach.agent.model import JUDGE_MODEL
+    assert MODELS == (JUDGE_MODEL,)

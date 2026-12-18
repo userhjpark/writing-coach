@@ -28,3 +28,11 @@ def no_real_settings(monkeypatch):
         raise config.ConfigError("Tests do not read real keys.")
 
     monkeypatch.setattr(config, "load_settings", refuse)
+
+
+@pytest.fixture(autouse=True)
+def allow_test_models(monkeypatch):
+    """The real allowlist is tested in test_model.py; other tests use made-up model ids."""
+    from coach.agent import model
+
+    monkeypatch.setattr(model, "ALLOWED_MODELS", model.REAL_ALLOWED | {"vendor/model:free", "v/m:free"})
