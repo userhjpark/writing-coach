@@ -4,6 +4,7 @@ from coach.agent.guard import check_alternative, check_example, check_message, c
 from coach.agent.loop import new_click, parse_calls
 from coach.agent.model import ModelError
 from coach.metrics.changes import changed_sentences
+from coach.metrics.overused import find_overused
 from coach.metrics.morph import base_tag, tokenize
 
 SCHEMA = {"type": "function", "function": {
@@ -14,6 +15,8 @@ SCHEMA = {"type": "function", "function": {
             "number": {"type": "integer"},
             "natural": {"type": "boolean"},
             "reason": {"type": "string"},
+            "strength": {"type": "string", "description": "이 문장에서 잘한 점 하나 (쉬운 말, 한 문장)"},
+            "to_work_on": {"type": "string", "description": "더 다듬을 점 하나 (쉬운 말, 한 문장)"},
             "question": {"type": "string", "description": "어색할 때, 다시 생각하게 하는 질문 하나"},
             "part": {"type": "string", "description": "어색할 때, 걸리는 부분을 고친 문장에서 그대로 옮긴 세 어절 이하"},
             "alternatives": {"type": "array", "description": "어색할 때, 그 부분만 다르게 쓰는 틀 2~3개",
@@ -24,12 +27,20 @@ SCHEMA = {"type": "function", "function": {
                              }, "required": ["pattern", "when"]}},
             "example": {"type": "string",
                         "description": "어색할 때, 글쓴이가 요청해야만 보여 주는 완성된 예시 문장 하나"},
-        }, "required": ["number", "natural", "reason"]}},
+        }, "required": ["number", "natural", "reason", "strength", "to_work_on"]}},
     }, "required": ["results"]},
 }}
 MAX_ALTERNATIVES = 3
 FALLBACK_QUESTION = "소리 내어 읽었을 때 어느 부분이 걸리나요?"
 UNCHANGED = "아직 고친 곳이 없어요."
+STRICT = (
+    "엄격하게 판정한다. 의심되면 natural=false로 한다. 다음 중 하나라도 있으면 natural=false: "
+    "주어와 서술어의 호응이 어긋남, 조사·어미가 어색함, 같은 뜻이 겹침, 앞뒤 연결이 어색함, "
+    "쓴 표현의 뜻과 문장이 맞지 않음.\n"
+    "모든 문장에 strength(잘한 점 하나)와 to_work_on(더 다듬을 점 하나)을 쉬운 말로 한 문장씩 쓴다. "
+    "'코드가 찾은 남은 표현'이 있으면 to_work_on에서 그것을 다룬다. "
+    "두 칸에도 고친 문장이나 대신 쓴 말은 쓰지 않는다.\n"
+)
 TEACHING = (
     "어색한 문장(natural=false)에는 다음을 채운다.\n"
     "- part: 걸리는 부분. 고친 문장에서 세 어절 이하를 한 글자도 바꾸지 말고 그대로 옮긴다.\n"
@@ -72,7 +83,8 @@ def expression_used(revised: str, entry: dict) -> bool:
 
 def _not_judged(item: dict) -> dict:
     return {**item, "natural": None, "reason": "이 문장은 판정을 받지 못했어요.", "question": "",
-            "part": "", "alternatives": [], "example": "", "example_opened": False}
+            "strength": "", "to_work_on": "", "part": "", "alternatives": [], "example": "",
+            "example_opened": False}
 
 
 def _checked(item: dict, answer: dict, written: str, allowed: tuple, log) -> dict:
@@ -89,13 +101,23 @@ def _checked(item: dict, answer: dict, written: str, allowed: tuple, log) -> dic
         question = str(answer.get("question") or "").strip()
         if check_question(question, written):
             question = FALLBACK_QUESTION
+    advice = {}
+    for field in ("strength", "to_work_on"):
+        text = str(answer.get(field) or "").strip()
+        if text and check_message(text, written, allowed):
+            log.add("judge_sentence", f"{field} dropped", "The text writes wording for the user.")
+            text = ""
+        advice[field] = text
+    if not advice["to_work_on"] and item["leftover"]:
+        names = ", ".join(f"‘{name}’" for name in item["leftover"])
+        advice["to_work_on"] = f"아직 남은 {names}을(를) 다른 말로 바꾸거나 빼 볼 수 있어요."
     part, alternatives, example = "", [], ""
     if not answer["natural"]:
         part, alternatives, example = _teaching(item, answer, written, log)
     log.add("judge_sentence", "natural" if answer["natural"] else "awkward", reason,
             used=item["used"])
     return {**item, "natural": answer["natural"], "reason": reason, "question": question,
-            "part": part, "alternatives": alternatives, "example": example,
+            **advice, "part": part, "alternatives": alternatives, "example": example,
             "example_opened": False}
 
 
@@ -139,15 +161,19 @@ def judge_revision(model, draft: str, revised: str, suggestions: list, log) -> d
     for item in changed:
         item["used"] = [name for name, e in entries.items()
                         if expression_used(item["sentence"], e)]
+        # Slang still in the changed sentence, found by code (the model is told, and the page shows it).
+        item["leftover"] = [i["expression"] for i in find_overused(item["sentence"])["items"]
+                            if i["type"] == "slang"]
     listing = "\n".join(
         f"{number}. 원래: {item['original'] or '(새 문장)'}\n   고친 문장: {item['sentence']}\n"
         f"   쓴 표현: " + (", ".join(
             f"{name} ({entries[name]['definition']})" for name in item["used"]) or "없음")
+        + (f"\n   코드가 찾은 남은 표현: {', '.join(item['leftover'])}" if item["leftover"] else "")
         for number, item in enumerate(changed, 1))
     messages = [
         {"role": "system", "content": prompts.RULES +
          "\n지금 할 일: 번호가 붙은 고친 문장이 각각 자연스러운지 판정한다. "
-         "report_judgements를 한 번 호출해 모든 번호에 답한다.\n" + TEACHING},
+         "report_judgements를 한 번 호출해 모든 번호에 답한다.\n" + STRICT + TEACHING},
         {"role": "user", "content": prompts.wrap("changed", listing)},
     ]
     new_click(model)

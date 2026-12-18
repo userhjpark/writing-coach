@@ -15,7 +15,7 @@ ENTRY = {"target_code": "603249", "headword": "발이 넓다",
 def report(**second):
     return call("report_judgements", results=[
         {"number": 1, "natural": True, "reason": "읽기에 걸리지 않아요.",
-         "strength": "아는 사람이 많다는 뜻을 한 마디로 줄였어요.", "to_work_on": "근거가 되는 장면이 있으면 더 좋아요."},
+         "strength": "긴 설명을 관용구 하나로 줄였어요.", "to_work_on": "근거가 되는 장면이 있으면 더 좋아요."},
         {"number": 2, "natural": True, "reason": "읽기에 걸리지 않아요.", **second}])
 
 
@@ -32,7 +32,7 @@ def test_the_schema_asks_for_a_strength_and_a_thing_to_work_on_for_every_sentenc
 def test_each_sentence_carries_a_strength_and_a_thing_to_work_on():
     model = FakeModel(report(strength="이유를 이어서 말했어요.", to_work_on="‘오래’가 몇 시간인지 알려 주면 좋아요."))
     first, second = judge(model)["sentences"]
-    assert first["strength"] == "아는 사람이 많다는 뜻을 한 마디로 줄였어요."
+    assert first["strength"] == "긴 설명을 관용구 하나로 줄였어요."
     assert second["strength"] == "이유를 이어서 말했어요."
     assert second["to_work_on"] == "‘오래’가 몇 시간인지 알려 주면 좋아요."
     assert len(model.requests) == 1  # the same call

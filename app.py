@@ -348,10 +348,17 @@ if judgement:
         for number, item in enumerate(judgement["sentences"]):
             with st.container(border=True):
                 st.text(item["sentence"])
-                if item["natural"] is True:
+                if item["natural"] is True and item["leftover"]:
+                    names = ", ".join(f"‘{name}’" for name in item["leftover"])
+                    st.warning(f"자연스럽지만 아직 남은 표현이 있어요: {names}")
+                elif item["natural"] is True:
                     st.success("자연스러워요.")
                 elif item["natural"] is False:
                     st.warning("조금 어색해요. 다시 써 볼까요?")
+                if item["strength"]:
+                    st.markdown(f"**잘한 점:** {item['strength']}")
+                if item["to_work_on"]:
+                    st.markdown(f"**더 다듬을 점:** {item['to_work_on']}")
                 if item["part"]:
                     st.markdown(f"**걸리는 부분:** “{item['part']}”")
                 st.text(item["reason"])
