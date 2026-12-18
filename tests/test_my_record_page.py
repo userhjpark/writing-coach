@@ -104,6 +104,7 @@ def test_the_coach_never_suggests_an_expression_on_the_list_and_remembers_what_i
     at = AppTest.from_file(APP, default_timeout=60)
     at.session_state["services"] = svc
     at.run()
+    at.button(key="start_today").click().run()
     at.text_area(key="draft_input").input("오늘 진짜 너무 피곤했다. 진짜 아무것도 하기 싫었다.")
     at.button(key="send").click().run()
     at.button(key="suggest").click().run()
@@ -123,6 +124,7 @@ def test_an_expression_used_in_a_natural_rewrite_is_added_to_what_i_learned(tmp_
     at = AppTest.from_file(APP, default_timeout=60)
     at.session_state["services"] = svc
     at.run()
+    at.button(key="start_today").click().run()
     draft = "오늘 진짜 너무 피곤했다. 진짜 아무것도 하기 싫었다."
     at.text_area(key="draft_input").input(draft)
     at.button(key="send").click().run()

@@ -31,7 +31,8 @@ def start(services=None):
     at = AppTest.from_file(APP, default_timeout=60)
     if services:
         at.session_state["services"] = services
-    return at.run()
+    at.run()
+    return at.button(key="start_today").click().run()  # past the start screen
 
 
 def send(at, draft=DRAFT):
