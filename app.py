@@ -170,7 +170,9 @@ def save(**fields):
 
 
 if not state.get("started"):  # the start screen: the pencil says 안녕! and one button opens the page
-    st.title("글쓰기 표현 코치")
+    with st.container(key="title_block"):  # the proposal's title: a small kicker above, the main title below
+        st.markdown('<div class="nc-kicker">생각을 깊게 하는</div>', unsafe_allow_html=True)
+        st.title("글쓰기 표현 코치")
     with st.container(key="window_start"):  # a refined Windows-7-style window
         show_greeting()
         line = start_line(store.entries())

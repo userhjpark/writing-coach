@@ -38,13 +38,13 @@ MASCOT_CSS = """
 .nc-lines span:nth-child(2){animation-delay:2s}
 .nc-lines span:nth-child(3){animation-delay:4s}
 .nc-bubble{position:relative;background:#ffd84d;color:#1f1b16;border-radius:16px;padding:10px 18px}
-.nc-greet .nc-bubble{padding:16px 22px;font-size:1.35rem;line-height:1.4;max-width:17em;word-break:keep-all}
+.nc-greet .nc-bubble{padding:10px 18px;font-size:1rem;line-height:1.5;max-width:20em;word-break:keep-all}
 .nc-bubble:before{content:"";position:absolute;left:-12px;top:50%;margin-top:-10px;border-style:solid;border-width:10px 12px 10px 0;border-color:transparent #ffd84d transparent transparent}
-.nc-tips{position:relative;flex:1 1 17rem;min-width:15rem;height:5.6em;box-sizing:border-box;border:1px solid #1f1b16;border-radius:4px;background:#ffffff;color:#1f1b16;font-size:1rem;line-height:1.55;word-break:keep-all}
-.nc-tip-item{position:absolute;left:0;right:0;top:0;bottom:0;padding:.7em 1em;display:flex;align-items:center;opacity:0;animation:nc-tip 30s infinite;word-break:keep-all;overflow-wrap:break-word}
+.nc-tips{display:grid;flex:0 1 auto;max-width:100%;box-sizing:border-box;border:1px solid #1f1b16;border-radius:4px;background:#ffffff;color:#1f1b16;font-size:1rem;line-height:1.55;word-break:keep-all}
+.nc-tip-item{grid-area:1/1;padding:.45em 1em;opacity:0;animation:nc-tip 30s infinite;word-break:keep-all;overflow-wrap:break-word}
 .nc-tip-item:nth-child(2){animation-delay:5s}.nc-tip-item:nth-child(3){animation-delay:10s}
 .nc-tip-item:nth-child(4){animation-delay:15s}.nc-tip-item:nth-child(5){animation-delay:20s}.nc-tip-item:nth-child(6){animation-delay:25s}
-@media (max-width:560px){.nc-greet .nc-pencil{width:80px;height:80px}.nc-greet .nc-bubble{font-size:1.2rem}.nc-tips{flex-basis:100%}}
+@media (max-width:560px){.nc-greet .nc-pencil{width:80px;height:80px}.nc-tips{flex-basis:100%}}
 @keyframes nc-bob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-6px) rotate(6deg)}}
 @keyframes nc-line{0%{opacity:0}4%,30%{opacity:1}34%,100%{opacity:0}}
 @keyframes nc-tip{0%{opacity:0}2%,15%{opacity:1}17%,100%{opacity:0}}

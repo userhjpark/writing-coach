@@ -70,6 +70,9 @@ CSS = """
 [data-testid="stMainBlockContainer"]{max-width:46rem;padding-top:4.5rem;text-align:left}
 html,body,[data-testid="stApp"] *:not(mark):not(sup):not([data-testid="stIconMaterial"]){font-family:var(--ui)}
 html,body,[data-testid="stApp"],.stMarkdown,p,li{line-height:2rem;color:var(--fg)}
+.st-key-title_block{margin-bottom:2.4rem}
+.st-key-title_block h1{font-size:1.7rem;padding:0}
+.nc-kicker{font-size:.95rem;letter-spacing:.06em;line-height:1.4;color:var(--fg)}
 h1{color:var(--fg);font-weight:700;font-size:2rem;letter-spacing:0;padding:0 0 .6rem}
 h2,h3,[data-testid="stHeading"] h2,[data-testid="stHeading"] h3{font-weight:400;font-size:1.05rem;
   color:var(--pen);letter-spacing:.02em;padding:.4rem 0 .1rem}

@@ -290,3 +290,10 @@ Checked in headless Chrome at 1300 px, light and dark: start, write (with notes 
 5. The first sidebar page is shown as "글쓰기" instead of the file name (a CSS label, since Streamlit takes the label from the file name app.py and the file keeps its name).
 Also fixed in the same pass: my writing inside the paper sheet was cream on cream in night mode (inherited colour), and the 넣어 보기 switches were invisible on paper in night mode.
 Screenshots: start and write pages in both modes. All tests pass.
+
+## 12/19 (start-screen fixes; tests first, no live calls)
+1. Two-line title matching the proposal: a small kicker "생각을 깊게 하는" above, the main title "글쓰기 표현 코치" below, and the main title smaller (1.7rem instead of 2rem) on the start screen. The write page keeps its single-line title.
+2. The gap between the title block and the coach window is about three times larger (2.4rem, it was under 1rem).
+3. The speech bubble text is one step smaller (17px, same as the tips; it was 23px) with less padding (10px 18px), so the button's label is the larger text on the window.
+4. The tip box fits its content: all six tips are stacked in one grid cell, so the box is as wide and as tall as the longest tip (one line when there is room, wrapping below the bubble when not), instead of a fixed height.
+Checked in the browser, both modes. All tests pass.

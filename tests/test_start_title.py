@@ -44,14 +44,14 @@ def test_there_is_two_to_three_times_the_old_gap_before_the_coach_window():
 def test_the_speech_bubble_text_is_one_step_smaller_with_less_padding():
     bubble = rule(".nc-greet .nc-bubble")
     assert float(re.search(r"font-size:([\d.]+)rem", bubble).group(1)) == 1.0  # 17px; it was 1.35rem
-    top, side = (int(n) for n in re.search(r"padding:(\d+)px (\d+)px", bubble).groups())
+    top, side = (int(n) for n in re.search(r"padding:(\d+)px(\d+)px", bubble).groups())
     assert top <= 12 and side <= 20  # it was 16px 22px
 
 
 def test_the_tip_box_fits_its_content_instead_of_a_fixed_box():
     tips = rule(".nc-tips")
     assert "display:grid" in tips and "height:" not in tips.replace("line-height", "").replace("min-height", "")
-    assert re.search(r"flex:0 1 auto", tips)
+    assert re.search(r"flex:01auto", tips)
     item = rule(".nc-tip-item")
     assert "grid-area:1/1" in item and "position:absolute" not in item  # all tips stacked: the tallest sets the size
     assert "word-break:keep-all" in tips or "word-break:keep-all" in item
