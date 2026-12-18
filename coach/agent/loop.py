@@ -15,6 +15,7 @@ from coach.tools import ask_question, search_dictionary
 MAX_ROUNDS = 3
 LEVEL_NAMES = ["일상", "어른스럽게", "멋드러지게"]
 MAX_QUERY = 30
+NO_PICK = "이번엔 추천을 고르지 못했어요. 아래 직접 고쳐 쓰기는 그대로 쓸 수 있어요. 대답을 조금 바꿔서 다시 눌러 보세요."
 FALLBACK_QUESTION = "이 글에서 가장 전하고 싶은 마음은 무엇인가요?"
 CHOOSE_NOW = ("검색은 끝났습니다. 지금까지의 검색 결과에서 골라 suggest_expressions를 호출하세요. "
               "search_dictionary는 더 이상 쓸 수 없습니다.")
@@ -301,7 +302,14 @@ def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str,
     if result is None and held:
         result = finish(held, "No 멋드러지게 option followed, so the earlier choices are shown.")
     if result is None:
-        log.add("suggest_expressions", "gave up", "No valid suggestion within three rounds.")
-        return {"suggestions": [], "drops": hints,
-                "error": "더 나은 표현을 사전에서 찾지 못했어요. 다시 눌러 보세요."}
+        usable = sum(1 for entry in found.values() if HIGHER & set(levels_for(entry)))
+        log.add("suggest_expressions", "gave up",
+                f"The model did not choose within {MAX_ROUNDS} rounds, although {len(found)} dictionary "
+                f"results were found and {usable} were usable at a level above 일상.")
+        return {"suggestions": [], "drops": hints, "error": NO_PICK}
+    if not result["suggestions"]:
+        log.add("suggest_expressions", "no suggestions",
+                "The model's choice had no option that can be shown: it was empty, or every phrase "
+                "had only a 일상 option.")
+        return {**result, "error": NO_PICK}
     return {**result, "error": None}

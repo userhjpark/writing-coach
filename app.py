@@ -262,7 +262,8 @@ if state.get("draft") and question and question["action"] == "ask":
                 answer, log, state.setdefault("taken", {}),
                 blocked=services.memory.blocked_forms())
         save(answer=answer, suggestions=state["suggested"]["suggestions"])
-        mark_done("suggest", answer)
+        if not state["suggested"]["error"]:  # a failed pick leaves the button ready to try again
+            mark_done("suggest", answer)
 
 suggested = state.get("suggested")
 if suggested:

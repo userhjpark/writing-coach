@@ -74,9 +74,10 @@ def test_an_empty_choice_is_not_silent_any_more():
 def test_a_choice_with_only_everyday_options_is_not_silent_either():
     only_daily = call("suggest_expressions", reason="맞다", suggestions=[
         {"target_code": "3", "level": "일상", "replaces": "진짜 좋은"}])
-    result, _, log = run(ELEVEN, only_daily)
+    result, _, log = run(ELEVEN, only_daily, only_daily)  # refused each time, so the rounds run out
     assert result["suggestions"] == [] and MESSAGE in result["error"]
-    assert any(e["decision"] == "no suggestions" for e in log.entries)
+    assert any(e["decision"] == "rejected" for e in log.entries)
+    assert any(e["decision"] == "gave up" for e in log.entries)
 
 
 def test_a_good_choice_still_works_and_has_no_error():
