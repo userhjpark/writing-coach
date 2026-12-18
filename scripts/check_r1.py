@@ -2,7 +2,7 @@
 
     .venv/bin/python scripts/check_r1.py [--records records] [--cache cache]
 
-Reads the suggestions saved by the coach (records/entries/*.json) and compares each distinct
+Reads the suggestions saved by the coach (records/entries/*.json and the sample runs in records/r1/entries/) and compares each distinct
 expression's headword, meaning, and examples with cache/ (the dictionary's original responses).
 Only leading and trailing spaces are ignored. Pass: 30 distinct expressions with a source-free
 example, all matching, none mismatching. Prints counts and target codes only.
@@ -21,8 +21,10 @@ NEEDED = 30
 
 
 def collect(records: Path) -> list:
-    folder = Path(records) / "entries"
-    return [json.loads(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("*.json"))] if folder.exists() else []
+    """My entries and the sample-run entries (records/r1/entries, from run_r1_samples.py)."""
+    folders = [Path(records) / "entries", Path(records) / "r1" / "entries"]
+    return [json.loads(p.read_text(encoding="utf-8"))
+            for folder in folders if folder.exists() for p in sorted(folder.glob("*.json"))]
 
 
 def _matches(suggestion: dict, cache: Path) -> bool:
