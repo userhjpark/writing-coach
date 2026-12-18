@@ -253,3 +253,13 @@ Why: the professor dislikes generic AI-made design, so the look was rebuilt arou
 - Start screen: bigger pencil, bubble "안녕! 오늘도 세 문장만 써 볼까?", wide chunky yellow "오늘의 글 고쳐 보기" button with a thick bottom border, and one line from the records, "쓴 글 N편, '표현' N번 줄었어요" (`coach/start_line.py`, counted by code; only a real decrease is named).
 - Checked in headless Chrome in both modes (start, write with notes, judged, final, 내 기록) using a scratch wrapper with fake services. Tests: 669 pass.
 - Known leftovers: the flagged-word line now says "유행어" or "말버릇" separately (it was one combined label); the app menu still shows Streamlit's Deploy button in local runs.
+
+## 12/19 (design feedback after seeing the redesign in the browser; no live calls, tests first)
+1. Fonts: two rules only. My own writing (draft box, rewrite box, my text shown back with marks, the first-draft and finished texts) is Gowun Batang; everything else is Gowun Dodum, the same as the start button (theme font, mascot, notes, questions, labels). A test checks that Batang appears in the CSS only as the variable for my writing.
+2. Readability: ruled lines are fainter (stroke opacity .08). My text, the coach's question, the agent's decision, the suggestion notes and 코치의 생각 each sit on a plain sheet (white in light mode, a darker page tone in dark mode so it does not glare) with a 1px ink border, 4px radius, no shadow.
+3. The agent's first-action decision ("먼저 질문하기로 했어요: …") now sits in its own sheet right above the question, and is not repeated in 코치의 생각 below.
+4. `toolbarMode = "minimal"` hides the Deploy button; the main block has more top padding so nothing overlaps the toolbar.
+5. Mascot: unchanged until the owner sends the hand-drawn pencil photo (then: remove the background, transparent PNG).
+6. A tip box with the six tips (one at a time, rotating by CSS) sits to the right of the pencil and bubble in the same row, on both the start screen and the waiting screen; on a narrow screen it wraps below. The mascot frames are taller to fit that. Streamlit's stale-element dimming is switched off for the frame so the bubble and tips stay readable while it runs.
+7. Contrast: my boxes have the sheet background, a 1.5px ink border, 18px Batang text, line height 1.9 and inner padding. Streamlit's 0.6 opacity on captions is removed; a test fails if any opacity below 0.9 or a faint grey appears in the CSS.
+Checked in headless Chrome at 900 and 1300 px wide, light and dark.

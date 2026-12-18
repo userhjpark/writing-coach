@@ -196,9 +196,11 @@ if final:  # 이대로 완료하기: the final screen replaces the writing page
     left_marks, right_marks = change_marks(final["draft"], final["revised"])
     left, right = st.columns(2)
     left.markdown("**내 첫 초고**")
-    left.html(highlight(final["draft"], [{"type": "changed", "positions": left_marks}]))
+    with left.container(key="sheet_first"):
+        st.html(highlight(final["draft"], [{"type": "changed", "positions": left_marks}]))
     right.markdown("**완성한 글**")
-    right.html(highlight(final["revised"], [{"type": "changed", "positions": right_marks}]))
+    with right.container(key="sheet_final"):
+        st.html(highlight(final["revised"], [{"type": "changed", "positions": right_marks}]))
     st.caption("노란 곳이 고친 문장이에요.")
     if final["awkward"]:
         st.warning(f"판정이 어색하다고 했지만 내가 정해서 완료했어요 ({final['awkward']}문장).")
@@ -303,7 +305,7 @@ if state.get("draft"):
     for candidate in state.get("spell_candidates", []):
         key = str(candidate["start"])
         if key not in state.get("spelling_answers", {}):
-            with st.container(border=True):
+            with st.container(border=True, key=f"sheet_spell_{key}"):
                 st.info(spelling_question(candidate))
                 st.caption(f"내 글의 '{candidate['written']}'는 바꾸지 않아요.")
                 yes, no = st.columns(2)
@@ -366,7 +368,7 @@ if suggested:
     for note in numbered:  # one numbered note per marked phrase, in the order they stand in my text
         phrase = note["phrase"]
         options = [e for e in entries if e["replaces"] == phrase]
-        with st.container(border=True):
+        with st.container(border=True, key=f"sheet_note_{note['number']}"):
             st.markdown(f"{note['label']} 내 글: {phrase}" + ("  이렇게 바꿔 본다면?" if options else ""))
             hints = [d for d in drops if d["phrase"] == phrase]
             slang = any(is_slang(w["expression"]) and w["expression"] in phrase
@@ -506,7 +508,7 @@ if judgement:
         changes = [[c["start"], c["end"]] for c in judgement["sentences"]]
         st.html(highlight(judgement["revised"], [{"type": "changed", "positions": changes}]))
         for number, item in enumerate(judgement["sentences"]):
-            with st.container(border=True):
+            with st.container(border=True, key=f"sheet_sentence_{number}"):
                 st.text(item["sentence"])
                 if item["natural"] is True and item["leftover"]:
                     names = ", ".join(f"‘{name}’" for name in item["leftover"])

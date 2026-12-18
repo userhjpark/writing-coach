@@ -38,9 +38,9 @@ html,body{margin:0;padding:0;background:transparent;font-family:'Gowun Dodum',sa
 .nc-lines span:nth-child(2){animation-delay:2s}
 .nc-lines span:nth-child(3){animation-delay:4s}
 .nc-bubble{position:relative;background:#ffd84d;color:#1f1b16;border-radius:16px;padding:10px 18px}
-.nc-greet .nc-bubble{padding:16px 22px;font-size:1.45rem;line-height:1.35;max-width:17em}
+.nc-greet .nc-bubble{padding:16px 22px;font-size:1.35rem;line-height:1.35;max-width:17em}
 .nc-bubble:before{content:"";position:absolute;left:-12px;top:50%;margin-top:-10px;border:10px solid transparent;border-right-color:#ffd84d;border-left:0}
-.nc-tips{position:relative;flex:1 1 11rem;min-width:11rem;height:4.6em;box-sizing:border-box;border:1px solid #1f1b16;border-radius:4px;background:#ffffff;color:#1f1b16;font-size:1rem;line-height:1.5}
+.nc-tips{position:relative;flex:1 1 13rem;min-width:13rem;height:4.6em;box-sizing:border-box;border:1px solid #1f1b16;border-radius:4px;background:#ffffff;color:#1f1b16;font-size:1rem;line-height:1.5}
 .nc-tip-item{position:absolute;left:0;right:0;top:0;bottom:0;padding:.7em 1em;display:flex;align-items:center;opacity:0;animation:nc-tip 30s infinite}
 .nc-tip-item:nth-child(2){animation-delay:5s}.nc-tip-item:nth-child(3){animation-delay:10s}
 .nc-tip-item:nth-child(4){animation-delay:15s}.nc-tip-item:nth-child(5){animation-delay:20s}.nc-tip-item:nth-child(6){animation-delay:25s}
@@ -72,7 +72,7 @@ _SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox
 </svg>"""
 
 HEIGHT = 172  # pencil, bubble and tip box; on a narrow screen the tip box sits below
-GREETING_HEIGHT = 240
+GREETING_HEIGHT = 210
 
 
 def _pencil() -> str:
