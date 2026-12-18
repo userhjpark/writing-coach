@@ -36,7 +36,7 @@ def test_the_marked_view_gives_the_position_of_each_left_out_spot():
     new, _ = drop_word("오늘 진짜 피곤했다. 진짜 좋았다.", "진짜")
     text, spots = marked_view(new)
     assert text == "오늘 피곤했다. 좋았다."
-    assert spots == [3, 11]  # the words after them are not marked (see test_edit_marks.py)
+    assert spots == [3, 9]  # the words after them are not marked (see test_edit_marks.py)
 
 
 def test_clean_removes_only_the_markers():

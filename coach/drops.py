@@ -26,17 +26,11 @@ def clean(text: str) -> str:
 
 
 def marked_view(text: str) -> tuple:
-    """(text without markers, spans of the word now standing at each removed spot)."""
+    """(text without markers, the position of each removed spot in that text)."""
     out, spots = [], []
     for char in text:
         if char in ALL_MARKERS:
             spots.append(len(out))
         else:
             out.append(char)
-    shown = "".join(out)
-    spans = []
-    for spot in dict.fromkeys(spots):
-        found = re.match(r"\S+", shown[spot:])
-        if found:
-            spans.append([spot, spot + found.end()])
-    return shown, spans
+    return "".join(out), list(dict.fromkeys(spots))

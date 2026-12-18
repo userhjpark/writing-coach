@@ -14,7 +14,7 @@ YELLOW = "#ffe08a"
 def test_marked_view_gives_the_position_of_each_gap_not_the_word_after_it():
     new, _ = drop_word("오늘 진짜 피곤했다. 진짜 좋았다.", "진짜")
     text, gaps = marked_view(new)
-    assert text == "오늘 피곤했다. 좋았다." and gaps == [3, 11]
+    assert text == "오늘 피곤했다. 좋았다." and gaps == [3, 9]
     assert [text[g:g + 3] for g in gaps] == ["피곤했", "좋았다"]  # where the words were left out
 
 
@@ -25,7 +25,7 @@ def test_the_next_word_is_not_marked_and_a_gap_marker_stands_between_the_words()
 
 
 def test_inserted_words_have_their_own_style_that_is_not_the_yellow_of_changes():
-    html = edit_view("장르의 음악을 [감상하다] 좋았다", inserted=[[9, 15]], gaps=[])
+    html = edit_view("장르의 음악을 [감상하다] 좋았다", inserted=[[8, 14]], gaps=[])
     assert f"background:{INSERTED_COLOR}" in html and YELLOW not in html and INSERTED_COLOR != YELLOW
     assert ">[감상하다]</mark>" in html
 

@@ -11,7 +11,7 @@ from coach.agent.loop import question_stage, suggestion_stage
 from coach.agent.model import RESET_NOTE
 from coach.dictionary.parse import display_example, examples_for_display
 from coach.drops import MARKERS, clean, drop_word, marked_view, restore_word
-from coach.highlight import highlight
+from coach.highlight import edit_view, highlight
 from coach.insertion import droppable_words, replace_predicate
 from coach.mascot import show_greeting
 from coach.mascot import waiting as coach_waiting
@@ -314,13 +314,15 @@ if state.get("draft") and (suggested or dropping or state.get("box_opened")):
     edited = st.text_area("고쳐 쓴 글", key="revised_input", height=200, max_chars=3000)
     # A text box cannot highlight, so show underneath it the inserted words and the spots
     # where I left something out. The markers for left-out words are invisible characters.
-    revised, spots = marked_view(edited)
-    marks = [[at, at + len(token)] for _, token, _ in state.get("inserted", {}).values()
-             if (at := revised.find(token)) >= 0] + spots
-    if marks:
-        st.html(highlight(revised, [{"type": "slang", "positions": sorted(marks)}]))
-        if spots:
-            st.caption("노란 곳이 뺀 자리예요. 다시 켜면 내 말이 돌아와요.")
+    revised, gaps = marked_view(edited)
+    inserted_spans = [[at, at + len(token)] for _, token, _ in state.get("inserted", {}).values()
+                      if (at := revised.find(token)) >= 0]
+    if inserted_spans or gaps:
+        st.html(edit_view(revised, inserted_spans, gaps))
+        if gaps:
+            st.caption("작은 ▾ 표시가 뺀 자리예요. 다시 켜면 내 말이 돌아와요.")
+        if inserted_spans:
+            st.caption("초록색은 넣어 본 표현이에요.")
     if services.model and action_button("판정 받기", "judge", revised):
         with coach_waiting():
             state["judgement"] = judge_revision(
