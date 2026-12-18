@@ -1,4 +1,6 @@
 """OpenRouter client: free models only, call limits, one retry. No network."""
+import json
+
 import pytest
 import requests
 from fakes import Response
@@ -116,3 +118,34 @@ def test_a_failed_request_keeps_its_http_status_for_the_caller():
     with pytest.raises(ModelError) as error:
         model.complete([{"role": "user", "content": "hi"}], [])
     assert error.value.status == 429
+
+
+# --- the free daily limit is counted per UTC day (OpenRouter), not per local day -----------------
+
+def test_usage_is_counted_per_utc_day(tmp_path, monkeypatch):
+    from coach.agent import model as model_module
+    monkeypatch.setattr(model_module, "utc_today", lambda: "2026-12-19")
+    model = client(Post(), tmp_path)
+    model.complete([{"role": "user", "content": "hi"}], [])
+    assert json.loads((tmp_path / "usage.json").read_text(encoding="utf-8")) == {"2026-12-19": 1}
+    assert model.remaining_today() == 49
+
+
+def test_a_new_utc_day_resets_the_count(tmp_path, monkeypatch):
+    from coach.agent import model as model_module
+    (tmp_path / "usage.json").write_text(json.dumps({"2026-12-18": 50}), encoding="utf-8")
+    monkeypatch.setattr(model_module, "utc_today", lambda: "2026-12-18")
+    assert client(Post(), tmp_path).remaining_today() == 0
+    monkeypatch.setattr(model_module, "utc_today", lambda: "2026-12-19")
+    assert client(Post(), tmp_path).remaining_today() == 50
+
+
+def test_utc_today_is_the_utc_date_not_the_local_one():
+    from datetime import datetime, timezone
+    from coach.agent.model import utc_today
+    assert utc_today() == datetime.now(timezone.utc).date().isoformat()
+
+
+def test_the_reset_note_says_when_the_limit_comes_back_in_korean_time():
+    from coach.agent.model import RESET_NOTE
+    assert "UTC" in RESET_NOTE and "09:00" in RESET_NOTE

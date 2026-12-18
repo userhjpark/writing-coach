@@ -253,3 +253,11 @@ def test_a_run_with_seven_saved_answers_asks_only_the_other_twenty_three(tmp_pat
     done = saved(runs, 1)
     assert done["complete"] is True and len(done["responses"]) == 30
     assert {i: done["responses"][i] for i in IDS[:7]} == keep  # the saved raw answers are untouched
+
+
+def test_the_run_date_is_the_utc_date_like_the_quota(tmp_path, monkeypatch):
+    monkeypatch.setattr(judge_r3, "utc_today", lambda: "2026-12-19")
+    runs = tmp_path / "runs"
+    judge_r3.run_judge(ITEMS, MINE, runs, lambda model: FakeJudge(model), is_committed=lambda: True,
+                       levels_text="L")
+    assert saved(runs, 1)["date"] == "2026-12-19"
