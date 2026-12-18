@@ -3,7 +3,6 @@
 Privacy: on the deployed page a draft lives only in this browser session. It is written to
 disk only on a local run with SAVE_RECORDS=1.
 """
-import html
 
 import streamlit as st
 
@@ -12,6 +11,7 @@ from coach.agent.loop import question_stage, suggestion_stage
 from coach.agent.model import RESET_NOTE
 from coach.dictionary.parse import display_example, examples_for_display
 from coach.drops import MARKERS, clean, drop_word, marked_view, restore_word
+from coach.highlight import highlight
 from coach.mascot import show_greeting
 from coach.mascot import waiting as coach_waiting
 from coach.page_counts import count_label, for_page
@@ -49,20 +49,6 @@ if "laughter" not in state:
     state["laughter"] = LaughterRule()
 services = state["services"]
 store, log = services.store, services.log
-
-
-def highlight(text, items):
-    spans = sorted((s, e, i["type"]) for i in items for s, e in i["positions"])
-    out, last = [], 0
-    for start, end, kind in spans:
-        if start < last:
-            continue
-        color = "#ffe08a" if kind == "slang" else "#bfe3ff"
-        out.append(html.escape(text[last:start]))
-        out.append(f'<mark style="background:{color}">{html.escape(text[start:end])}</mark>')
-        last = end
-    out.append(html.escape(text[last:]))
-    return f'<div style="white-space:pre-wrap">{"".join(out)}</div>'
 
 
 def toggle_insert(key, phrase, headword):

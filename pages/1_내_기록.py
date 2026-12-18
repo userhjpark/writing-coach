@@ -7,6 +7,8 @@ import pandas as pd
 import streamlit as st
 
 from coach.habits import habit_rows, habit_totals
+from coach.highlight import highlight
+from coach.metrics.changes import changed_sentences
 from coach.services import build_services
 
 st.set_page_config(page_title="내 기록", page_icon="📒")
@@ -57,14 +59,30 @@ else:
     for expression, count in habit_totals(entries)[:10]:
         st.markdown(f"- **{expression}** · {count}번")
 
-changes = [e for e in entries if e.get("counts")]
-if changes:
-    st.subheader("표현 횟수 변화")
-    st.caption("고쳐 쓴 글을 판정받은 뒤의 횟수예요. 계산은 코드가 해요.")
-    for entry in changes:
-        st.markdown(f"**{entry['created'][:10]}**")
-        for row in entry["counts"]:
-            st.markdown(f"- {row['expression']} {row['before']}번 → {row['after']}번")
+st.subheader("지난 글")
+if entries:
+    st.caption("날짜별로, 내 글과 고쳐 쓴 글을 나란히 보여 줘요. 노란 곳이 고친 문장이에요. 횟수는 코드가 세요.")
+    for date in sorted({e["created"][:10] for e in entries}, reverse=True):
+        st.markdown(f"**{date}**")
+        for entry in sorted((e for e in entries if e["created"][:10] == date),
+                            key=lambda e: e["created"], reverse=True):
+            with st.container(border=True):
+                st.caption(entry["created"][11:16] + (f" · {entry['prompt_text']}" if entry.get("prompt_text") else ""))
+                draft, revised = entry["draft"], entry.get("revised")
+                changed = changed_sentences(draft, revised) if revised else []
+                left, right = st.columns(2)
+                left.markdown("**내 글**")
+                marks = [[draft.find(c["original"]), draft.find(c["original"]) + len(c["original"])]
+                         for c in changed if c["original"] and c["original"] in draft]
+                left.html(highlight(draft, [{"type": "slang", "positions": marks}]))
+                right.markdown("**고쳐 쓴 글**")
+                if revised:
+                    right.html(highlight(revised, [{"type": "slang",
+                                                    "positions": [[c["start"], c["end"]] for c in changed]}]))
+                else:
+                    right.info("아직 고쳐 쓴 글이 없어요.")
+                for row in entry.get("counts") or []:
+                    st.markdown(f"- {row['expression']} {row['before']}번 → {row['after']}번")
 
 list_editor("배운 표현", memory.learned(), memory.remove_learned, memory.add_learned, "learned",
             "고쳐 쓴 글에 쓰고 자연스럽다고 판정받은 표현이 자동으로 들어와요. 직접 넣거나 뺄 수 있어요.")

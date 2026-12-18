@@ -53,6 +53,7 @@
 - The free-model limit is 50 calls per UTC day (OpenRouter), and the call counter now counts UTC days. A UTC day runs from 09:00 KST to 08:59 KST the next day, so "12/19" below means 09:00 KST on 12/19 onward and "12/20" means 09:00 KST on 12/20 onward
 - 12/19 (from 09:00 KST): R3 run 2, resumed, 23 calls; R1 sample runs with the rest (about 27 calls); R5-추가 survey sent out; README draft; video
 - 12/20: R3 run 3 (30 calls) as soon as the quota resets at 09:00 KST; R1 remainder (about 20 calls); final README numbers; submit by 23:59
+- Feature freeze from 12/18 evening: only bug fixes. The rest is runs (R3, R1, R5-추가), README, and video
 - Fallback (shifting the final period) is not used. Web design fits in around these steps.
 
 작업 계획 문서: https://claude.ai/artifact/QseRD5k7auFkH2a49ffX9B

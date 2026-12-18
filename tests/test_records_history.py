@@ -1,5 +1,7 @@
 """내 기록 lists past entries by date: draft and rewrite side by side, changed sentences
 highlighted, and the before -> after counts (E4)."""
+import re
+
 from test_my_record_page import page, services, shown
 
 from coach.highlight import highlight
@@ -30,9 +32,8 @@ def test_entries_are_listed_by_date_newest_date_first(tmp_path):
     svc = services(tmp_path)
     add(svc, "2026-12-16T10:00:00", DRAFT_B)
     add(svc, "2026-12-18T10:00:00", DRAFT_A, REVISED_A)
-    text = shown(page(svc))
-    assert "2026-12-18" in text and "2026-12-16" in text
-    assert text.index("2026-12-18") < text.index("2026-12-16")
+    headings = [m.value for m in page(svc).markdown if re.fullmatch(r"\*\*\d{4}-\d\d-\d\d\*\*", m.value)]
+    assert headings == ["**2026-12-18**", "**2026-12-16**"]
 
 
 def test_the_draft_and_the_rewrite_are_side_by_side_in_two_columns(tmp_path):
@@ -66,7 +67,7 @@ def test_an_entry_without_a_rewrite_says_so_and_has_no_counts(tmp_path):
     add(svc, "2026-12-16T10:00:00", DRAFT_B)
     at = page(svc)
     assert "아직 고쳐 쓴 글이 없어요" in shown(at)
-    assert "→" not in shown(at).replace("→ ", "→ ") or "번 →" not in shown(at)
+    assert "번 →" not in shown(at)
     assert "어제는 비가 왔다." in bodies(at)[0]
 
 
