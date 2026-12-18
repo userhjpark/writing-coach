@@ -183,13 +183,6 @@ if st.button("코치에게 보내기", key="send"):
                 state["question"] = question_stage(services.model, draft, state["findings"], log)
             if state["question"]["question"]:
                 save(question=state["question"]["question"])
-            if state["question"]["action"] == "suggest":  # the model skipped the question
-                with coach_waiting():
-                    state["suggested"] = suggestion_stage(
-                        services.model, services.dictionary, draft, state["findings"],
-                        "", log, state.setdefault("taken", {}),
-                        blocked=services.memory.blocked_forms())
-                save(suggestions=state["suggested"]["suggestions"])
         else:
             log.add("find_overused", "detected", state["findings"]["reason"])
 
@@ -239,10 +232,6 @@ if state.get("draft"):
             st.rerun()
 
 question = state.get("question")
-if state.get("draft") and question and question["action"] == "suggest":
-    st.info("글이 이미 구체적이어서 질문은 건너뛰었어요. 바로 표현을 찾았어요.")
-if state.get("draft") and question and question["action"] == "pass":
-    st.success("이번 글은 고칠 곳이 없어 보여요. 그대로 두어도 좋아요.")
 if state.get("draft") and question and question["action"] == "ask":
     st.subheader("코치의 질문")
     if question["error"]:

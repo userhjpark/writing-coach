@@ -8,8 +8,7 @@ import re
 
 MAX_LENGTH = 150
 HANGUL = re.compile(r"[가-힣]")
-FIRST_ACTION = {"ask": "먼저 질문하기로 했어요", "suggest": "질문 없이 바로 표현을 찾기로 했어요",
-                "pass": "이번 글은 넘어가기로 했어요"}
+FIRST_ACTION = {"ask": "먼저 질문하기로 했어요"}
 
 
 def _line(entry: dict) -> str | None:
