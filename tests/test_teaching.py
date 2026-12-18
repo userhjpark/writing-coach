@@ -205,7 +205,7 @@ def test_opening_an_example_is_logged_once_and_saved(tmp_path):
     at, services = judged(tmp_path)
     assert example_use(services.log.entries) == {"offered": 1, "opened": 0}
     at.button(key="example_0").click().run()
-    at.button(key="judge").click().run()  # any later rerun must not log it again
+    at.run()  # any later rerun must not log it again
     assert example_use(services.log.entries)["opened"] == 1
     sentence = services.store.entries()[0]["judgement"]["sentences"][0]
     assert sentence["example_opened"] is True

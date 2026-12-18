@@ -68,8 +68,9 @@ def check_question(question: str, draft: str) -> str | None:
 
 
 MAX_PART_WORDS = 3
-MAX_EXAMPLE_LENGTH = 60
-COMMON_STEMS = {"하", "있", "되", "않", "없", "이", "같"}  # too common to count as "reusing a word"
+MAX_ALTERNATIVE_LENGTH = 40
+MAX_SHARED_WORDS = 2  # a frame may hold a couple of the user's words, not their sentence
+MAX_EXAMPLE_LENGTH = 150
 
 
 def check_part(part: str, sentence: str) -> str | None:
@@ -84,11 +85,30 @@ def check_part(part: str, sentence: str) -> str | None:
     return None
 
 
-def check_example(example: str, written: str, allowed=()) -> str | None:
-    """One short sentence on another topic: none of the user's content words, no offers.
+def check_alternative(item, written: str) -> str | None:
+    """One way to phrase the awkward part: a short frame with … where the user's words go,
+    and when to use it. It is not a sentence for the user, so it may not copy their sentence."""
+    if not isinstance(item, dict):
+        return "The alternative is not a pattern with a 'when'."
+    pattern, when = str(item.get("pattern") or "").strip(), str(item.get("when") or "").strip()
+    if not pattern or not when:
+        return "An alternative needs a pattern and when to use it."
+    if len(pattern) > MAX_ALTERNATIVE_LENGTH or len(when) > MAX_ALTERNATIVE_LENGTH:
+        return "The alternative is too long to be a frame."
+    if "…" not in pattern and "..." not in pattern:
+        return "The pattern has no … where the user's words go, so it may be a whole sentence."
+    if len(_words(pattern) & _words(written)) > MAX_SHARED_WORDS:
+        return "The pattern copies too many of the user's own words."
+    if check_message(when, written):
+        return "The 'when' text writes wording for the user."
+    return None
 
-    `written` is everything the user wrote; `allowed` holds the suggested expressions, which
-    the example must not use either. A heuristic, like the rest of this module.
+
+def check_example(example: str, sentence: str) -> str | None:
+    """The example sentence shown only on request: one statement, not the user's sentence again.
+
+    It may use the user's topic and words. It is never put into the user's text by the coach;
+    the page shows it and the user decides.
     """
     example = example.strip()
     if not example:
@@ -97,9 +117,6 @@ def check_example(example: str, written: str, allowed=()) -> str | None:
         return "The example is too long."
     if "?" in example or len(_sentences(example)) != 1:
         return "The example must be one statement."
-    if OFFERS.search(example) or QUOTED.search(example):
-        return "The example offers wording or quotes."
-    mine = _words(written) | set().union(*(_words(name) for name in allowed))
-    if (_words(example) - COMMON_STEMS) & (mine - COMMON_STEMS):
-        return "The example reuses a word of the user's writing or a suggested expression."
+    if _normalized(example) == _normalized(sentence):
+        return "The example is the user's own sentence."
     return None

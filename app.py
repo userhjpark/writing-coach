@@ -333,6 +333,15 @@ if state.get("counts"):
     for row in state["counts"]:
         st.markdown(f"- {row['expression']} {row['before']}번 → {row['after']}번")
 
+def open_example(number):
+    """Only a click shows the example, and the click is logged. Nothing goes into my text."""
+    item = state["judgement"]["sentences"][number]
+    if not item["example_opened"]:
+        item["example_opened"] = True
+        log.add("show_example", "opened", "The user asked to see the coach's example sentence.")
+        save(judgement={"sentences": state["judgement"]["sentences"]})
+
+
 judgement = state.get("judgement")
 if judgement:
     if judgement["error"]:
@@ -343,7 +352,7 @@ if judgement:
         st.subheader("고친 글")
         changes = [[c["start"], c["end"]] for c in judgement["sentences"]]
         st.html(highlight(judgement["revised"], [{"type": "slang", "positions": changes}]))
-        for item in judgement["sentences"]:
+        for number, item in enumerate(judgement["sentences"]):
             with st.container(border=True):
                 st.text(item["sentence"])
                 if item["natural"] is True:
@@ -353,11 +362,19 @@ if judgement:
                 if item["part"]:
                     st.markdown(f"**걸리는 부분:** “{item['part']}”")
                 st.text(item["reason"])
-                if item["example"]:
-                    st.markdown("**다른 주제로 보는 예**")
-                    st.text(item["example"])
+                if item["alternatives"]:
+                    st.markdown("**이 부분은 이렇게 써 볼 수도 있어요**")
+                    for alternative in item["alternatives"]:
+                        st.text(f"• {alternative['pattern']} ({alternative['when']})")
+                    st.caption("문장은 내가 직접 써요. 위 틀은 그 부분만의 힌트예요.")
                 if item["question"]:
                     st.info(item["question"])
+                if item["example"] and item["example_opened"]:
+                    st.markdown("**코치 예시**")
+                    st.text(item["example"])
+                elif item["example"]:
+                    st.button("예시 문장 보기", key=f"example_{number}",
+                              on_click=open_example, args=(number,))
                 st.caption("쓴 표현: " + (", ".join(item["used"]) or "없음"))
 
 if services.model and hasattr(services.model, "remaining_today"):
