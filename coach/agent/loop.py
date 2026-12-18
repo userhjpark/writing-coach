@@ -215,7 +215,7 @@ def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str,
                 log.add(name, "rejected", "The query was a sentence, not an expression.")
                 return {"error": "Search for a word or a short expression."}, None
             output = search_dictionary.search_dictionary(
-                dictionary, query, str(args.get("kind", "word")))
+                dictionary, query, str(args.get("kind", "word")), str(args.get("by") or "headword"))
             unwanted = [r for r in output["results"]
                         if blocked & {*r["variants"], r["headword"]}]
             if unwanted:
@@ -228,6 +228,7 @@ def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str,
                     results=len(usable), error=output["error"])
             slim = [{**{k: r[k] for k in ("target_code", "kind", "headword", "definition",
                                           "examples")},
+                     **({"via": r["via"]} if r.get("via") else {}),
                      "usable_for": levels_for(r)}
                     for r in usable]
             reply = {"results": slim, "error": output["error"]}

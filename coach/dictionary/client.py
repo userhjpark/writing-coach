@@ -11,6 +11,8 @@ from coach.metrics.morph import tokenize
 BASE = "https://opendict.korean.go.kr/api"
 KINDS = ("word", "idiom", "proverb")
 MAX_SENSES = 4  # view requests per search
+MAX_SIMILAR = 2  # extra candidates per search, from the 비슷한말 of the results
+BY = ("headword", "meaning")  # meaning: search the 뜻풀이 (advanced=y, target=9)
 
 
 def _content(text: str) -> list:
@@ -50,17 +52,19 @@ class DictionaryClient:
             (self._cache_dir / cache_name).write_text(response.text, encoding="utf-8")
         return body
 
-    def _hits(self, query: str, kind: str, **extra) -> list:
+    def _hits(self, query: str, kind: str, target: int | None = None, **extra) -> list:
         digest = hashlib.sha256(query.encode()).hexdigest()[:12]
-        body = self._request(
-            "search",
-            {"q": query, "advanced": "y", "type1": kind,
-             "method": "exact" if kind == "word" else "include", **extra},
-            f"search_{kind}_{digest}.json",
-        )
+        params = {"q": query, "advanced": "y", "type1": kind,
+                  "method": "exact" if kind == "word" and not target else "include", **extra}
+        if target:
+            params["target"] = target
+        body = self._request("search", params,
+                             f"search_{kind}{f'_t{target}' if target else ''}_{digest}.json")
         return parse_search(body)
 
-    def _find(self, query: str, kind: str) -> list:
+    def _find(self, query: str, kind: str, by: str = "headword") -> list:
+        if by == "meaning":  # the words whose 뜻풀이 contains the query
+            return self._hits(query, kind, target=9)[:MAX_SENSES]
         hits = self._hits(query, kind)
         if kind == "word" and not query.endswith("다"):
             # An exact search for 기진맥진 finds only the noun, so try 기진맥진하다 too.
@@ -73,9 +77,9 @@ class DictionaryClient:
                 hits.sort(key=lambda h: -len(set(words) & set(_content(display_headword(h[0])))))
         return hits[:MAX_SENSES]
 
-    def search(self, query: str, kind: str) -> list:
+    def search(self, query: str, kind: str, by: str = "headword") -> list:
         results = []
-        for raw, code in self._find(query, kind):
+        for raw, code in self._find(query, kind, by):
             view = parse_view(
                 self._request("view", {"method": "target_code", "q": code}, f"view_{code}.json")
             )
@@ -90,4 +94,33 @@ class DictionaryClient:
                 **view,
                 "example_note": None if view["examples"] else "예문 없음",
             })
-        return results
+        return results + self._similar_candidates(results, kind)
+
+    def _similar_candidates(self, results: list, kind: str) -> list:
+        """The 비슷한말 of the results as extra candidates: dictionary calls only, no model call.
+        One that cannot be read is skipped; the main results are never lost."""
+        known = {r["target_code"] for r in results}
+        extra = []
+        for result in results:
+            for similar in result["similar"]:
+                if len(extra) >= MAX_SIMILAR:
+                    return extra
+                if similar["target_code"] in known:
+                    continue
+                known.add(similar["target_code"])
+                try:
+                    view = parse_view(self._request(
+                        "view", {"method": "target_code", "q": similar["target_code"]},
+                        f"view_{similar['target_code']}.json"))
+                except DictionaryError:
+                    continue
+                if view is None:
+                    continue
+                raw = view["word_raw"] or similar["word"]
+                extra.append({
+                    "target_code": similar["target_code"], "kind": kind, "headword_raw": raw,
+                    "headword": display_headword(raw), "variants": variants(raw), **view,
+                    "example_note": None if view["examples"] else "예문 없음",
+                    "via": result["headword"],
+                })
+        return extra

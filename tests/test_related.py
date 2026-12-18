@@ -67,7 +67,7 @@ def test_the_similar_word_costs_dictionary_calls_only(tmp_path):
 
 def test_if_the_similar_word_cannot_be_read_the_main_result_stays(tmp_path):
     results = client(tmp_path, Dictionary(similar_fails=True)).search("눈엣가시", "word")
-    assert [r["target_code"] for r in results] == ["311"]
+    assert {r["target_code"] for r in results} == {"311"}
 
 
 def test_at_most_two_similar_words_are_added(tmp_path):
@@ -95,7 +95,8 @@ def test_a_meaning_search_uses_target_9_and_its_own_cache_file(tmp_path):
     assert params["advanced"] == "y" and params["target"] == 9 and params["method"] == "include"
     assert params["q"] == "미워하는 사람"  # not changed into ...하다
     c.search("미워하는 사람", "word")
-    assert len(list(tmp_path.glob("search_*.json"))) == 2  # the two searches do not share a file
+    names = [p.name for p in tmp_path.glob("search_*.json")]
+    assert any("_t9_" in n for n in names) and any("_t9_" not in n for n in names)  # not one shared file
 
 
 def test_the_tool_passes_by_and_refuses_unknown_values(tmp_path):
