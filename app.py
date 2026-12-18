@@ -13,6 +13,7 @@ from coach.agent.model import RESET_NOTE
 from coach.dictionary.parse import display_example, examples_for_display
 from coach.drops import MARKERS, clean, drop_word, marked_view, restore_word
 from coach.mascot import waiting as coach_waiting
+from coach.page_counts import count_label, for_page
 from coach.metrics.chat_spelling import apply_answers, find_spelling_candidates, question as spelling_question
 from coach.metrics.counts import compare_counts
 from coach.metrics.hints import asides, long_sentences
@@ -104,14 +105,14 @@ def counts_after(revised, period):
     yes = {c["written"] for c in state.get("spell_candidates", [])
            if state.get("spelling_answers", {}).get(str(c["start"])) == "yes"}
     candidates = [c for c in find_spelling_candidates(revised) if c["written"] in yes]
-    return apply_answers(found, candidates, {str(c["start"]): "yes" for c in candidates})
+    return for_page(apply_answers(found, candidates, {str(c["start"]): "yes" for c in candidates}))
 
 
 def answer_spelling(start, answer):
     """My yes/no about a chat spelling. Only the findings change, never my text."""
     state["spelling_answers"][str(start)] = answer
-    state["findings"] = apply_answers(state["base_findings"], state["spell_candidates"],
-                                      state["spelling_answers"])
+    state["findings"] = for_page(apply_answers(state["base_findings"], state["spell_candidates"],
+                                               state["spelling_answers"]))
 
 
 def save(**fields):
@@ -171,8 +172,8 @@ if st.button("코치에게 보내기", key="send"):
         state["base_findings"] = find_overused(draft, period)
         state["spell_candidates"] = find_spelling_candidates(draft)
         state.setdefault("spelling_answers", {})
-        state["findings"] = apply_answers(state["base_findings"], state["spell_candidates"],
-                                          state["spelling_answers"])
+        state["findings"] = for_page(apply_answers(state["base_findings"], state["spell_candidates"],
+                                                   state["spelling_answers"]))
         waiting = [c for c in state["spell_candidates"] if str(c["start"]) not in state["spelling_answers"]]
         if waiting:  # ask first; the model is not called until I answer
             state.pop("question", None)
@@ -195,7 +196,8 @@ if state.get("draft"):
     if findings["items"]:
         for item in findings["items"]:
             label = "유행어·말버릇" if item["type"] == "slang" else "반복"
-            line = f"- **{item['expression']}** · {label} · {item['count']}번"
+            line = (f"- **{item['expression']}** · {label} · "
+                    f"{count_label(item, bool(state.get('period')))}")
             if item["expression"] in MARKERS:
                 left, right = st.columns([3, 2])
                 left.markdown(line)
