@@ -152,6 +152,15 @@ def usable_levels(entry: dict, for_slang: bool = False) -> list:
     return levels
 
 
+def _belongs_to(previous: str) -> bool:
+    """The word before an expression belongs to it only as its object (밤을) or a modifier
+    (진짜). A subject, a time or a place (기간에, 시험은) does not."""
+    tokens = tokenize(previous)
+    if not tokens:
+        return False
+    return base_tag(tokens[-1].tag) == "JKO" or (len(tokens) == 1 and base_tag(tokens[0].tag) == "MAG")
+
+
 def _phrase_around(draft: str, start: int, word: str) -> str:
     """The words in the same sentence that the expression at `start` belongs to."""
     words = []  # (start, end) of each space-separated word in the sentence
@@ -171,8 +180,9 @@ def _phrase_around(draft: str, start: int, word: str) -> str:
                 break
     elif word in FUNCTION_WORDS and word != "것 같다":
         last = min(index + 1, len(words) - 1)
-    else:  # the expression is the predicate or a noun: take the word before it too
-        first = max(index - 1, 0)
+    else:  # the expression is the predicate or a noun
+        if index > 0 and _belongs_to(draft[words[index - 1][0] : words[index - 1][1]]):
+            first = index - 1
         if word == "것 같다":
             last = min(index + 1, len(words) - 1)
     return draft[words[first][0] : words[last][1]]
