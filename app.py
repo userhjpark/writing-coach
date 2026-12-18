@@ -31,6 +31,7 @@ from coach.tools.pick_prompt import pick_prompt
 
 LEVELS = ["일상", "어른스럽게", "멋드러지게"]
 DONE = "보냈어요 ✓"
+AI_LABEL = "AI 제안 (사전에 없는 표현)"
 
 
 def action_button(label, key, current):
@@ -273,8 +274,9 @@ if state.get("draft") and question and question["action"] == "ask":
             state["suggested"] = suggestion_stage(
                 services.model, services.dictionary, state["draft"], state["findings"],
                 answer, log, state.setdefault("taken", {}),
-                blocked=services.memory.blocked_forms())
-        save(answer=answer, suggestions=state["suggested"]["suggestions"])
+                blocked=services.memory.blocked_forms(), situation=state.get("level"))
+        save(answer=answer, suggestions=state["suggested"]["suggestions"],
+             ai_proposals=state["suggested"].get("proposals", []))
         if not state["suggested"]["error"]:  # a failed pick leaves the button ready to try again
             mark_done("suggest", answer)
 
@@ -283,10 +285,12 @@ if suggested:
     st.subheader("써 볼 만한 표현")
     if suggested["error"]:
         st.error(suggested["error"])
-    elif not suggested["suggestions"] and not suggested["drops"]:
+    elif not suggested["suggestions"] and not suggested["drops"] and not suggested.get("proposals"):
         st.info("이번에는 알맞은 표현을 찾지 못했어요.")
     entries, drops = suggested["suggestions"], suggested["drops"]
-    phrases = dict.fromkeys([e["replaces"] for e in entries] + [d["phrase"] for d in drops])
+    ai = suggested.get("proposals", [])
+    phrases = dict.fromkeys([e["replaces"] for e in entries] + [d["phrase"] for d in drops]
+                            + [p["replaces"] for p in ai])
     for phrase in sorted(phrases, key=state["draft"].find):
         options = [e for e in entries if e["replaces"] == phrase]
         with st.container(border=True):  # one box per phrase
@@ -308,11 +312,16 @@ if suggested:
                 key = f"insert_{entry['target_code']}_{state['draft'].find(phrase)}"
                 st.toggle("넣어 보기", key=key, on_change=toggle_insert,
                           args=(key, phrase, entry["headword"]))
+            for proposal in [p for p in ai if p["replaces"] == phrase]:
+                st.markdown(f"### {proposal['expression']} :gray[· {AI_LABEL}]")
+                st.caption("사전에 없는 표현이에요. 뜻과 예문이 없고, 쓸지는 내가 정해요.")
             if slang:  # the slang is dealt with first, then the intensifier
                 for drop in hints:
                     st.caption(hint_text(drop["word"]))
     if suggested["suggestions"]:
         st.caption("뜻과 예문: 국립국어원 우리말샘")
+    if ai:
+        st.caption("‘AI 제안’은 사전에서 가져온 것이 아니라 코치가 직접 떠올린 표현 조각이에요.")
 
 dropping = any(state.get(f"drop_{word}") for word in MARKERS)
 if state.get("draft") and (suggested or dropping or state.get("box_opened")):

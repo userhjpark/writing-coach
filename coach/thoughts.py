@@ -19,6 +19,8 @@ def _line(entry: dict) -> str | None:
         return f"사전에서 ‘{entry.get('query', '')}’ 찾기"
     if step == "suggest_expressions" and decision == "suggested":
         return "표현 고르기"
+    if step == "suggest_expressions" and decision == "ai proposal":
+        return "AI 제안(사전에 없는 표현)을 낸 이유"
     if step == "judge_sentence" and decision == "natural":
         return "자연스럽다고 본 이유"
     if step == "judge_sentence" and decision == "awkward":

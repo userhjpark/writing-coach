@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 ID = re.compile(r"\d{8}-\d{6}-[0-9a-f]{4}")
-UPDATABLE = {"question", "answer", "revised", "suggestions", "judgement", "counts"}
+UPDATABLE = {"question", "answer", "revised", "suggestions", "judgement", "counts", "ai_proposals"}
 SUGGESTION_FIELDS = ("target_code", "headword", "headword_raw", "definition", "examples",
                      "level", "replaces")
 

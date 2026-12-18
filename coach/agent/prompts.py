@@ -19,9 +19,18 @@ QUESTION = RULES + """
 그대로 옮기기 어려우면 인용하지 않고 묻는다."""
 
 
-def suggestion() -> str:
+LITERARY = """
+글쓴이가 문학처럼(멋드러지게) 상황을 골랐다. 사전에서 찾은 표현과 따로, suggest_expressions의 own_proposals에
+표시한 구절마다 이미지나 비유가 살아 있는 문학적 표현 조각을 1~2개까지 제안해도 된다.
+- 반드시 짧은 조각(네 어절 이하)이다. 문장이 아니고, 글쓴이의 구절을 고쳐 쓴 것도 아니다.
+- replaces에는 바꿀 구절을 글에서 그대로 옮기고, reason에는 왜 그 이미지가 어울리는지 한 문장으로 쓴다.
+- 사전에 없는 표현이므로 뜻이나 예문은 쓰지 않는다. own_proposals는 없어도 된다.
+"""
+
+
+def suggestion(literary: bool = False) -> str:
     levels = LEVELS.read_text(encoding="utf-8") if LEVELS.exists() else ""
-    return RULES + """
+    return RULES + (LITERARY if literary else "") + """
 지금 할 일: 유행어·반복 표현이 들어 있는 구절 전체를 더 잘 표현할 말을 찾는다.
 <answer>는 글쓴이가 코치의 질문에 답한 것이다. 구절이 무슨 뜻인지 이해하고 검색어를 고를 때 참고한다. 답을 옮기거나 고쳐 쓰지 않는다.
 유행어가 든 구절(진짜 레전드였다)은 강조 부사보다 유행어(레전드)의 뜻을 먼저 다룬다. 이때는 압권, 일품 같은 명사도 어른스럽게로 제안할 수 있다.

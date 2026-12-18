@@ -120,3 +120,26 @@ def check_example(example: str, sentence: str) -> str | None:
     if _normalized(example) == _normalized(sentence):
         return "The example is the user's own sentence."
     return None
+
+
+MAX_PROPOSAL_WORDS = 4
+MAX_PROPOSAL_LENGTH = 25
+
+
+def check_proposal(expression: str, phrase: str, draft: str) -> str | None:
+    """An AI proposal (not from the dictionary) must be a short fragment, never a sentence and
+    never a rewrite of the user's phrase."""
+    expression = str(expression or "").strip()
+    if not expression:
+        return "No expression was given."
+    if len(expression) > MAX_PROPOSAL_LENGTH or len(expression.split()) > MAX_PROPOSAL_WORDS:
+        return "The proposal is too long to be a fragment."
+    if re.search(r"[.!?。]", expression):
+        return "The proposal is a sentence, not a fragment."
+    if _normalized(phrase) in _normalized(expression):
+        return "The proposal contains the user's phrase."
+    if OFFERS.search(expression):
+        return "The proposal offers wording for the user."
+    if len(_words(expression) & _words(draft)) > MAX_SHARED_WORDS:
+        return "The proposal copies too many of the user's own words."
+    return None

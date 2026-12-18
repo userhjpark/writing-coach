@@ -5,7 +5,7 @@ Only the tools listed for a stage can run. Free text from the model is never sho
 import json
 
 from coach.agent import prompts
-from coach.agent.guard import check_message
+from coach.agent.guard import check_message, check_proposal
 from coach.agent.levels import (HIGHER, SLANG_MEANINGS, check_option, drop_options, is_slang,
                                 target_phrases, usable_levels)
 from coach.agent.model import ModelError
@@ -34,6 +34,23 @@ SUGGEST_SCHEMA = {"type": "function", "function": {
         "reason": {"type": "string"},
     }, "required": ["suggestions", "reason"]},
 }}
+
+
+PROPOSAL_SCHEMA = {"type": "array", "items": {"type": "object", "properties": {
+    "replaces": {"type": "string", "description": "바꿀 구절을 글에서 그대로 옮긴 것"},
+    "expression": {"type": "string", "description": "사전에 없는 문학적 표현 조각 (문장 아님, 네 어절 이하)"},
+    "reason": {"type": "string", "description": "왜 그 이미지가 어울리는지 한 문장"},
+}, "required": ["replaces", "expression", "reason"]}}
+MAX_PROPOSALS_PER_PHRASE = 2
+
+
+def suggest_schema(literary: bool) -> dict:
+    """suggest_expressions; at 문학처럼 it also accepts the agent's own fragments."""
+    if not literary:
+        return SUGGEST_SCHEMA
+    schema = json.loads(json.dumps(SUGGEST_SCHEMA))
+    schema["function"]["parameters"]["properties"]["own_proposals"] = PROPOSAL_SCHEMA
+    return schema
 
 
 def safe_reason(reason: str, draft: str) -> str:
@@ -158,11 +175,13 @@ def question_stage(model, draft: str, findings: dict, log) -> dict:
 
 
 def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str, log,
-                     taken: dict | None = None, blocked: set | None = None) -> dict:
+                     taken: dict | None = None, blocked: set | None = None,
+                     situation: str | None = None) -> dict:
     """`taken` (headword -> phrase) lasts a whole session, so no expression is used twice.
     `blocked` holds every spelling of the expressions the user does not want to see. A caller that
     passes nothing gets the default list, so no script can forget it (R3″); a caller's own list,
     even an empty one, replaces the default."""
+    literary = situation == "멋드러지게"  # only then may the agent add fragments of its own
     taken = {} if taken is None else taken
     blocked = MemoryStore().blocked_forms() if blocked is None else blocked
     expressions = [i["expression"] for i in findings["items"]]
@@ -177,10 +196,10 @@ def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str,
         log.add("suggest_expressions", "skipped",
                 "Nothing was detected, so there is no phrase to improve." if not expressions else
                 "Only function words or repeated nouns were found, so there is no phrase to replace.")
-        return {"suggestions": [], "drops": hints, "error": None}
+        return {"suggestions": [], "drops": hints, "proposals": [], "error": None}
     new_click(model)
     messages = [
-        {"role": "system", "content": prompts.suggestion()},
+        {"role": "system", "content": prompts.suggestion(literary)},
         {"role": "user", "content": "\n".join([
             prompts.wrap("writing", draft),
             prompts.wrap("answer", answer),
@@ -196,6 +215,7 @@ def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str,
     overused = listed_expressions() | set(expressions)
     rounds = {"now": 0}
     held = {}  # valid options kept while the model is asked for a 멋드러지게 one
+    proposals = []  # the agent's own fragments (not from the dictionary), kept apart from suggestions
 
     def finish(chosen: dict, reason: str) -> dict:
         """Only phrases with an option above 일상 are shown."""
@@ -209,13 +229,36 @@ def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str,
                 target_codes=[o["target_code"] for o in kept])
         taken.update({o["headword"]: o["replaces"] for o in kept})
         phrases = list(dict.fromkeys(o["replaces"] for o in kept))
-        return {"suggestions": kept, "drops": drop_options(phrases, draft, findings)}
+        return {"suggestions": kept, "drops": drop_options(phrases, draft, findings),
+                "proposals": list(proposals), "error": None}
 
     def choices() -> str:
         """The only codes that can be submitted, so the model does not make any up."""
         lines = [f"{code} {e['headword']} ({', '.join(levels_for(e))})"
                  for code, e in found.items() if levels_for(e)]
         return "\n고를 수 있는 target_code:\n" + "\n".join(lines) if lines else ""
+
+    def collect_proposals(asked):
+        """Keep each valid fragment alone; a bad one is dropped and logged."""
+        for item in (asked if isinstance(asked, list) else []):
+            item = item if isinstance(item, dict) else {}
+            phrase, expression = str(item.get("replaces") or "").strip(), str(item.get("expression") or "").strip()
+            why = str(item.get("reason") or "").strip()
+            problem = (None if phrase in {t["phrase"] for t in targets}
+                       else "'replaces' is not one of the marked phrases.")
+            problem = problem or ("The proposal has no reason." if not why else None)
+            problem = problem or check_proposal(expression, phrase, draft)
+            problem = problem or ("The proposal is on the user's don't-want list." if expression in blocked else None)
+            if not problem and any(p["expression"] == expression for p in proposals):
+                continue  # the same fragment again
+            if not problem and sum(p["replaces"] == phrase for p in proposals) >= MAX_PROPOSALS_PER_PHRASE:
+                problem = "Only two proposals are kept for one phrase."
+            if problem:
+                log.add("suggest_expressions", "ai proposal rejected", problem)
+                continue
+            reason = safe_reason(why, draft)
+            proposals.append({"replaces": phrase, "expression": expression, "reason": reason})
+            log.add("suggest_expressions", "ai proposal", reason, expression=expression)
 
     def handle(name, args):
         reason = safe_reason(args.get("reason"), draft)
@@ -256,6 +299,8 @@ def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str,
                 reply["note"] = "글에서 너무 많이 쓴 말은 제안할 수 없어요. 대신할 다른 말을 검색하세요."
             return reply, None
 
+        if literary:
+            collect_proposals(args.get("own_proposals"))
         wanted = args.get("suggestions")
         wanted = wanted if isinstance(wanted, list) else []
         chosen = dict(held)
@@ -306,15 +351,15 @@ def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str,
         # The model tends to keep searching, so stop once it has something to choose from.
         enough = any(HIGHER & set(levels_for(entry)) for entry in found.values())
         if number == MAX_ROUNDS or enough:
-            return [SUGGEST_SCHEMA]
-        return [search_dictionary.SCHEMA, SUGGEST_SCHEMA]
+            return [suggest_schema(literary)]
+        return [search_dictionary.SCHEMA, suggest_schema(literary)]
 
     try:
         result = _run(model, messages, schemas, handle, "suggest_expressions", log, choices)
     except ModelError as error:
         log.add("suggest_expressions", "failed", str(error))
         if not held:
-            return {"suggestions": [], "drops": hints, "error": str(error)}
+            return {"suggestions": [], "drops": hints, "proposals": [], "error": str(error)}
         result = None
     if result is None and held:
         result = finish(held, "No 멋드러지게 option followed, so the earlier choices are shown.")
@@ -323,10 +368,10 @@ def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str,
         log.add("suggest_expressions", "gave up",
                 f"The model did not choose within {MAX_ROUNDS} rounds, although {len(found)} dictionary "
                 f"results were found and {usable} were usable at a level above 일상.")
-        return {"suggestions": [], "drops": hints, "error": NO_PICK}
-    if not result["suggestions"]:
+        return {"suggestions": [], "drops": hints, "proposals": [], "error": NO_PICK}
+    if not result["suggestions"] and not result["proposals"]:
         log.add("suggest_expressions", "no suggestions",
                 "The model's choice had no option that can be shown: it was empty, or every phrase "
                 "had only a 일상 option.")
         return {**result, "error": NO_PICK}
-    return {**result, "error": None}
+    return result

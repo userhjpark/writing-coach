@@ -19,7 +19,7 @@ from coach.metrics.overused import find_overused
 
 LABEL = "AI 제안 (사전에 없는 표현)"
 DRAFT = "오늘 진짜 너무 피곤했다. 진짜 아무것도 하기 싫었다."
-PHRASE = "진짜 아무것도 하기 싫었다"
+PHRASE = "진짜 너무 피곤했다"  # the first phrase the coach marks in DRAFT
 
 
 def test_a_fragment_is_accepted_and_a_sentence_or_a_copy_is_not():
@@ -27,8 +27,8 @@ def test_a_fragment_is_accepted_and_a_sentence_or_a_copy_is_not():
     assert check_proposal("", PHRASE, DRAFT)
     assert check_proposal("나는 오늘 물먹은 솜처럼 가라앉아 아무것도 하지 못했다.", PHRASE, DRAFT)  # a sentence
     assert check_proposal("하나 둘 셋 넷 다섯 여섯", PHRASE, DRAFT)  # too many words for a fragment
-    assert check_proposal("진짜 아무것도 하기 싫었다 솜처럼", PHRASE, DRAFT)  # contains the user's phrase
-    assert check_proposal("아무것도 하기 싫은 하루", PHRASE, DRAFT)  # copies the user's own words
+    assert check_proposal("진짜 너무 피곤했다 솜처럼", PHRASE, DRAFT)  # contains the user's phrase
+    assert check_proposal("너무 피곤하고 하기 싫은 몸", PHRASE, DRAFT)  # copies the user's own words
 
 
 def test_the_prompt_mentions_own_proposals_only_when_the_situation_is_literary():
@@ -36,7 +36,7 @@ def test_the_prompt_mentions_own_proposals_only_when_the_situation_is_literary()
     assert "own_proposals" not in prompts.suggestion()
 
 
-DICT = {"녹초": "1"}
+DICT = {"기진맥진하다": "1"}
 
 
 def get(url, params, timeout):
@@ -58,7 +58,7 @@ def suggest(*proposals, dictionary=True):
 
 
 def search():
-    return call("search_dictionary", query="녹초", kind="word", reason="확인")
+    return call("search_dictionary", query="기진맥진하다", kind="word", reason="확인")
 
 
 def run(*replies, situation="멋드러지게", log=None):
@@ -70,7 +70,7 @@ def run(*replies, situation="멋드러지게", log=None):
 
 def test_proposals_are_kept_apart_from_the_dictionary_suggestions_and_their_reason_is_logged():
     result, _, log = run(search(), suggest(proposal(), proposal("바닥에 눕는 마음")))
-    assert [s["headword"] for s in result["suggestions"]] == ["녹초"]  # only dictionary entries here
+    assert [s["headword"] for s in result["suggestions"]] == ["기진맥진하다"]  # only dictionary entries here
     assert [p["expression"] for p in result["proposals"]] == ["물먹은 솜처럼 가라앉다", "바닥에 눕는 마음"]
     assert all(p["replaces"] == PHRASE and p["reason"] for p in result["proposals"])
     logged = [e for e in log.entries if e["decision"] == "ai proposal"]
