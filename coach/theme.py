@@ -11,15 +11,17 @@ glossy button sets, a blank classic window. See worklog.md.
 """
 import streamlit as st
 
+from coach.mascot import MASCOT_CSS
+
 PALETTE = {
     "ink": "#1f1b16", "cream": "#f3ecdc", "sheet": "#fbf6e9", "white": "#ffffff", "edge": "#d8ccb0",
-    "sky": "#94c8f5", "sky_shade": "#bcdcf8", "navy": "#0f2b52", "navy_shade": "#0a1f3f", "navy_ink": "#0e2340",
-    "red": "#b3261e", "red_deep": "#650d09", "coral": "#e8806f",
+    "sky_top": "#e3f0fb", "sky": "#c9e0f6", "sky_bottom": "#bcd8f2", "sky_shade": "#b4d3f0", "navy_ink": "#0e2340",
+    "dusk_top": "#445a88", "dusk": "#3d5281", "dusk_bottom": "#33466f", "dusk_shade": "#2e3f66",
+    "red": "#b3261e", "red_deep": "#650d09", "coral": "#ffcdc0",
     "pencil": "#ffd84d", "highlighter": "#fbe58b", "green": "#c9efc9",
     "blue_hi": "#cfe6ff", "blue_lo": "#8fc1f5", "blue_edge": "#3b7fc4",
     "green_hi": "#e6f6b8", "green_lo": "#b8db6e", "green_edge": "#7fa33a",
     "pink_hi": "#fde6f0", "pink_lo": "#f6b3d0", "pink_edge": "#d9689b",
-    "grey_hi": "#f4f6f8", "grey_lo": "#d8dde3", "grey_edge": "#9aa3ad",
     "bar_hi": "#2f78c8", "bar_lo": "#1f5aa0", "bar_edge": "#2a62a8",
     "clip_blue": "#3f6aa8", "clip_steel": "#aeb6c2", "wire": "#6b6b6b",
 }
@@ -28,7 +30,7 @@ PALETTE = {
 _FELT = ("url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E"
          "%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E"
          "%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E"
-         "%3Crect width='160' height='160' filter='url(%23n)' opacity='.10'/%3E%3C/svg%3E\")")
+         "%3Crect width='160' height='160' filter='url(%23n)' opacity='.06'/%3E%3C/svg%3E\")")
 # A paper clip (grey wire), a small blue binder clip, a heart for the window title bars, three window buttons.
 _PAPER_CLIP = ("url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='54' viewBox='0 0 22 54'%3E"
                "%3Cpath d='M6 44V12a5 5 0 0 1 10 0v30a3 3 0 0 1-6 0V15' fill='none' stroke='%236b6b6b' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E\")")
@@ -45,12 +47,15 @@ _WINDOW_BUTTONS = ("url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
 
 CSS = """
 :root{
-  --ink:#1f1b16; --sheet:#fbf6e9; --white:#ffffff;
-  --bg:light-dark(#94c8f5,#0f2b52); --shade:light-dark(#bcdcf8,#0a1f3f);
-  --fg:light-dark(#0e2340,#f3ecdc); --pen:light-dark(#650d09,#e8806f);
+  --ink:#1f1b16; --sheet:#fbf6e9; --white:#ffffff; --edge:#d8ccb0;
+  --bg:light-dark(#c9e0f6,#3d5281); --shade:light-dark(#b4d3f0,#2e3f66);
+  --bg-top:light-dark(#e3f0fb,#445a88); --bg-bottom:light-dark(#bcd8f2,#33466f);
+  --fg:light-dark(#0e2340,#f3ecdc); --pen:light-dark(#650d09,#ffcdc0);
   --ui:'Gowun Dodum',sans-serif; --writing:'Gowun Batang',serif;
 }
-[data-testid="stApp"]{background-color:var(--bg);background-image:__FELT__}
+[data-testid="stApp"]{background-color:var(--bg);background-image:__FELT__,linear-gradient(to bottom,var(--bg-top),var(--bg-bottom));
+  background-attachment:fixed}
+[data-testid="stApp"],[data-testid="stApp"] *{word-break:keep-all;overflow-wrap:anywhere}
 [data-testid="stAppViewContainer"],[data-testid="stMain"],[data-testid="stHeader"]{background:none!important}
 [data-testid="stSidebar"]{background:var(--shade)!important}
 [data-testid="stSidebarContent"]{background:var(--shade)!important}
@@ -91,6 +96,8 @@ textarea,input[type=text]{font-family:var(--writing)!important;font-size:18px!im
 .st-key-sheet_note_3{transform:rotate(-.4deg)}
 .st-key-sheet_note_4{transform:rotate(.5deg)}
 [class*="st-key-sheet_"]{--fg:#1f1b16;--pen:#b3261e}
+[data-testid="stHtml"]{color:var(--fg)}
+[class*="st-key-sheet_"] label:has(input:not(:checked)) > div:first-of-type{background:var(--edge)!important;border:1.5px solid var(--ink);box-sizing:content-box}
 .st-key-sheet_question,.st-key-sheet_decision,.st-key-sheet_first,.st-key-sheet_final,
 [class*="st-key-sheet_note_"],[class*="st-key-sheet_spell_"],[class*="st-key-sheet_sentence_"],[class*="st-key-sheet_entry_"],
 [data-testid="stVerticalBlockBorderWrapper"]{background:var(--sheet)!important;
@@ -109,34 +116,34 @@ textarea,input[type=text]{font-family:var(--writing)!important;font-size:18px!im
 .st-key-window_start::after,.st-key-window_thoughts::after{content:"";position:absolute;top:.38rem;right:.8rem;width:72px;height:22px;
   background:__WINDOW_BUTTONS__ no-repeat center/contain;pointer-events:none}
 .st-key-window_thoughts [data-testid="stHeading"]{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.stButton button,[data-testid="stBaseButton-secondary"]{color:var(--ink);border:1.5px solid #9aa3ad;border-radius:12px;box-shadow:none;
+.stButton button,[data-testid="stBaseButton-secondary"]{color:var(--ink);border:1.5px solid #3b7fc4;border-radius:12px;box-shadow:none;
   font-size:.98rem;padding:.35rem 1.1rem;
-  background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,0) 50%),linear-gradient(#f4f6f8,#d8dde3)}
-.stButton button p{color:var(--ink)!important}
-.st-key-start_today button,.st-key-send button,.st-key-suggest button{border-color:#3b7fc4;border-radius:12px;
   background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,0) 50%),linear-gradient(#cfe6ff,#8fc1f5)}
+.stButton button p{color:var(--ink)!important}
 .st-key-judge button,[class*="st-key-rejudge_"] button{border-color:#7fa33a;border-radius:12px;
   background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,0) 50%),linear-gradient(#e6f6b8,#b8db6e)}
 .st-key-finish button{border-color:#d9689b;border-radius:12px;
   background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,0) 50%),linear-gradient(#fde6f0,#f6b3d0)}
 .stButton button:hover{filter:brightness(1.04);border-color:#3b7fc4;color:var(--ink)}
 .stButton button:active{transform:translateY(1px)}
-.stButton button:disabled{border-style:dashed;color:var(--ink);filter:none}
+.stButton button:disabled{border-style:dashed;border-color:#3b7fc4;color:var(--ink);filter:none;opacity:1}
 .st-key-start_today{width:100%}
-.st-key-start_today button{width:100%;min-height:4.8rem;border-width:1.5px;border-bottom:6px solid #3b7fc4;border-radius:16px;
-  font-size:1.6rem;font-weight:700;transition:none}
-.st-key-start_today button p{font-size:1.6rem;font-weight:700;line-height:1.3}
-.st-key-start_today button:active{border-bottom-width:3px;transform:translateY(3px)}
+.st-key-start_today button{width:100%;min-height:3.8rem;border-radius:16px;font-size:1.35rem;transition:none}
+.st-key-start_today button p{font-size:1.35rem;line-height:1.3}
 [data-testid="stAlert"],[data-testid="stAlertContainer"],[data-testid="stAlert"] > div{background:transparent!important;border:0!important;box-shadow:none!important;padding:.2rem 0!important;color:var(--pen)}
 [data-testid="stAlert"] svg,[data-testid="stAlertDynamicIcon"]{display:none!important}
 [data-testid="stAlert"] p,[data-testid="stAlertContainer"]{color:var(--pen)!important}
-.stElementContainer:has(iframe){opacity:1!important;transition:none!important}
+.stElementContainer:has(.nc-row){opacity:1!important;transition:none!important}
+__MASCOT__
+[data-testid="stSidebarNav"] li:first-of-type [data-testid="stSidebarNavLink"] p{display:none}
+[data-testid="stSidebarNav"] li:first-of-type [data-testid="stSidebarNavLink"] span{height:auto!important;display:block;overflow:visible!important;width:auto!important;white-space:nowrap}
+[data-testid="stSidebarNav"] li:first-of-type [data-testid="stSidebarNavLink"] span::after{content:"글쓰기";visibility:visible;display:block;height:2rem;line-height:2rem;font-size:.95rem;color:var(--fg)}
 [data-testid="stExpander"] details{border:0;border-top:1px solid var(--fg);border-radius:0;background:transparent}
 [data-testid="stRadio"] [role=radiogroup]{gap:1.1rem}
 hr{border:0;border-top:1px solid var(--fg)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 """
-for _name, _value in (("__FELT__", _FELT), ("__PAPER_CLIP__", _PAPER_CLIP), ("__BINDER_CLIP__", _BINDER_CLIP),
+for _name, _value in (("__MASCOT__", MASCOT_CSS), ("__FELT__", _FELT), ("__PAPER_CLIP__", _PAPER_CLIP), ("__BINDER_CLIP__", _BINDER_CLIP),
                       ("__HEART__", _HEART), ("__WINDOW_BUTTONS__", _WINDOW_BUTTONS)):
     CSS = CSS.replace(_name, _value)
 

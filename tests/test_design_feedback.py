@@ -116,6 +116,7 @@ def test_my_boxes_are_white_with_a_clear_border_bigger_text_and_padding():
 
 
 def test_nothing_is_dimmed_or_faint_grey():
-    for value in re.findall(r"opacity:([\d.]+)", CSS):
+    # the mascot's rotating lines and tips fade in and out on purpose, one visible at a time (see mascot tests)
+    for value in re.findall(r"opacity:([\d.]+)", CSS.replace(mascot.MASCOT_CSS.replace(" ", ""), "")):
         assert float(value) >= 0.9, value
     assert "color:gray" not in CSS and "#888" not in CSS

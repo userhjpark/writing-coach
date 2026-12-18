@@ -21,14 +21,14 @@ baseRadius = "small"
 
 [theme.light]
 primaryColor = "#b3261e"
-backgroundColor = "#94c8f5"
-secondaryBackgroundColor = "#bcdcf8"
+backgroundColor = "#c9e0f6"
+secondaryBackgroundColor = "#b4d3f0"
 textColor = "#0e2340"
 
 [theme.dark]
-primaryColor = "#e8806f"
-backgroundColor = "#0f2b52"
-secondaryBackgroundColor = "#0a1f3f"
+primaryColor = "#ffcdc0"
+backgroundColor = "#3d5281"
+secondaryBackgroundColor = "#2e3f66"
 textColor = "#f3ecdc"
 
 [[theme.fontFaces]]

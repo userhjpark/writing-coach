@@ -94,7 +94,7 @@ def test_decoration_only_at_the_edges_and_at_most_three_details():
     assert "clip-path:polygon(" in rule(".st-key-sheet_text")  # the torn bottom edge
     binder = rule(".st-key-sheet_question::before")
     assert "svg" in binder and "pointer-events:none" in binder  # a small blue binder clip
-    angles = [float(a) for a in re.findall(r"rotate\((-?[\d.]+)deg\)", CSS)]
+    angles = [float(a) for a in re.findall(r"st-key-sheet_note_\d\{transform:rotate\((-?[\d.]+)deg\)", CSS)]
     assert angles and max(abs(a) for a in angles) <= 1.5  # scraps are only slightly rotated
     assert ".st-key-sheet_note_1" in CSS
     details = {"paper clip": clip, "binder clip": binder, "scraps": "rotate("}
@@ -142,7 +142,7 @@ def test_all_buttons_share_the_send_buttons_style_with_green_and_pink_in_the_sam
 def test_the_big_start_button_is_the_same_button_just_larger():
     block = rule(".st-key-start_today button")
     assert "border-bottom" not in block and "border-width" not in block  # no chunky edge: the same thin border
-    assert f"border-radius:{int(re.search(r'border-radius:(\\d+)px', rule('.stButton button')).group(1)) + 4}px" in block or "border-radius:" in block
+    assert re.search(r"border-radius:(\d+)px", block)
     size = float(re.search(r"font-size:([\d.]+)rem", block).group(1))
     assert size >= 1.2 and float(re.search(r"min-height:([\d.]+)rem", block).group(1)) >= 3
     assert P["blue_hi"] not in block  # the colours come from the shared style
