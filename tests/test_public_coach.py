@@ -62,9 +62,9 @@ def test_the_public_page_saves_nothing_a_visitor_writes(public_usage):
     assert built.store.save_draft("방문자의 글")["saved"] is False
 
 
-def test_the_public_counter_is_a_numbers_only_file_outside_the_repo_folders(public_usage):
-    assert services.PUBLIC_USAGE.name == "writing_coach_public_usage.json"  # the default, before the fixture
-    assert ROOT not in Path(services.__dict__["PUBLIC_USAGE"]).parents
+def test_the_public_counter_is_a_file_in_the_system_temp_folder_not_in_the_repo():
+    assert services.PUBLIC_USAGE.name == "writing_coach_public_usage.json"
+    assert ROOT not in services.PUBLIC_USAGE.parents
 
 
 def test_the_local_app_is_unchanged(tmp_path):
@@ -95,7 +95,7 @@ def test_sixty_calls_then_a_friendly_korean_message(tmp_path):
     assert post.calls == 60 and c.remaining_today() == 0
     message = error.value.user_message
     assert korean(message) and "60번" in message and "한도" not in message.split("60번")[0]
-    assert "내일 오전 9시" in message and "유행어와 반복 표현 찾기" in message
+    assert "한국 시간 오전 9시" in message and "유행어와 반복 표현 찾기" in message
     assert "OpenRouter" not in message and "1000" not in message  # that is the local note, not the public one
 
 
@@ -170,7 +170,7 @@ def test_the_public_page_runs_the_coach_and_writes_no_file(tmp_path):
     built = public_services(tmp_path, post)
     before = {p for p in tmp_path.rglob("*")}
     at = send(start(built))
-    assert not at.exception and "무엇이 가장 힘들었나요?" in "\n".join(str(m.value) for m in at.markdown + at.info)
+    assert not at.exception and "무엇이 가장 힘들었나요?" in "\n".join(str(m.value) for kind in (at.markdown, at.info) for m in kind)
     assert post.calls == 1
     new = {p for p in tmp_path.rglob("*")} - before
     assert {p.name for p in new} == {"usage.json"}  # only the counter; no records, no log, no memory
@@ -182,7 +182,7 @@ def test_when_the_cap_is_reached_the_page_says_so_kindly_and_the_finder_still_wo
     at = send(start(public_services(tmp_path, post)))
     assert not at.exception and post.calls == 0
     errors = [e.value for e in at.error]
-    assert errors and all(korean(e) and "60번" in e and "내일 오전 9시" in e for e in errors)
+    assert errors and all(korean(e) and "60번" in e and "한국 시간 오전 9시" in e for e in errors)
     assert "진짜" in "\n".join(str(m.value) for m in at.markdown)  # the slang/repeat finder still shows its result
 
 
@@ -206,4 +206,5 @@ def test_the_public_privacy_sentence_with_the_coach_on():
 def test_the_secrets_example_lists_the_two_keys_and_the_optional_model():
     example = (ROOT / ".streamlit" / "secrets.toml.example").read_text(encoding="utf-8")
     assert "OPENROUTER_API_KEY" in example and "OPENDICT_KEY" in example and "AGENT_MODEL" in example
-    assert "SAVE_RECORDS" not in example.replace("never", "")  # saving is never on in the public page
+    import re
+    assert not re.search(r"^\s*SAVE_RECORDS\s*=", example, re.M)  # saving is never turned on in the public page

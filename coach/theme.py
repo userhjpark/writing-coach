@@ -60,7 +60,7 @@ CSS = """
 [data-testid="stSidebar"]{background:var(--shade)!important}
 [data-testid="stSidebarContent"]{background:var(--shade)!important}
 [data-testid="stSidebar"] *{color:var(--fg)}
-.st-key-theme_switch{position:fixed;top:.7rem;right:1.2rem;z-index:1000002;width:auto}
+.st-key-theme_switch{width:auto;padding:.3rem .6rem}
 .st-key-theme_switch label p{font-size:.92rem}
 .st-key-theme_switch label > div:first-of-type{border:1.5px solid var(--fg)!important;box-sizing:content-box}
 .st-key-theme_switch label:has(input:not(:checked)) > div:first-of-type{background:var(--shade)!important}
@@ -182,11 +182,11 @@ def _remember():
 
 
 def apply_theme():
-    """The 낮/밤 switch (top right, the toolbar menu is hidden) and the notebook CSS. Plain text of ours."""
+    """The 낮/밤 switch (in the sidebar under the page links, the toolbar menu is hidden) and the notebook CSS."""
     state = st.session_state
     if "theme_choice" in state:  # my choice carries over to every page
         state["theme_night"] = state["theme_choice"] == "dark"
-    with st.container(key="theme_switch"):
+    with st.sidebar, st.container(key="theme_switch"):  # in the sidebar, under the page links: not over the toolbar
         st.toggle("밤", key="theme_night", value=system_mode() == "dark", on_change=_remember)
     forced = forced_mode()
     force = (f':root,[data-testid="stApp"],[data-testid="stSidebar"]{{color-scheme:{forced}!important}}' if forced else "")

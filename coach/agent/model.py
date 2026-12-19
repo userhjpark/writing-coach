@@ -1,5 +1,6 @@
 """OpenRouter requests: only allowlisted models, and a local daily safety cap."""
 import json
+import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -9,6 +10,7 @@ import requests
 URL = "https://openrouter.ai/api/v1/chat/completions"
 SESSION_LIMIT = 10
 DAILY_LIMIT = 300  # a local safety cap (OpenRouter's own limit is 1000 free-model calls a UTC day)
+PUBLIC_DAILY_LIMIT = 60  # the public Streamlit Cloud page: one cap shared by every visitor
 CLICK_LIMIT = 3  # one button press, retries included
 SPACING = 3.0
 
@@ -17,6 +19,10 @@ SPACING = 3.0
 # so the call counter does too. In Korea that day starts at 09:00.
 RESET_NOTE = ("OpenRouter 무료 모델 한도(하루 1000회)는 UTC 하루 단위예요. "
               "한국 시간 오전 09:00(UTC 00:00)에 다시 채워져요.")
+
+PUBLIC_NOTE = (f"이 공개 페이지는 모든 방문자가 하루 {PUBLIC_DAILY_LIMIT}번을 함께 써요. "
+               "한국 시간 오전 9시에 다시 채워져요.")
+_USAGE_LOCK = threading.Lock()  # visitors are threads of one process: the check and the count must be one step
 
 # The only models this project may call: the free R3 judge, and the coach. The judge is from a
 # different company than the coach. Changing either is a decision, so it is changed here only.
@@ -57,7 +63,8 @@ class LimitError(ModelError):
 
 class ModelClient:
     def __init__(self, key: str, model: str, usage_path: Path | None = None, post=requests.post,
-                 sleep=time.sleep, clock=time.monotonic, session_limit: int = SESSION_LIMIT):
+                 sleep=time.sleep, clock=time.monotonic, session_limit: int = SESSION_LIMIT,
+                 daily_limit: int = DAILY_LIMIT, public: bool = False):
         if model not in ALLOWED_MODELS:
             raise ValueError(f"'{model}' is not on the model allowlist ({', '.join(sorted(ALLOWED_MODELS))}).")
         self._key = key
@@ -67,6 +74,9 @@ class ModelClient:
         self._post, self._sleep, self._clock = post, sleep, clock
         self._last = None
         self.session_limit = session_limit
+        self.daily_limit = daily_limit
+        self.public = public  # the public page: its own cap, its own wording
+        self.reset_note = PUBLIC_NOTE if public else RESET_NOTE
         self.session_calls = 0
         self._click_calls = None
 
@@ -84,10 +94,14 @@ class ModelClient:
         return self._memory_usage
 
     def remaining_today(self) -> int:
-        return max(0, DAILY_LIMIT - self._usage().get(utc_today(), 0))
+        return max(0, self.daily_limit - self._usage().get(utc_today(), 0))
 
     def _count(self):
         """Count before sending: failed requests use up the quota too."""
+        with _USAGE_LOCK:
+            self._count_locked()
+
+    def _count_locked(self):
         if self._click_calls is not None and self._click_calls >= CLICK_LIMIT:
             raise LimitError(f"Stopped after {CLICK_LIMIT} model calls for one click.",
                              ko=f"버튼 한 번에 모델을 부를 수 있는 한도({CLICK_LIMIT}번)에 닿아서 멈췄어요. 잠시 뒤에 다시 눌러 주세요.")
@@ -95,8 +109,12 @@ class ModelClient:
             raise LimitError(f"This session reached its limit of {self.session_limit} model calls.",
                              ko=f"이번 실행에서는 모델을 {self.session_limit}번까지만 부를 수 있는데, 그 한도에 닿았어요.")
         if self.remaining_today() == 0:
-            raise LimitError(f"Today's limit of {DAILY_LIMIT} model calls is used up.",
-                             ko=f"오늘은 모델을 {DAILY_LIMIT}번까지만 부를 수 있는데, 그 한도를 다 썼어요. " + RESET_NOTE)
+            if self.public:
+                ko = (f"오늘 이 공개 페이지에서 코치를 부를 수 있는 횟수({self.daily_limit}번)를 모두 썼어요. "
+                      "한국 시간 오전 9시가 되면 다시 채워져요. 그동안에도 유행어와 반복 표현 찾기는 쓸 수 있어요.")
+            else:
+                ko = f"오늘은 모델을 {self.daily_limit}번까지만 부를 수 있는데, 그 한도를 다 썼어요. " + RESET_NOTE
+            raise LimitError(f"Today's limit of {self.daily_limit} model calls is used up.", ko=ko)
         self.session_calls += 1
         if self._click_calls is not None:
             self._click_calls += 1
