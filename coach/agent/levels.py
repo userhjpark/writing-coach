@@ -222,9 +222,7 @@ def hint_text(word: str) -> str:
     if is_slang(word):
         if word in NOT_NOUNS:
             return "어떤 점이 그랬어요?"
-        last = ord(word[-1]) - 0xAC00
-        ending = "이었어요" if 0 <= last < 11172 and last % 28 else "였어요"
-        return f"어떤 점이 {word}{ending}?"
+        return "어떤 점이 그렇게 느껴졌어요?"  # plain words: a question never quotes slang back
     return f"일상: ‘{word}’ 빼도 뜻이 통하는지 읽어 보세요."
 
 

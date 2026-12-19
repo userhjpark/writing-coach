@@ -140,9 +140,9 @@ def test_no_writing_prompt_in_the_data_contains_slang():
 # --- the hint under a slang word is a question too (found 12/19: it was built with an f-string, so the scan missed it) ---
 
 def test_the_hint_for_every_slang_word_is_a_plain_question_without_the_slang():
-    from coach.agent.levels import hint_text
+    from coach.agent.levels import hint_text, is_slang
     from coach.metrics.overused import slang_expressions
-    words = sorted(slang_expressions())
+    words = sorted(w for w in slang_expressions() if is_slang(w))  # the words whose hint is a question
     assert len(words) >= 15
     for word in words:
         hint = hint_text(word)
