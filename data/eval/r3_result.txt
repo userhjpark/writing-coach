@@ -22,3 +22,11 @@ Disagreements (7): i02, i08, i09, i13, i22, i24, i26.
   (My judgments: 21 괜찮음, 9 과함.) The three runs agreed with each other on 29 of 30 items; run 3 gave the same verdict as run 1 on all 30,
   so the miss comes from the judge disagreeing with me, not from noise between runs or from the endpoint.
 Nothing in the pass rule, the items, my judgments or the prompt was changed after seeing the results.
+
+Note (added 2026-12-19, after the result above): a late free-endpoint run also finished at 20:17.
+It was a run 3 on z-ai/glm-5.3:free that the owner had scheduled in their own terminal; it kept retrying after HTTP 429 and
+finished after the paid run, writing over data/eval/r3_judge/run3.json. The paid run was restored as the official run 3 (as reported
+above), and the late file is kept as data/eval/r3_judge/run3_free_late.json. It answered 30 of 30 with no failures.
+It differs from the paid run on 1 item: i09 (I judged 괜찮음; the paid run said 과함; the free run said 괜찮음).
+The official majority is unchanged: 23 of 30 (76.7%), FAIL. For the note only: with the free copy as run 3 instead,
+the majority would be 24 of 30 (80.0%), which is also below the 85% line (26 of 30), so the outcome would be the same.
