@@ -194,6 +194,7 @@ def test_the_config_error_keeps_its_english_message_and_the_missing_keys():
 
 # --- a guard for the future: no English sentence in a Streamlit call -------------------------------
 
+COVER_TITLE = "WRITING COACH"  # the product name on the start screen, as on the presentation cover (asked for 12/19)
 IGNORED_KEYWORDS = {"key", "type", "icon", "help_key", "args", "on_change", "on_click"}
 
 
@@ -218,7 +219,8 @@ def streamlit_strings(path: Path):
 def test_no_streamlit_call_in_the_app_or_the_pages_has_an_english_sentence():
     found = [(file, line, text) for path in [ROOT / "app.py", *sorted((ROOT / "pages").glob("*.py"))]
              for file, line, text in streamlit_strings(path)
-             if english_sentence(re.sub(r"<[^>]+>", " ", text)) and not text.startswith("<")]
+             if english_sentence(re.sub(r"<[^>]+>", " ", text)) and not text.startswith("<")
+             and text != COVER_TITLE]
     assert found == []
 
 

@@ -52,7 +52,7 @@ CSS = """
   --bg-top:light-dark(#e3f0fb,#445a88); --bg-bottom:light-dark(#bcd8f2,#33466f);
   --fg:light-dark(#0e2340,#f3ecdc); --pen:light-dark(#650d09,#ffcdc0);
   --glow:light-dark(rgba(255,255,255,.55),rgba(150,180,240,.2));
-  --ui:'Gowun Dodum',sans-serif; --writing:'Gowun Batang',serif;
+  --ui:'Gowun Dodum',sans-serif; --writing:'Gowun Batang',serif; --display:'Archivo Black','Arial Black',sans-serif;
 }
 [data-testid="stApp"]{background-color:var(--bg);background-image:__FELT__,radial-gradient(ellipse 70% 55% at 50% 12%,var(--glow),transparent 70%),linear-gradient(to bottom,var(--bg-top),var(--bg-bottom));
   background-attachment:fixed}
@@ -72,8 +72,11 @@ CSS = """
 html,body,[data-testid="stApp"] *:not(mark):not(sup):not([data-testid="stIconMaterial"]){font-family:var(--ui)}
 html,body,[data-testid="stApp"],.stMarkdown,p,li{line-height:2rem;color:var(--fg)}
 .st-key-title_block{margin-bottom:2.4rem}
-.st-key-title_block h1{font-size:1.7rem;padding:0}
-.nc-kicker{font-size:.95rem;letter-spacing:.06em;line-height:1.4;color:var(--fg)}
+.st-key-title_block h1{font-family:var(--display)!important;font-weight:400;font-size:3.6rem;line-height:1.05;
+  letter-spacing:.01em;padding:0;word-break:keep-all}
+.st-key-title_block h1 *{font-family:var(--display)!important}
+.nc-subtitle{font-size:1.25rem;line-height:1.5;margin-top:.5rem;color:var(--fg)}
+@media (max-width:640px){.st-key-title_block h1{font-size:2.5rem}}
 h1{color:var(--fg);font-weight:700;font-size:2rem;letter-spacing:0;padding:0 0 .6rem}
 h2,h3,[data-testid="stHeading"] h2,[data-testid="stHeading"] h3{font-weight:400;font-size:1.05rem;
   color:var(--pen);letter-spacing:.02em;padding:.4rem 0 .1rem}

@@ -42,6 +42,11 @@ url = "app/static/fonts/GowunBatang-Bold.woff2"
 weight = 700
 
 [[theme.fontFaces]]
+family = "Archivo Black"
+url = "app/static/fonts/ArchivoBlack-Regular.woff2"
+weight = 400
+
+[[theme.fontFaces]]
 family = "Gowun Dodum"
 url = "app/static/fonts/GowunDodum-Regular.woff2"
 weight = 400

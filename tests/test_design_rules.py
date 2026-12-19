@@ -26,11 +26,12 @@ def brightness(color):
 def test_light_and_dark_are_separate_themes_and_both_fonts_are_bundled():
     assert CONFIG["server"]["enableStaticServing"] is True
     families = {face["family"] for face in CONFIG["theme"]["fontFaces"]}
-    assert families == {"Gowun Batang", "Gowun Dodum"}
+    assert families == {"Gowun Batang", "Gowun Dodum", "Archivo Black"}  # Archivo Black: the start-screen title only
     for face in CONFIG["theme"]["fontFaces"]:
         assert (ROOT / "static" / face["url"].split("app/static/")[1]).is_file()
     assert (ROOT / "static" / "fonts" / "OFL-GowunBatang.txt").is_file()
     assert (ROOT / "static" / "fonts" / "OFL-GowunDodum.txt").is_file()
+    assert (ROOT / "static" / "fonts" / "OFL-ArchivoBlack.txt").is_file()
     assert CONFIG["theme"]["light"]["backgroundColor"] != CONFIG["theme"]["dark"]["backgroundColor"]
 
 
