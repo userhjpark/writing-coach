@@ -333,3 +333,6 @@ Requested directly during the feature freeze (design only; the start button is u
 ## 12/19 (start screen layout: pencil and bubble back on the left, tip box centered; test first, no live calls)
 1. The previous change centered the whole greeting row. Now the row is a column (`.nc-row.nc-start`: `flex-direction:column; align-items:flex-start`): the pencil and the yellow bubble are on the left, as before, and only the tip box is centered (`align-self:center`), on its own line below. The stat line (text and position) and the start button are unchanged. The waiting mascot on the write page is not affected.
 2. Test first (it replaces the earlier "centered group" test in tests/test_start_line.py); screenshots of the real start screen in dusk and day themes (headless Chrome, 1300 px). All tests pass.
+
+## 12/19 (start screen: stat line centered; test first, no live calls)
+The stat line is centered in the start window (`.st-key-window_start [data-testid="stCaptionContainer"]{text-align:center}`, only inside that window). Its text and everything else on the start screen are unchanged. Screenshots of the real start screen in dusk and day themes. All tests pass.

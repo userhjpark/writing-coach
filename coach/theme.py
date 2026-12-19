@@ -115,6 +115,7 @@ textarea,input[type=text]{font-family:var(--writing)!important;font-size:18px!im
   background:__HEART__ no-repeat .9rem center/18px 16px,
     linear-gradient(rgba(255,255,255,.14),rgba(255,255,255,0) 55%),linear-gradient(#2f78c8,#1f5aa0)}
 .st-key-window_start::before{content:"내 코치"}
+.st-key-window_start [data-testid="stCaptionContainer"]{text-align:center}
 .st-key-window_thoughts::before{content:"코치의 생각"}
 .st-key-window_start::after,.st-key-window_thoughts::after{content:"";position:absolute;top:.38rem;right:.8rem;width:72px;height:22px;
   background:__WINDOW_BUTTONS__ no-repeat center/contain;pointer-events:none}
