@@ -49,8 +49,8 @@ def test_a_noun_can_replace_slang():
 
 
 @pytest.mark.parametrize("word, question", [
-    ("레전드", "어떤 점이 레전드였어요?"),
-    ("개꿀", "어떤 점이 개꿀이었어요?"),
+    ("레전드", "어떤 점이 그렇게 느껴졌어요?"),  # 12/19: never quote the slang back, ask in plain words
+    ("개꿀", "어떤 점이 그렇게 느껴졌어요?"),
     ("킹받다", "어떤 점이 그랬어요?"),
 ])
 def test_slang_without_a_suggestion_gets_a_question(word, question):
