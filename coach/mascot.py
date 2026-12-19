@@ -27,7 +27,7 @@ TIPS = [
 # The bubble is pencil yellow with ink text, the tip box is a plain white sheet with a thin ink border.
 MASCOT_CSS = """
 .nc-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;padding:8px 4px}
-.nc-row.nc-start{justify-content:center}
+.nc-row.nc-start{flex-direction:column;align-items:flex-start}
 .nc-wait,.nc-greet{display:flex;align-items:center}
 .nc-wait{gap:12px}.nc-greet{gap:22px}
 .nc-pencil{animation:nc-bob 1.6s ease-in-out infinite}
@@ -42,6 +42,7 @@ MASCOT_CSS = """
 .nc-greet .nc-bubble{padding:10px 18px;font-size:1rem;line-height:1.5;max-width:20em;word-break:keep-all}
 .nc-bubble:before{content:"";position:absolute;left:-12px;top:50%;margin-top:-10px;border-style:solid;border-width:10px 12px 10px 0;border-color:transparent #ffd84d transparent transparent}
 .nc-tips{display:grid;flex:0 1 auto;max-width:100%;box-sizing:border-box;border:1px solid #1f1b16;border-radius:4px;background:#ffffff;color:#1f1b16;font-size:1rem;line-height:1.55;word-break:keep-all}
+.nc-row.nc-start .nc-tips{align-self:center;flex:0 1 auto}
 .nc-tip-item{grid-area:1/1;padding:.45em 1em;opacity:0;animation:nc-tip 30s infinite;word-break:keep-all;overflow-wrap:break-word}
 .nc-tip-item:nth-child(2){animation-delay:5s}.nc-tip-item:nth-child(3){animation-delay:10s}
 .nc-tip-item:nth-child(4){animation-delay:15s}.nc-tip-item:nth-child(5){animation-delay:20s}.nc-tip-item:nth-child(6){animation-delay:25s}
