@@ -28,7 +28,10 @@ _USAGE_LOCK = threading.Lock()  # visitors are threads of one process: the check
 # different company than the coach. Changing either is a decision, so it is changed here only.
 JUDGE_MODEL = "z-ai/glm-5.3:free"
 COACH_MODELS = ("anthropic/claude-haiku-5.5",)  # paid, chosen 12/18
-REAL_ALLOWED = frozenset({JUDGE_MODEL, *COACH_MODELS})
+# 12/19: the free endpoint kept answering HTTP 429 for R3 run 3, so that run uses the paid endpoint of the
+# same model (same weights, same name without ":free"). Runs 1 and 2 used the free endpoint.
+PAID_JUDGE_MODEL = JUDGE_MODEL.removesuffix(":free")
+REAL_ALLOWED = frozenset({JUDGE_MODEL, PAID_JUDGE_MODEL, *COACH_MODELS})
 ALLOWED_MODELS = REAL_ALLOWED  # looked up at call time, so tests can add made-up ids
 
 

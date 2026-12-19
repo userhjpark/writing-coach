@@ -23,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from coach.agent.model import JUDGE_MODEL, LimitError, ModelClient, ModelError, utc_today  # noqa: E402
+from coach.agent.model import JUDGE_MODEL, PAID_JUDGE_MODEL, LimitError, ModelClient, ModelError, utc_today  # noqa: E402
 
 ITEMS = ROOT / "data" / "eval" / "r3_items.json"
 MINE = ROOT / "data" / "eval" / "r3_mine.json"
@@ -42,6 +42,11 @@ STOP_AFTER_429 = 3  # consecutive items that failed with HTTP 429 (runs 1 and 2)
 # same item instead of stopping after three. The wait starts at 60 s, doubles up to 10 min, and
 # starts again at 60 s for the next item. The run stops after 40 429s in total (not in a row).
 PATIENT_RUN = 3
+# Run 3 also uses the paid endpoint of the same model (12/19): the free endpoint answered HTTP 429 on the first
+# item for about 45 minutes. Prompt, items, settings and pass rule are unchanged; runs 1 and 2 stay free.
+ENDPOINT_NOTE = ("Run 3 used the paid endpoint (z-ai/glm-5.3) of the same model as runs 1 and 2 because the free "
+                 "endpoint (z-ai/glm-5.3:free) was rate-limited (HTTP 429 on the first item for about 45 minutes). "
+                 "Runs 1 and 2 used the free endpoint. Prompt, items, settings and pass rule are unchanged.")
 BACKOFF_START = 60
 BACKOFF_MAX = 600
 MAX_429 = 40
@@ -186,6 +191,9 @@ def run_judge(items_doc, mine, runs_dir: Path, make_client, today: date | None =
     client = None
     if run["model"] is None:  # a new run: the first item decides the model for the whole run
         for model in (earlier_model,) if earlier_model else MODELS:
+            if run["run"] == PATIENT_RUN:  # the same model, paid endpoint
+                model = model.removesuffix(":free")
+                run["endpoint"], run["endpoint_note"] = "paid", ENDPOINT_NOTE
             candidate = make_client(model)
             try:
                 if ask(candidate, missing[0]):
@@ -234,6 +242,13 @@ def run_judge(items_doc, mine, runs_dir: Path, make_client, today: date | None =
          + ("" if run["complete"] else ". Run the script again later for the missing ones."))
 
 
+def single_run(run: dict, mine: dict) -> dict:
+    """One run alone against my judgments (the pass rule applies to the majority of the three runs)."""
+    matches = sum(run["responses"].get(i, {}).get("verdict") == answer for i, answer in mine.items())
+    return {"matches": matches, "total": len(mine), "percent": round(100 * matches / len(mine), 1),
+            "passed": matches >= PASS_MATCHES}
+
+
 def report(runs_dir: Path, mine: dict) -> dict:
     runs = []
     for number in range(1, RUN_COUNT + 1):
@@ -243,6 +258,8 @@ def report(runs_dir: Path, mine: dict) -> dict:
         runs.append(json.loads(path.read_text(encoding="utf-8")))
     result = agreement(runs, mine["answers"])
     result["models"] = [run["model"] for run in runs]
+    result["endpoints"] = [run.get("endpoint", "free") for run in runs]
+    result["per_run"] = [single_run(run, mine["answers"]) for run in runs]
     return result
 
 

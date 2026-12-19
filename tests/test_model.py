@@ -49,7 +49,8 @@ def test_the_free_judge_and_the_coach_model_are_allowed():
 
 def test_the_allowlist_is_exactly_the_judge_plus_the_coach_models():
     from coach.agent import model as model_module
-    assert model_module.REAL_ALLOWED == {JUDGE_MODEL, *COACH_MODELS}
+    # the judge: the free endpoint (runs 1 and 2) and the paid endpoint of the same model (run 3, 12/19)
+    assert model_module.REAL_ALLOWED == {JUDGE_MODEL, JUDGE_MODEL.removesuffix(":free"), *COACH_MODELS}
 
 
 def test_the_coach_and_the_judge_are_from_different_companies():
