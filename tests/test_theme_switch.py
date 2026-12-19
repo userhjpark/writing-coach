@@ -46,6 +46,7 @@ def test_every_page_has_a_small_night_switch_that_follows_the_system_by_default(
         at = page(path, tmp_path)
         switch = [t for t in at.toggle if t.key == "theme_night"]
         assert len(switch) == 1 and "밤" in switch[0].label
+        assert [t.key for t in at.sidebar.toggle] == ["theme_night"] and not at.main.toggle  # in the sidebar
         assert "color-scheme:dark" not in css_of(at) and "color-scheme:light" not in css_of(at)
 
 
@@ -65,11 +66,11 @@ def test_the_choice_carries_over_to_the_other_page(tmp_path):
     assert [t for t in other.toggle if t.key == "theme_night"][0].value is True
 
 
-def test_the_switch_sits_at_the_top_right_and_the_page_paints_its_own_paper():
+def test_the_switch_sits_in_the_sidebar_not_over_the_toolbar_and_the_page_paints_its_own_paper():
     css = theme.CSS.replace(" ", "")
     block = re.search(r"\.st-key-theme_switch\{([^}]*)\}", css).group(1)
-    assert "position:fixed" in block and "top:" in block and "right:" in block
-    assert "z-index" in block
+    assert "position:fixed" not in block and "position:absolute" not in block  # no longer over the toolbar icons
+    assert "right:" not in block and "top:" not in block
     assert re.search(r'\[data-testid="stSidebar"\]\{[^}]*background:var\(--shade\)', css)
     assert re.search(r'\[data-testid="stApp"\][^{]*\{[^}]*background-color:var\(--bg\)', css)
 
@@ -82,3 +83,9 @@ def test_there_is_no_mascot_frame_to_be_opaque_or_to_size(tmp_path):
 def test_the_dusk_and_the_forced_modes_still_paint_the_page_from_our_variables():
     css = theme.CSS.replace(" ", "")
     assert "--bg-top:light-dark(" in css and "--bg-bottom:light-dark(" in css
+
+
+def test_the_sidebar_switch_works_as_before(tmp_path):
+    at = page(APP, tmp_path)
+    at.sidebar.toggle(key="theme_night").set_value(True).run()
+    assert FORCE_DARK in css_of(at) and at.session_state["theme_choice"] == "dark"

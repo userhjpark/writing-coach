@@ -32,19 +32,20 @@ def test_with_the_model_and_saving_off_it_says_nothing_is_saved():
     assert line.endswith("글은 저장되지 않아요.") and "이 컴퓨터에만" not in line
 
 
-def test_on_the_public_page_the_text_is_not_sent_to_a_model_and_not_saved():
+def test_on_the_public_page_without_the_coach_the_text_is_not_sent_to_a_model_and_not_saved():
     line = privacy_line(model=False, saving=False, hosted=True)
     assert "AI 모델로 보내지 않" in line and "저장" in line and "창을 닫으면 사라져요" in line
     assert "서버" in line  # it is honest that the text reaches the server that runs the page
     assert "이 컴퓨터에만 저장" not in line and "AI 모델로 전달돼요" not in line
 
 
-def test_locally_without_keys_the_text_stays_on_this_computer():
+def test_without_a_model_the_text_is_neither_sent_to_a_model_nor_saved():
     line = privacy_line(model=False, saving=False, hosted=False)
-    assert "이 컴퓨터 안에서" in line and "AI 모델로 보내지도 저장하지도 않아요" in line
+    assert "표현을 찾는 데만 쓰이고" in line and "AI 모델로 보내지도 파일로 저장하지도 않아요" in line
+    assert "이 컴퓨터" not in line  # a public page with no secrets looks the same, so it must not claim that
 
 
-@pytest.mark.parametrize("model, saving, hosted", [(True, True, False), (True, False, False),
+@pytest.mark.parametrize("model, saving, hosted", [(True, True, False), (True, False, False), (True, False, True),
                                                    (False, False, True), (False, False, False)])
 def test_every_sentence_is_korean_with_no_pop_up_words(model, saving, hosted):
     line = privacy_line(model, saving, hosted)
@@ -101,10 +102,10 @@ def test_the_page_picks_the_sentence_for_the_mode(tmp_path):
 
 # --- what really happens on the public page (the code, not a promise) ------------------------------
 
-def test_the_public_page_builds_services_without_a_model_a_dictionary_or_saving():
+def test_the_public_page_saves_nothing_and_is_marked_hosted(tmp_path, monkeypatch):
+    monkeypatch.setattr(services, "PUBLIC_USAGE", tmp_path / "public_usage.json")
     settings = config.Settings(openrouter_api_key="k", opendict_key="k", source="secrets", save_records=False)
-    built = services.build_services(settings)
-    assert built.model is None and built.dictionary is None
+    built = services.build_services(settings)  # since 12/19 the public page runs the coach (test_public_coach.py)
     assert built.store.enabled is False and built.rewrites_dir is None and built.hosted is True
 
 
