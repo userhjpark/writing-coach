@@ -1,6 +1,7 @@
 """Are the changed sentences natural? Code finds the changes and the expressions used."""
 from coach.agent import prompts
-from coach.agent.guard import check_alternative, check_example, check_message, check_part, check_question
+from coach.agent.guard import (check_alternative, check_example, check_message, check_part, check_question,
+                               slang_in)
 from coach.agent.loop import new_click, parse_calls
 from coach.agent.model import ModelError
 from coach.metrics.changes import changed_sentences
@@ -17,7 +18,8 @@ SCHEMA = {"type": "function", "function": {
             "reason": {"type": "string"},
             "strength": {"type": "string", "description": "이 문장에서 잘한 점 하나 (쉬운 말, 한 문장)"},
             "to_work_on": {"type": "string", "description": "더 다듬을 점 하나 (쉬운 말, 한 문장)"},
-            "question": {"type": "string", "description": "어색할 때, 다시 생각하게 하는 질문 하나"},
+            "question": {"type": "string", "description": "어색할 때, 다시 생각하게 하는 질문 하나. "
+                         "유행어는 그대로 쓰지 말고 쉬운 말로 풀어서 묻는다."},
             "part": {"type": "string", "description": "어색할 때, 걸리는 부분을 고친 문장에서 그대로 옮긴 세 어절 이하"},
             "alternatives": {"type": "array", "description": "어색할 때, 그 부분만 다르게 쓰는 틀 2~3개",
                              "items": {"type": "object", "properties": {
@@ -50,6 +52,8 @@ TEACHING = (
     "예: 느끼는 건 … 때문이다)과 when(언제 쓰는지, 예: 이유를 말할 때). 문장 전체를 쓰지 않는다.\n"
     "- example: 완성된 예시 문장 하나(한 문장). 글쓴이가 버튼을 눌러야만 보이고, 글쓴이의 글에 "
     "저절로 들어가지 않는다. 이 항목에 한해 '예시 문장도 만들지 않는다'는 규칙의 예외다.\n"
+    "- question: 다시 생각하게 하는 질문 하나. 글에 유행어나 속된 말(개꿀, 레전드 …)이 있어도 질문에 그대로 쓰지 않고 "
+    "쉬운 말로 풀어서 묻는다 (예: “어떤 점이 개꿀이었어요?” 대신 “떡볶이의 어떤 점이 그렇게 좋았어요?”).\n"
     "자연스러운 문장은 part, alternatives, example을 비운다."
 )
 ONLY_DELETED = "지운 곳만 있어서 판정할 문장이 없어요."
@@ -100,6 +104,10 @@ def _checked(item: dict, answer: dict, written: str, allowed: tuple, log) -> dic
     if not answer["natural"]:
         question = str(answer.get("question") or "").strip()
         if check_question(question, written):
+            question = FALLBACK_QUESTION
+        elif slang_in(question, item.get("leftover", [])):  # never quote slang back, on any card
+            log.add("judge_sentence", "question replaced",
+                    "The question repeats slang from the writing; ask in plain words instead.")
             question = FALLBACK_QUESTION
     advice = {}
     for field in ("strength", "to_work_on"):

@@ -55,6 +55,11 @@ def mark_done(key, current):
     state[f"done_{key}"] = current
     st.rerun()
 
+# What the button really does with my answer: it goes to the model with my writing, as background for choosing
+# what to look up in the dictionary; the coach does not reply to it, and it is never put into my text.
+STEP_ONE, STEP_TWO = "1단계 생각 더하기", "2단계 표현 바꾸기"  # not ① ②: those number the phrases below
+SUGGEST_CAPTION = "AI가 내 글과 대답을 읽고 사전에서 바꿔 쓸 표현을 찾아요. 대답에 답장은 안 해요."
+
 st.set_page_config(page_title="글쓰기 표현 코치")
 apply_theme()
 state = st.session_state
@@ -335,6 +340,8 @@ question = state.get("question")
 if state.get("draft") and question and question["action"] == "ask":
     if question["error"]:
         st.error(question["error"])
+    with st.container(key="step_think_head"):
+        st.subheader(STEP_ONE)
     first = first_decision(log.entries)
     if first:  # the agent's own judgement comes first, in its own sheet
         with st.container(key="sheet_decision"):
@@ -342,7 +349,11 @@ if state.get("draft") and question and question["action"] == "ask":
     with st.container(key="sheet_question"):
         st.info(question["question"])
     answer = st.text_area("내 대답", key="answer_input", max_chars=500)
-    if action_button("표현 추천 받기", "suggest", answer):
+    with st.container(key="step_swap_head"):
+        st.subheader(STEP_TWO)
+    clicked = action_button("표현 추천 받기", "suggest", answer)
+    st.caption(SUGGEST_CAPTION)
+    if clicked:
         state.pop("judgement", None)
         remove_inserted()
         with coach_waiting():

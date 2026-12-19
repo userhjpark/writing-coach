@@ -143,7 +143,9 @@ textarea,input[type=text]{font-family:var(--writing)!important;font-size:18px!im
 .stButton button:focus-visible,.stDownloadButton button:focus-visible,.stFormSubmitButton button:focus-visible,
 [data-testid="stBaseButton-secondary"]:focus-visible,[data-testid="stBaseButton-primary"]:focus-visible{outline:2px solid var(--pen);outline-offset:2px}
 .stButton button:disabled{border-style:dashed;border-color:#3b7fc4;color:var(--ink);filter:none;opacity:1}
-.st-key-start_today{width:100%}
+.st-key-start_today,.st-key-suggest{width:100%}
+.st-key-suggest button{width:100%;min-height:3rem}
+.st-key-step_think_head,.st-key-step_swap_head{margin-top:2.6rem;margin-bottom:.5rem}
 .st-key-start_today button{width:100%;min-height:3.8rem;border-radius:16px;font-size:1.35rem}
 .st-key-start_today button p{font-size:1.35rem;line-height:1.3}
 [data-testid="stAlert"],[data-testid="stAlertContainer"],[data-testid="stAlert"] > div{background:transparent!important;border:0!important;box-shadow:none!important;padding:.2rem 0!important;color:var(--pen)}

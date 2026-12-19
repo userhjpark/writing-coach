@@ -71,12 +71,12 @@ def test_a_plain_card_question_is_kept():
 
 
 def test_a_card_question_with_slang_still_in_that_sentence_is_replaced_too():
-    revised = "내 친구는 발이 넓다. 어제는 비가 왔다.\n그래서 종일 갓벽한 집에서 뒹굴었다."
+    revised = "내 친구는 발이 넓다. 어제는 비가 왔다.\n그래서 종일 개꿀 집에서 뒹굴었다."
     reply = call("report_judgements", results=[
         {"number": 1, "natural": True, "reason": "좋아요."},
-        {"number": 2, "natural": False, "reason": "서로 맞지 않아요.", "question": "무엇이 갓벽했나요?"}])
+        {"number": 2, "natural": False, "reason": "서로 맞지 않아요.", "question": "무엇이 개꿀이었나요?"}])
     item = judge_revision(FakeModel(reply), DRAFT, revised, [ENTRY], DecisionLog())["sentences"][1]
-    assert "갓벽" not in item["question"]
+    assert item["question"] == judge_sentence.FALLBACK_QUESTION
 
 
 def test_the_model_is_told_to_ask_in_plain_words_on_the_card_too():
@@ -98,9 +98,12 @@ def fixed_questions():
     found = []
     files = [*(ROOT / "coach").rglob("*.py"), ROOT / "app.py", *(ROOT / "pages").glob("*.py")]
     for path in files:
+        if path.name == "prompts.py":  # the model's instructions and their examples: never shown to the writer
+            continue
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            # a question shown to the writer is short; long strings are the model's instructions (with examples)
             if isinstance(node, ast.Constant) and isinstance(node.value, str) and "?" in node.value \
-                    and any("가" <= c <= "힣" for c in node.value):
+                    and len(node.value) <= 100 and any("가" <= c <= "힣" for c in node.value):
                 found.append((path.name, node.value))
     return found
 

@@ -135,8 +135,11 @@ def test_all_buttons_share_the_send_buttons_style_with_green_and_pink_in_the_sam
         assert f"border-radius:{radius}px" in block  # the same shape
     for color in ("blue_lo", "green_lo", "pink_lo"):
         assert contrast(P["ink"], P[color]) >= 9  # the label stays readable
-    for key in ("send", "suggest", "pick", "new_text"):
+    for key in ("send", "pick", "new_text"):
         assert f".st-key-{key} button" not in CSS  # no private styles: they use the one style
+    # the 표현 추천 받기 button only gets a bigger size (see test_two_steps.py), never its own colours
+    rule_text = rule(".st-key-suggest button")
+    assert "width:100%" in rule_text and "background" not in rule_text and "border" not in rule_text
 
 
 def test_the_big_start_button_is_the_same_button_just_larger():

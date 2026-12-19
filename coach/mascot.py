@@ -39,7 +39,7 @@ MASCOT_CSS = """
 .nc-greet .nc-pencil{width:112px;height:112px}
 .nc-name{font-size:.8rem;line-height:1.4;color:#1f1b16}
 .nc-lines{position:relative;height:1.5em;min-width:12em;font-size:1rem;line-height:1.5;color:#1f1b16}
-.nc-lines span{position:absolute;left:0;top:0;opacity:0;animation:nc-line 6s infinite}
+.nc-lines span{position:absolute;left:0;top:0;opacity:0;animation:nc-line 6s infinite;color:#1f1b16}
 .nc-lines span:nth-child(2){animation-delay:2s}
 .nc-lines span:nth-child(3){animation-delay:4s}
 .nc-bubble{position:relative;background:#ffd84d;color:#1f1b16;border-radius:16px;padding:10px 18px}
@@ -53,7 +53,7 @@ MASCOT_CSS = """
 .nc-tip-item:nth-child(4){animation-delay:15s}.nc-tip-item:nth-child(5){animation-delay:20s}.nc-tip-item:nth-child(6){animation-delay:25s}
 @media (max-width:560px){.nc-greet .nc-pencil{width:80px;height:80px}.nc-tips{flex-basis:100%}}
 @keyframes nc-bob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-6px) rotate(6deg)}}
-@keyframes nc-line{0%{opacity:0}4%,30%{opacity:1}34%,100%{opacity:0}}
+@keyframes nc-line{0%{opacity:0}6.67%,33.33%{opacity:1}40%,100%{opacity:0}}
 @keyframes nc-tip{0%{opacity:0}1.3%,16.67%{opacity:1}17.97%,100%{opacity:0}}
 @keyframes nc-wave{0%{transform:rotate(0)}20%{transform:rotate(-14deg)}45%{transform:rotate(12deg)}70%{transform:rotate(-7deg)}100%{transform:rotate(0)}}
 @keyframes nc-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}

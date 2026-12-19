@@ -6,6 +6,7 @@ user's own sentences. It cannot catch every rewrite, so the decision log should 
 import re
 
 from coach.metrics.morph import base_tag, tokenize
+from coach.metrics.overused import slang_expressions
 
 OFFERS = re.compile(
     r"이렇게\s*(써|쓰|바꿔|바꾸|고쳐|고치)|다음과\s*같이|예를\s*들(면|어)|예\s*:|고치면|"
@@ -56,6 +57,19 @@ def check_message(text: str, draft: str, allowed=()) -> str | None:
         if not asks and _rephrases(sentence, draft):
             return "The text rephrases the user's sentence."
     return None
+
+
+def slang_in(text: str, extra=()) -> list:
+    """The slang (대박, 개꿀, 레전드 …) that `text` repeats, in the order it appears. A question must never quote
+    slang back: it asks in plain words. `extra` adds words the code found in the writing. One-letter entries are
+    skipped (찐 is also the start of 찐빵), and a word only counts where it starts a word."""
+    forms = {e for e in [*slang_expressions(), *extra] if len(e.strip()) >= 2 and re.fullmatch(r"[가-힣 ]+", e.strip())}
+    found = []
+    for form in forms:
+        match = re.search(r"(?<![가-힣])" + re.escape(form.strip()), text)
+        if match:
+            found.append((match.start(), form.strip()))
+    return [form for _, form in sorted(found)]
 
 
 def check_question(question: str, draft: str) -> str | None:

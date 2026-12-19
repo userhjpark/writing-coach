@@ -31,8 +31,10 @@ def test_the_same_question_in_plain_words_is_accepted():
     assert ask_question.ask_question(PLAIN, "개꿀", "물어볼게요.", DRAFT, slang=["개꿀"])["ok"] is True
 
 
-def test_a_question_without_slang_info_is_judged_as_before():
-    assert ask_question.ask_question(SLANGY, "", "이유", DRAFT)["ok"] is True
+def test_a_plain_question_without_slang_info_is_judged_as_before():
+    # 12/19: the guard also knows the slang list itself, so SLANGY is now rejected even when no slang is passed in
+    assert ask_question.ask_question(PLAIN, "", "이유", DRAFT)["ok"] is True
+    assert ask_question.ask_question(SLANGY, "", "이유", DRAFT)["ok"] is False
 
 
 def stage(*replies):

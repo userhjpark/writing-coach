@@ -1,4 +1,4 @@
-from coach.agent.guard import check_question
+from coach.agent.guard import check_question, slang_in
 
 SCHEMA = {"type": "function", "function": {
     "name": "ask_question",
@@ -17,8 +17,7 @@ def ask_question(question: str, about: str, reason: str, draft: str, slang=()) -
     if not (reason or "").strip():
         return {"ok": False, "error": "A reason is required."}
     problem = check_question(question or "", draft)
-    squeezed = "".join((question or "").split())
-    if not problem and any("".join(word.split()) in squeezed for word in slang if word.strip()):
+    if not problem and slang_in(question or "", slang):
         problem = "The question repeats slang from the writing; ask in plain words instead."
     if problem:
         return {"ok": False, "error": problem}
