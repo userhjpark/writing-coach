@@ -69,14 +69,15 @@ def test_the_first_decision_is_above_the_question_and_not_repeated_below(tmp_pat
     services = fake_services(tmp_path, call("ask_question", question="무엇이 가장 힘들었나요?", reason="이유가 없다"))
     at = send(start(services))
     shown = walk(at.main, [])
-    decision = next(i for i, v in enumerate(shown) if "먼저 질문하기로 했어요" in v)
+    note = "글을 읽고 궁금한 점이 있어서 먼저 물어볼게요."  # the model's reason was not a friendly note: rewritten
+    decision = next(i for i, v in enumerate(shown) if note in v)
     question = next(i for i, v in enumerate(shown) if v == "무엇이 가장 힘들었나요?")
-    assert decision < question and "이유가 없다" in shown[decision]
-    assert sum("먼저 질문하기로 했어요" in v for v in shown) == 1  # moved, not copied
+    assert decision < question and "이유가 없다" not in shown[decision]
+    assert sum(note in v for v in shown) == 1  # moved, not copied
 
 
 def test_no_decision_sheet_before_anything_was_decided():
-    assert "먼저 질문하기로 했어요" not in texts(start())
+    assert "먼저 물어볼게요" not in texts(start())
 
 
 # 4. toolbar

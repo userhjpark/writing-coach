@@ -52,7 +52,7 @@ def test_on_the_page_the_object_is_kept_and_taking_it_out_restores_my_words(tmp_
     at = page(tmp_path)
     (toggle,) = [t for t in at.toggle if t.label == "넣어 보기"]
     toggle.set_value(True).run()
-    assert at.text_area(key="revised_input").value.startswith("다양한 장르의 음악을 [발이 넓다] 좋았다.")
+    assert at.text_area(key="revised_input").value.startswith("다양한 장르의 음악을 [발이 넓고] 좋았다.")  # the ending 고 stays
     (toggle,) = [t for t in at.toggle if t.label == "넣어 보기"]
     toggle.set_value(False).run()
     assert at.text_area(key="revised_input").value == DRAFT
