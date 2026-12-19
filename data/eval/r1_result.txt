@@ -1,0 +1,19 @@
+R1 result (collected with scripts/run_r1_samples.py, checked with scripts/check_r1.py, 2026-12-19)
+
+Coach model: anthropic/claude-haiku-5.5 (paid). Command: run_r1_samples.py --run --max-calls 80.
+Before the run: 11 distinct expressions were saved (check_r1.py: 11 of 11 matched, need 30, FAIL).
+The run stopped by itself when it reached 30 distinct expressions.
+
+  Sample run: 10 of the 20 sample texts, 26 calls (limit 80), 30 distinct expressions in all.
+  Two of the ten texts (t02, t13) got no pick from the model and were not retried.
+
+check_r1.py (every distinct suggested expression's headword, meaning and examples against the
+saved dictionary responses, leading/trailing spaces ignored):
+
+  R1: 30 of 30 distinct expressions match the dictionary (need 30);
+      0 left out for having no source-free example.
+  Result: PASS
+
+Counts only. The sample-run entries are in records/r1/entries/ and are not committed. Proverbs
+without an example are not counted (they are kept out of the 30 by rule). The AI literary
+fragments are saved apart and are never part of R1.

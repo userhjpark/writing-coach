@@ -317,3 +317,8 @@ Checked in the browser, both modes. All tests pass.
 3. Not changed: the judge model, the prompt, the items, the pass rule (26 of 30), one run per UTC day, the majority rule.
 4. Call budget: a failed answer can use two requests (the client retries once), so the client's per-session limit is now 110 (30 answers + 2 x 40) instead of 30. Worst case is about 110 calls plus the 6 already used today, under the local cap of 300. The worst-case waiting time is about 6 hours (60+120+240+480 s, then 600 s each).
 5. Tests first (11 new, in tests/test_judge_r3.py): waits 60/120/240, the cap at 600, the reset per item, the old 3-in-a-row stop not applying to run 3, stopping at 40 in total (also across items and on the first item), resume of a half-saved run 3, other errors, runs 1 and 2 never waiting, and the session limit. All 715 tests pass. Not run live: I have not started run 3.
+
+## 12/19 (R1 sample run and check; real calls, paid Haiku)
+1. Plan (no calls) first: 11 distinct expressions saved, 19 more needed, about 38 calls expected for the 17 sample texts that have phrases to improve. Ran `run_r1_samples.py --run --max-calls 80` with the coach model `anthropic/claude-haiku-5.5`. The run stops by itself at the target.
+2. Run: 10 texts, 26 calls, 30 distinct expressions; it stopped at 30. Two texts (t02, t13) got no pick from the model and were not retried (the other texts were enough). The local counter for 12/19 went from 6 to 32 (cap 300).
+3. `check_r1.py`: 30 of 30 distinct expressions match the dictionary, 0 left out for having no example. R1: PASS. Saved to data/eval/r1_result.txt (counts only).
