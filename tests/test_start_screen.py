@@ -15,7 +15,7 @@ def test_the_first_screen_is_the_pencil_saying_안녕_and_one_button():
     assert at.button(key="start_today").label == "오늘의 글 고쳐 보기"
     assert "안녕!" in " ".join(h.proto.body for h in at.get("html"))
     assert not at.text_area  # nothing else yet: no draft box, no prompt button
-    assert at.title and "글쓰기 표현 코치" in at.title[0].value
+    assert at.title and at.title[0].value == "WRITING COACH"
 
 
 def test_the_button_opens_the_writing_page_and_the_greeting_goes_away():
