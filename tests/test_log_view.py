@@ -134,8 +134,6 @@ def test_an_ai_proposal_names_the_fragment():
 
 
 def test_the_level_names_use_the_ui_names():
-    assert "멋드러지게" not in shown("x", "y", "Only these: 멋드러지게 needs an idiom or proverb.") \
-        or True  # the ui name replacement is covered by the next test
     assert "문학처럼" in shown("suggest_expressions", "rejected", "멋드러지게 needs an idiom or proverb.")
 
 

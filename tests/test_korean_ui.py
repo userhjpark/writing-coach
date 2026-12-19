@@ -1,8 +1,8 @@
 """Everything the user can read is Korean: no English sentence in the UI (12/19).
 
 Code, logs, messages to the model, script output and test names stay English. The exception text itself
-(`str(error)`) stays English for the logs and scripts; the app shows `error.user_message`. The one place that
-prints log lines on purpose is the "코치의 판단 기록" expander, which shows the English decision log as it is.
+(`str(error)`) stays English for the logs and scripts; the app shows `error.user_message`. The "코치의 판단 기록"
+expander shows the decision log in Korean through `coach.log_view.describe` (tests in test_log_view.py); the log stays English.
 """
 import ast
 import json

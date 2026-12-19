@@ -19,3 +19,9 @@ def subject(word: str) -> str:
     """이/가: '대박이', '진짜가'. A word that does not end in a Hangul syllable gets '표현' so no particle is guessed."""
     final = _has_final(word)
     return f"{word} 표현이" if final is None else f"{word}{'이' if final else '가'}"
+
+
+def obj(word: str) -> str:
+    """을/를: '진짜를', '대박을'. A word that does not end in a Hangul syllable gets '표현' so no particle is guessed."""
+    final = _has_final(word)
+    return f"{word} 표현을" if final is None else f"{word}{'을' if final else '를'}"

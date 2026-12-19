@@ -19,6 +19,7 @@ from coach.highlight import edit_view, highlight
 from coach.marginalia import number_phrases
 from coach.insertion import droppable_words, replace_predicate
 from coach.loanwords import add_loanwords
+from coach.log_view import describe
 from coach.mascot import show_greeting
 from coach.mascot import waiting as coach_waiting
 from coach.sentence_edit import refresh_positions, replace_sentence
@@ -561,6 +562,6 @@ if thoughts:
             st.markdown(f"- **{thought['label']}**: {ui_text(thought['reason'])}")
 with st.expander("코치의 판단 기록"):
     for entry in reversed(log.entries):
-        st.text(ui_text(f"{entry['step']} {entry['decision']}: {entry['reason']}"))
+        st.text(describe(entry))
         if entry.get("blocked_text"):
             st.text(f"    막힌 질문: {entry['blocked_text']}")
