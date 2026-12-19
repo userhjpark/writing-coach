@@ -418,3 +418,6 @@ Readability: highlights are squeezed to 6% and the tile sits a little under mid 
 
 ## 12/20 (item 5 of 5: confirmed the earlier start-screen polish in both themes; no change needed)
 Measured live in Chrome with the day and the night theme: the tip is the pale-yellow sticky note (rgb 255,244,194, no border, radius 12px, a yellow "팁" label, dark text rgb 31,27,22); the window fades up (animation nc-rise, 0.6s; opacity 0.62 at 150ms in day, 0.42 at night) and the pencil waves once (nc-wave, 1 iteration); the glow layer is on. Hover and press are the same in both themes for the start button and the write-page buttons (글감 뽑기, 코치에게 보내기): hover lifts 1px with brightness 1.07 and saturate 1.08, press drops 1px with brightness .94, nothing at rest. (One probe showed no hover for 코치에게 보내기 only because the page had shifted after the previous click; probed alone it reacts in both themes.) The window title-bar buttons are unchanged.
+
+## 12/20 (last changes, item 1: a slang card without a dictionary suggestion)
+A slang card with no suggestion (e.g. 개꿀, 폼 미쳤다) now has one more line under its question: "이 말 대신 무엇이 어땠는지 내 말로 풀어 써 보세요." Cards with a suggestion do not get it.
