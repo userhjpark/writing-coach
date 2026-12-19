@@ -60,18 +60,17 @@ def test_the_day_is_a_light_sky_blue_notebook_and_the_night_a_muted_dusk_blue():
     assert sum(abs(a - b) for a, b in zip(rgb(P["dusk_top"]), rgb(P["dusk_bottom"]))) <= 80
 
 
-def test_the_page_paints_a_soft_vertical_gradient_over_a_faint_grain():
+def test_the_page_paints_a_soft_vertical_gradient_over_the_paper_texture():
     stage = rule('[data-testid="stApp"]')
     assert "linear-gradient(tobottom,var(--bg-top),var(--bg-bottom))" in stage and "background-attachment:fixed" in stage
     assert f"--bg-top:light-dark({P['sky_top']},{P['dusk_top']})" in CSS
     assert f"--bg-bottom:light-dark({P['sky_bottom']},{P['dusk_bottom']})" in CSS
 
 
-def test_the_background_has_a_subtle_felt_texture_and_no_ruled_lines():
-    stage = rule('[data-testid="stApp"]')
-    assert "feTurbulence" in theme.CSS and "background-color:var(--bg)" in stage
+def test_the_background_has_a_paper_texture_and_no_ruled_lines():
+    stage = rule('[data-testid="stApp"]')  # the felt noise was replaced by a crumpled-paper tile on 12/20 (test_paper_texture.py)
+    assert "paper.png" in stage and "background-color:var(--bg)" in stage
     assert "stroke-opacity" not in theme.CSS  # the old ruled lines are gone
-    assert re.search(r"opacity=.{0,3}0?\.(0\d|1\d?)", theme.CSS) or "opacity='.1" in theme.CSS  # faint
 
 
 def test_paper_stays_paper_in_both_modes_with_ink_text_so_writing_is_always_readable():
