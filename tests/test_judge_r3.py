@@ -280,3 +280,115 @@ def test_the_one_run_a_day_rule_counts_the_day_a_run_was_finished_not_started(tm
 def test_the_judge_model_comes_from_the_one_place_that_names_the_allowed_models():
     from coach.agent.model import JUDGE_MODEL
     assert MODELS == (JUDGE_MODEL,)
+
+
+# --- 12/19: run 3 only. 1000 calls a day now, so wait and retry on HTTP 429 instead of stopping --
+
+class Flaky:
+    """Fails with HTTP 429 the first `times[item]` times an item is asked, then answers."""
+
+    def __init__(self, times=None, always=(), model=MODELS[0], error=None):
+        self.model, self.calls, self.times, self.always = model, [], dict(times or {}), set(always)
+        self.error = error or rate_limited()
+        self.verdicts = MINE["answers"]
+
+    def complete(self, messages, tools):
+        text = messages[-1]["content"]
+        item = next(i for i in IDS if f"문장 {i}" in text)
+        self.calls.append(item)
+        if item in self.always or self.times.get(item, 0) > 0:
+            self.times[item] = self.times.get(item, 0) - 1
+            raise self.error
+        return {"role": "assistant", "content": json.dumps({"verdict": self.verdicts[item]}, ensure_ascii=False)}
+
+
+def runs_one_and_two_done(tmp_path):
+    judge(tmp_path, today=date(2026, 12, 17))
+    judge(tmp_path, today=date(2026, 12, 18))
+
+
+def run3(tmp_path, fake, sleeps, shown=None):
+    runs_one_and_two_done(tmp_path)
+    return judge(tmp_path, factory=lambda model: fake, today=date(2026, 12, 19), sleep=sleeps.append,
+                 show=(shown.append if shown is not None else print))
+
+
+def test_run_3_waits_and_retries_the_same_item_on_429(tmp_path):
+    fake, sleeps = Flaky({"i05": 3}), []
+    runs, _ = run3(tmp_path, fake, sleeps)
+    assert sleeps == [60, 120, 240]
+    assert fake.calls.count("i05") == 4 and len(fake.calls) == 33
+    assert saved(runs, 3)["complete"] is True and len(saved(runs, 3)["responses"]) == 30
+
+
+def test_the_wait_doubles_up_to_ten_minutes_and_stays_there(tmp_path):
+    fake, sleeps = Flaky({"i05": 7}), []
+    run3(tmp_path, fake, sleeps)
+    assert sleeps == [60, 120, 240, 480, 600, 600, 600]
+
+
+def test_the_wait_starts_at_sixty_again_for_the_next_item(tmp_path):
+    fake, sleeps = Flaky({"i05": 3, "i09": 2}), []
+    run3(tmp_path, fake, sleeps)
+    assert sleeps == [60, 120, 240, 60, 120]
+
+
+def test_run_3_ignores_the_old_three_in_a_row_stop(tmp_path):
+    fake, sleeps = Flaky({"i05": 5}), []
+    runs, _ = run3(tmp_path, fake, sleeps)
+    assert saved(runs, 3)["complete"] is True
+
+
+def test_run_3_stops_after_forty_429s_in_total_and_keeps_what_was_saved(tmp_path):
+    fake, sleeps, shown = Flaky(always=IDS[4:]), [], []
+    runs, _ = run3(tmp_path, fake, sleeps, shown)
+    run = saved(runs, 3)
+    assert len(fake.calls) == 4 + 40 and len(run["responses"]) == 4 and run["complete"] is False
+    assert len(sleeps) == 39  # no wait after the last one
+    assert any("40" in line and "429" in line for line in shown)
+
+
+def test_the_forty_counts_all_429s_not_only_those_in_a_row(tmp_path):
+    fake, sleeps = Flaky({i: 3 for i in IDS[:14]}), []  # 3 per item: the 40th falls on the 14th item
+    runs, _ = run3(tmp_path, fake, sleeps)
+    run = saved(runs, 3)
+    assert len(fake.calls) == 13 * 4 + 1 and len(run["responses"]) == 13 and run["complete"] is False
+
+
+def test_forty_429s_on_the_first_item_save_nothing(tmp_path):
+    fake, sleeps = Flaky(always=IDS), []
+    runs_one_and_two_done(tmp_path)
+    with pytest.raises(SystemExit):
+        judge(tmp_path, factory=lambda model: fake, today=date(2026, 12, 19), sleep=sleeps.append)
+    assert len(fake.calls) == 40 and not (tmp_path / "runs" / "run3.json").exists()
+
+
+def test_a_run_3_that_was_saved_halfway_resumes_with_the_wait(tmp_path):
+    runs_one_and_two_done(tmp_path)
+    judge(tmp_path, factory=lambda model: Flaky(always=IDS[10:]), today=date(2026, 12, 19), sleep=lambda s: None,
+          show=lambda line: None)
+    assert len(saved(tmp_path / "runs", 3)["responses"]) == 10
+    fake, sleeps = Flaky({"i11": 2}), []
+    judge(tmp_path, factory=lambda model: fake, today=date(2026, 12, 20), sleep=sleeps.append)
+    assert sleeps == [60, 120] and fake.calls[:3] == ["i11"] * 3 and len(fake.calls) == 22
+
+
+def test_other_errors_in_run_3_do_not_wait_and_do_not_count(tmp_path):
+    fake = Flaky(always=IDS[4:50], error=ModelError("The model returned HTTP 500.", status=500))
+    sleeps = []
+    run3(tmp_path, fake, sleeps)
+    assert sleeps == [] and fake.calls == IDS
+
+
+def test_runs_1_and_2_keep_the_three_in_a_row_stop_and_never_wait(tmp_path):
+    fake, sleeps = FakeJudge(MODELS[0], fail=IDS[4:], error=rate_limited()), []
+    runs, _ = judge(tmp_path, factory=lambda model: fake, sleep=sleeps.append)
+    assert fake.calls == IDS[:7] and sleeps == []
+
+
+def test_the_judge_client_may_make_enough_calls_for_forty_429s():
+    # each failed answer can use two requests (the client retries once), plus the 30 answers
+    assert judge_r3.SESSION_LIMIT >= judge_r3.CALLS_PER_RUN + 2 * judge_r3.MAX_429
+    assert judge_r3.MAX_429 == 40 and judge_r3.BACKOFF_START == 60 and judge_r3.BACKOFF_MAX == 600
+    from coach.agent.model import DAILY_LIMIT
+    assert judge_r3.SESSION_LIMIT < DAILY_LIMIT
