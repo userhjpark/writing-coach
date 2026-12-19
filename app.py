@@ -175,9 +175,7 @@ if not state.get("started"):  # the start screen: the pencil says 안녕! and on
         st.title("글쓰기 표현 코치")
     with st.container(key="window_start"):  # a refined Windows-7-style window
         show_greeting()
-        line = start_line(store.entries())
-        if line:
-            st.caption(line)
+        st.caption(start_line(store.entries()))
         if st.button("오늘의 글 고쳐 보기", key="start_today"):
             state["started"] = True
             st.rerun()

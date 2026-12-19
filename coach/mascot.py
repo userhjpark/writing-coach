@@ -27,6 +27,7 @@ TIPS = [
 # The bubble is pencil yellow with ink text, the tip box is a plain white sheet with a thin ink border.
 MASCOT_CSS = """
 .nc-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;padding:8px 4px}
+.nc-row.nc-start{justify-content:center}
 .nc-wait,.nc-greet{display:flex;align-items:center}
 .nc-wait{gap:12px}.nc-greet{gap:22px}
 .nc-pencil{animation:nc-bob 1.6s ease-in-out infinite}
@@ -86,7 +87,7 @@ def mascot_html() -> str:
 
 
 def greeting_html(text: str = "안녕! 오늘도 세 문장만 써 볼까?") -> str:
-    return (f'<div class="nc-row"><div class="nc-greet">{_pencil()}<div class="nc-bubble">{text}</div></div>'
+    return (f'<div class="nc-row nc-start"><div class="nc-greet">{_pencil()}<div class="nc-bubble">{text}</div></div>'
             f'{_tips()}</div>')
 
 
