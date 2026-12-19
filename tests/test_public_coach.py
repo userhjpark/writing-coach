@@ -1,6 +1,6 @@
 """The public Streamlit Cloud page runs the full coach (12/19), with safeguards:
 
-- its own daily cap of 60 model calls per UTC day, shared by every visitor (a counter file, numbers only);
+- its own daily cap of 150 model calls (60 until 12/20), 30 per visit per UTC day, shared by every visitor (a counter file, numbers only);
 - a friendly Korean message when the cap is reached (the slang/repeat finder keeps working);
 - nothing a visitor writes is saved: no records, no decision log file, no memory file, no dictionary cache.
 The local app is unchanged (300 calls a day, saving only with SAVE_RECORDS=1)."""
@@ -16,7 +16,7 @@ from test_model import KEY, OK, Post
 
 from coach import services
 from coach.agent.log import DecisionLog
-from coach.agent.model import DAILY_LIMIT, PUBLIC_DAILY_LIMIT, LimitError, ModelClient, utc_today
+from coach.agent.model import DAILY_LIMIT, PUBLIC_DAILY_LIMIT, PUBLIC_SESSION_LIMIT, SESSION_LIMIT, LimitError, ModelClient, utc_today
 from coach.config import Settings
 from coach.dictionary.client import DictionaryClient
 from coach.privacy import privacy_line
@@ -45,12 +45,12 @@ def public_client(path, post=None, **kwargs):
 # --- the public page builds the full coach ----------------------------------------------------------
 
 def test_the_public_daily_cap_is_sixty_and_the_local_one_is_unchanged():
-    assert PUBLIC_DAILY_LIMIT == 60 and DAILY_LIMIT == 300
+    assert PUBLIC_DAILY_LIMIT == 150 and DAILY_LIMIT == 300
 
 
 def test_the_public_page_has_the_model_and_the_dictionary(public_usage):
     built = build_services(PUBLIC)
-    assert isinstance(built.model, ModelClient) and built.model.daily_limit == 60 and built.model.public is True
+    assert isinstance(built.model, ModelClient) and built.model.daily_limit == 150 and built.model.public is True
     assert isinstance(built.dictionary, DictionaryClient) and built.hosted is True and built.notice == ""
 
 
@@ -82,19 +82,19 @@ def test_a_wrong_model_name_on_the_public_page_gives_the_detection_only_notice(p
     assert built.model is None and built.hosted is True and korean(built.notice)
 
 
-# --- the cap: sixty calls a UTC day shared by every visitor -----------------------------------------
+# --- the cap: 150 calls a UTC day shared by every visitor -----------------------------------------
 
-def test_sixty_calls_then_a_friendly_korean_message(tmp_path):
+def test_150_calls_then_a_friendly_korean_message(tmp_path):
     path = tmp_path / "u.json"
     post = Post()
     c = public_client(path, post)
-    for _ in range(60):
+    for _ in range(150):
         c.complete([], [])
     with pytest.raises(LimitError) as error:
         c.complete([], [])
-    assert post.calls == 60 and c.remaining_today() == 0
+    assert post.calls == 150 and c.remaining_today() == 0
     message = error.value.user_message
-    assert korean(message) and "60번" in message and "한도" not in message.split("60번")[0]
+    assert korean(message) and "150번" in message and "한도" not in message.split("150번")[0]
     assert "한국 시간 오전 9시" in message and "유행어와 반복 표현 찾기" in message
     assert "OpenRouter" not in message and "1000" not in message  # that is the local note, not the public one
 
@@ -108,10 +108,10 @@ def test_the_cap_is_shared_by_every_visitor(tmp_path):
             c.complete([], [])
     with pytest.raises(LimitError):
         public_client(path, post).complete([], [])
-    assert post.calls == 60
+    assert post.calls == 150
 
 
-def test_many_visitors_at_once_never_get_more_than_sixty_calls(tmp_path):
+def test_many_visitors_at_once_never_get_more_than_150_calls(tmp_path):
     path = tmp_path / "u.json"
     post = Post()
     results = []
@@ -125,18 +125,18 @@ def test_many_visitors_at_once_never_get_more_than_sixty_calls(tmp_path):
             except LimitError:
                 results.append("limit")
 
-    threads = [threading.Thread(target=visitor) for _ in range(12)]
+    threads = [threading.Thread(target=visitor) for _ in range(20)]
     [t.start() for t in threads]
     [t.join() for t in threads]
-    assert results.count("ok") == 60 and results.count("limit") == 60 and post.calls == 60
+    assert results.count("ok") == 150 and results.count("limit") == 50 and post.calls == 150
 
 
 def test_the_cap_starts_again_on_a_new_utc_day(tmp_path, monkeypatch):
     from coach.agent import model as model_module
     path = tmp_path / "u.json"
-    path.write_text(json.dumps({"2026-12-18": 60}), encoding="utf-8")
+    path.write_text(json.dumps({"2026-12-18": 150}), encoding="utf-8")
     monkeypatch.setattr(model_module, "utc_today", lambda: "2026-12-19")
-    assert public_client(path).remaining_today() == 60
+    assert public_client(path).remaining_today() == 150
 
 
 def test_the_counter_file_holds_numbers_only(tmp_path):
@@ -159,7 +159,7 @@ def test_the_local_client_message_is_still_the_local_one(tmp_path):
 # --- the page ---------------------------------------------------------------------------------------
 
 def public_services(tmp_path, post=None, *replies):
-    model = public_client(tmp_path / "usage.json", post, session_limit=10)
+    model = public_client(tmp_path / "usage.json", post, session_limit=PUBLIC_SESSION_LIMIT)
     return Services(model=model, dictionary=DictionaryClient("k", get=FakeDictionaryHTTP()),
                     store=RecordStore(tmp_path / "records", enabled=False), log=DecisionLog(), hosted=True)
 
@@ -177,12 +177,12 @@ def test_the_public_page_runs_the_coach_and_writes_no_file(tmp_path):
 
 
 def test_when_the_cap_is_reached_the_page_says_so_kindly_and_the_finder_still_works(tmp_path):
-    (tmp_path / "usage.json").write_text(json.dumps({utc_today(): 60}), encoding="utf-8")
+    (tmp_path / "usage.json").write_text(json.dumps({utc_today(): 150}), encoding="utf-8")
     post = Post()
     at = send(start(public_services(tmp_path, post)))
     assert not at.exception and post.calls == 0
     errors = [e.value for e in at.error]
-    assert errors and all(korean(e) and "60번" in e and "한국 시간 오전 9시" in e for e in errors)
+    assert errors and all(korean(e) and "150번" in e and "한국 시간 오전 9시" in e for e in errors)
     assert "진짜" in "\n".join(str(m.value) for m in at.markdown)  # the slang/repeat finder still shows its result
 
 
@@ -190,7 +190,7 @@ def test_the_remaining_calls_line_names_the_public_cap_not_the_free_model_limit(
     reply = {"choices": [{"message": call("ask_question", question="무엇이 가장 힘들었나요?", reason="이유가 없다")}]}
     at = send(start(public_services(tmp_path, Post(Response(reply)))))
     line = next(c.value for c in at.caption if "남은 모델 호출" in c.value)
-    assert "59번" in line and "모든 방문자" in line and "60번" in line and "OpenRouter" not in line
+    assert "149번" in line and "모든 방문자" in line and "150번" in line and "OpenRouter" not in line
 
 
 # --- the privacy sentence for the public page with the coach on --------------------------------------
