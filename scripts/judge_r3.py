@@ -15,6 +15,7 @@ import json
 import re
 import subprocess
 import sys
+import time
 from collections import Counter
 from datetime import date
 from pathlib import Path
@@ -36,7 +37,16 @@ MODELS = (JUDGE_MODEL,)
 LABELS = ("괜찮음", "과함")
 RUN_COUNT = 3
 CALLS_PER_RUN = 30
-STOP_AFTER_429 = 3  # consecutive items that failed with HTTP 429
+STOP_AFTER_429 = 3  # consecutive items that failed with HTTP 429 (runs 1 and 2)
+# Run 3 only (12/19): the free limit is now 1000 calls a UTC day, so on HTTP 429 wait and retry the
+# same item instead of stopping after three. The wait starts at 60 s, doubles up to 10 min, and
+# starts again at 60 s for the next item. The run stops after 40 429s in total (not in a row).
+PATIENT_RUN = 3
+BACKOFF_START = 60
+BACKOFF_MAX = 600
+MAX_429 = 40
+# One failed answer can use two requests (the client retries once), plus the 30 answers.
+SESSION_LIMIT = CALLS_PER_RUN + 2 * MAX_429
 PASS_MATCHES = 26  # 26 of 30 = 86.7%; 25 of 30 = 83.3% fails the 85% line
 
 SYSTEM = (
@@ -116,8 +126,31 @@ def _ask(client, item, levels_text, run):
     return True
 
 
+class TooMany429(Exception):
+    pass
+
+
+def _ask_patiently(client, item, levels_text, run, counter, sleep, show):
+    """Run 3: like _ask, but on HTTP 429 wait (60 s, doubling to 10 min) and ask the same item again.
+    `counter["429"]` counts every 429 of this invocation; the 40th one stops the run."""
+    wait = BACKOFF_START
+    while True:
+        try:
+            return _ask(client, item, levels_text, run)
+        except ModelError as error:
+            if error.status != 429 or isinstance(error, LimitError):
+                raise
+            counter["429"] += 1
+            if counter["429"] >= MAX_429:
+                raise TooMany429() from None
+            show(f"{item['id']}: HTTP 429 ({counter['429']} of {MAX_429}). Waiting {wait} s, then asking again.")
+            sleep(wait)
+            wait = min(wait * 2, BACKOFF_MAX)
+
+
 def run_judge(items_doc, mine, runs_dir: Path, make_client, today: date | None = None,
-              is_committed=lambda: git_committed(MINE), levels_text: str | None = None, show=print):
+              is_committed=lambda: git_committed(MINE), levels_text: str | None = None, show=print,
+              sleep=time.sleep):
     items = items_doc["items"]
     answers = mine["answers"]
     if len(answers) != len(items) or set(answers) != {i["id"] for i in items}:
@@ -146,14 +179,20 @@ def run_judge(items_doc, mine, runs_dir: Path, make_client, today: date | None =
         sys.exit("All 3 runs are finished. Use --report.")
 
     missing = [i for i in items if i["id"] not in run["responses"]]
+    patient = run["run"] == PATIENT_RUN
+    counter = {"429": 0}
+    ask = (lambda c, item: _ask_patiently(c, item, levels_text, run, counter, sleep, show)) if patient \
+        else (lambda c, item: _ask(c, item, levels_text, run))
     client = None
     if run["model"] is None:  # a new run: the first item decides the model for the whole run
         for model in (earlier_model,) if earlier_model else MODELS:
             candidate = make_client(model)
             try:
-                if _ask(candidate, missing[0], levels_text, run):
+                if ask(candidate, missing[0]):
                     client, run["model"] = candidate, model
                     break
+            except TooMany429:
+                sys.exit(f"Stopped after {MAX_429} HTTP 429s in total on the first item. Nothing saved. Try again later.")
             except LimitError as error:
                 sys.exit(str(error))
             except ModelError as error:
@@ -169,15 +208,19 @@ def run_judge(items_doc, mine, runs_dir: Path, make_client, today: date | None =
     limited = 0
     for item in missing:
         try:
-            _ask(client, item, levels_text, run)
+            ask(client, item)
             limited = 0
+        except TooMany429:
+            _write(path, run)
+            show(f"Stopped after {MAX_429} HTTP 429s in total. Saved answers are kept; try again later.")
+            break
         except LimitError as error:
             show(f"Stopped: {error}")
             break
         except ModelError as error:
             show(f"{item['id']}: {error}")
             limited = limited + 1 if error.status == 429 else 0
-            if limited >= STOP_AFTER_429:
+            if limited >= STOP_AFTER_429 and not patient:
                 _write(path, run)
                 show(f"Stopped after {STOP_AFTER_429} answers in a row failed with HTTP 429. "
                      "Saved answers are kept; try again later.")
@@ -214,7 +257,7 @@ def main():
     from coach.config import load_settings
     key = load_settings().openrouter_api_key
     run_judge(json.loads(ITEMS.read_text(encoding="utf-8")), mine, RUNS,
-              lambda model: ModelClient(key, model, usage_path=USAGE, session_limit=CALLS_PER_RUN))
+              lambda model: ModelClient(key, model, usage_path=USAGE, session_limit=SESSION_LIMIT))
 
 
 if __name__ == "__main__":
