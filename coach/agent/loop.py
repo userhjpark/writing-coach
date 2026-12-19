@@ -148,9 +148,10 @@ def question_stage(model, draft: str, findings: dict, log) -> dict:
     ]
 
     def handle(name, args):
+        slang = [i["expression"] for i in findings["items"] if is_slang(i["expression"])]
         result = ask_question.ask_question(
             str(args.get("question", "")), str(args.get("about", "")),
-            str(args.get("reason", "")), draft)
+            str(args.get("reason", "")), draft, slang)
         if not result["ok"]:
             log.add("ask_question", "rejected", result["error"],
                     blocked_text=str(args.get("question", ""))[:200])

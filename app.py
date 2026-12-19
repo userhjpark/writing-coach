@@ -549,7 +549,9 @@ if judgement:
                 st.caption("쓴 표현: " + (", ".join(item["used"]) or "없음"))
 
 if services.model and hasattr(services.model, "remaining_today"):
-    st.caption(f"오늘 남은 모델 호출: {services.model.remaining_today()}번. "
+    cap = getattr(services.model, "daily_limit", None)
+    st.caption(f"오늘 남은 모델 호출: {services.model.remaining_today()}번"
+               + (f" (하루 {cap}번까지)" if cap else "") + ". "
                + getattr(services.model, "reset_note", RESET_NOTE))
 thoughts = coach_thoughts(log.entries)
 if thoughts and thoughts[0]["label"] == FIRST_ACTION["ask"] and question and question["action"] == "ask":

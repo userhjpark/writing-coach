@@ -17,8 +17,8 @@ SPACING = 3.0
 
 # OpenRouter counts the free-model daily limit per UTC day ("allowed per UTC day" in its docs),
 # so the call counter does too. In Korea that day starts at 09:00.
-RESET_NOTE = ("OpenRouter 무료 모델 한도(하루 1000회)는 UTC 하루 단위예요. "
-              "한국 시간 오전 09:00(UTC 00:00)에 다시 채워져요.")
+RESET_NOTE = ("코치는 유료 모델이라, 비용이 갑자기 늘지 않도록 이 앱이 하루에 부르는 횟수를 정해 뒀어요. "
+              "하루는 UTC 기준이라 한국 시간 오전 09:00(UTC 00:00)에 다시 채워져요.")
 
 PUBLIC_NOTE = (f"이 공개 페이지는 모든 방문자가 하루 {PUBLIC_DAILY_LIMIT}번을 함께 써요. "
                "한국 시간 오전 9시에 다시 채워져요.")

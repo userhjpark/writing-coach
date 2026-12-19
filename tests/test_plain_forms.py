@@ -125,7 +125,7 @@ def test_a_noun_suggestion_keeps_the_copula_and_the_ending(mine, headword, expec
 
 
 def test_a_verb_or_adjective_in_my_text_still_gets_a_noun_with_the_copula():
-    assert insert_headword("정말 피곤했다.", "정말 피곤했다", "녹초", DROP, 0).text == "[녹초였다]."
+    assert insert_headword("진짜 피곤했다.", "진짜 피곤했다", "녹초", DROP, 0).text == "[녹초였다]."
 
 
 def test_a_noun_in_my_text_without_a_copula_is_replaced_as_it_is():

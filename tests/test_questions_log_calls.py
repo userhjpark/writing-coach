@@ -97,9 +97,14 @@ def test_the_log_keeps_the_english_placeholder_underneath(tmp_path):
 # --- 5. the remaining-calls line --------------------------------------------------------------------
 
 def test_the_line_says_the_coach_is_paid_and_what_the_daily_cap_is(tmp_path):
-    from coach.agent.model import DAILY_LIMIT
-    at = start(fake_services(tmp_path, call("ask_question", question=PLAIN, reason="이유")))
-    at = send(at, DRAFT)
+    from coach.agent.model import DAILY_LIMIT, ModelClient
+    from fakes import Response
+    from test_public_coach import Post
+    services = fake_services(tmp_path)
+    reply = {"choices": [{"message": call("ask_question", question=PLAIN, reason="이유")}]}
+    services.model = ModelClient("k", "anthropic/claude-haiku-5.5", usage_path=tmp_path / "usage.json",
+                                 post=Post(Response(reply)), session_limit=10)
+    at = send(start(services), DRAFT)
     line = next(c.value for c in at.caption if "남은 모델 호출" in c.value)
     assert "OpenRouter" not in line and "무료" not in line and "1000" not in line
     assert "유료" in line and f"{DAILY_LIMIT}번" in line and "오전 09:00" in line

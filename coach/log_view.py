@@ -14,9 +14,18 @@ from coach.korean import obj
 from coach.situation import ui_text
 
 HANGUL = re.compile(r"[가-힣]")
+# What the code writes in place of a reason it cannot show (loop.safe_reason).
+WITHHELD = "(reason withheld by the guard)"
+NO_REASON = "(no reason given)"
+PLACEHOLDERS = {
+    WITHHELD: "이유에 내가 쓸 문장을 대신 만들어 주는 말이 들어 있어서, 이유는 가려 뒀어요.",
+    NO_REASON: "코치가 이유를 적지 않았어요.",
+}
 
 REASONS = {
     # the loop's own checks
+    "The question repeats slang from the writing; ask in plain words instead.":
+        "질문이 글에 있는 유행어를 그대로 따라 써서 받아들이지 않았어요. 쉬운 말로 풀어서 물어야 해요.",
     "The model replied with text instead of a tool call; the text was discarded.":
         "모델이 도구를 부르지 않고 글로만 답해서, 그 글은 버렸어요.",
     "The model called a tool that is not allowed at this step, or sent unreadable arguments.":
@@ -168,16 +177,19 @@ def _translate(reason: str) -> str | None:
 
 def _from_model(step: str, decision: str, reason: str, entry: dict) -> str | None:
     """A reason in Korean (from the model, or written in Korean by the code) inside a sentence about the step."""
+    placeholder = PLACEHOLDERS.get(reason.strip())
     if (step, decision) == ("search_dictionary", "searched"):
         query = str(entry.get("query", ""))
         found = entry.get("results")
         count = f" 쓸 만한 결과는 {found}개였어요." if isinstance(found, int) else ""
         error = _translate(str(entry["error"])) or str(entry["error"]) if entry.get("error") else ""
-        return (f"사전에서 ‘{query}’{obj(query)[len(query):]} 찾았어요.{count} 이유: {reason}"
+        why = placeholder or f"이유: {reason}"
+        return (f"사전에서 ‘{query}’{obj(query)[len(query):]} 찾았어요.{count} {why}"
                 + (f" (사전 쪽 문제: {error})" if error else ""))
     if (step, decision) == ("suggest_expressions", "ai proposal"):
         expression = str(entry.get("expression", ""))
-        return f"사전에 없는 표현 ‘{expression}’{obj(expression)[len(expression):]} AI가 제안했어요. 이유: {reason}"
+        return (f"사전에 없는 표현 ‘{expression}’{obj(expression)[len(expression):]} AI가 제안했어요. "
+                + (placeholder or f"이유: {reason}"))
     sentences = {
         ("ask_question", "asked"): "질문을 하나 골랐어요. 이유: ",
         ("choose_action", "ask"): "처음에 질문부터 하기로 정했어요. 이유: ",
@@ -187,13 +199,15 @@ def _from_model(step: str, decision: str, reason: str, entry: dict) -> str | Non
         ("pick_prompt", "picked"): "글감을 골랐어요. ",
     }
     if (step, decision) in sentences:
+        if placeholder:  # "이유: " + placeholder would read badly: say the placeholder alone
+            return sentences[(step, decision)].split("이유:")[0].rstrip() + " " + placeholder
         return sentences[(step, decision)] + reason
     return None
 
 
 def _describe(entry: dict) -> str:
     step, decision, reason = str(entry["step"]), str(entry["decision"]), str(entry["reason"])
-    if reason.strip() and HANGUL.search(reason):
+    if reason.strip() and (HANGUL.search(reason) or reason.strip() in PLACEHOLDERS):
         line = _from_model(step, decision, reason, entry)
         if line:
             return line

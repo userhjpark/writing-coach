@@ -44,6 +44,12 @@ class Insertion:
     token: str      # the [bracketed] suggestion inside `standing`
 
 
+def _cls(tag: str) -> str:
+    """The same word is a common noun (NNG) in one sentence and a proper noun (NNP) in another: one class."""
+    tag = base_tag(tag)
+    return "N" if tag in {"NNG", "NNP", "NNB", "NR"} else tag
+
+
 def _split(tokens: list):
     """(stem key, ending tokens) of a word that is a verb or adjective, else None."""
     i = len(tokens)
@@ -55,28 +61,40 @@ def _split(tokens: list):
     stem = tokens[i - 2:i] if last in SUFFIXES and i >= 2 else tokens[i - 1:i] if last in PREDICATES else None
     if not stem:
         return None
-    return tuple((t.form, base_tag(t.tag)) for t in stem), tokens[i:]
+    return tuple((t.form, _cls(t.tag)) for t in stem), tokens[i:]
 
 
-def _inflect(headword: str, endings: list):
-    """The headword with my word's endings (기진맥진하다 + 었다 -> 기진맥진했다), or None if it is not a predicate."""
+NOUNS = {"NNG", "NNP", "NNB", "NR", "XR"}
+
+
+def _inflect(headword: str, endings: list, copula: bool = False):
+    """The headword with my word's endings, or None if it cannot be joined.
+    A verb or adjective takes them directly (기진맥진하다 + 었다 -> 기진맥진했다); a noun takes the copula first
+    (압권 + 었다 -> 압권이었다, 최고 -> 최고였다). A 되다 idiom is written out (녹초가 되다 + 었다 -> 녹초가 되었다)."""
     head = tokenize(headword)
-    if len(head) < 2 or head[-1].form != "다" or base_tag(head[-1].tag) != "EF":
-        return None
-    base = [(t.form, t.tag) for t in head[:-1]]
-    if base_tag(base[-1][1]) not in PREDICATES | SUFFIXES:
+    ends = [(t.form, t.tag) for t in endings]
+    if len(head) >= 2 and head[-1].form == "다" and base_tag(head[-1].tag) == "EF":
+        base = [(t.form, t.tag) for t in head[:-1]]
+        if base_tag(base[-1][1]) not in PREDICATES | SUFFIXES:
+            return None
+    elif head and all(base_tag(t.tag) in NOUNS for t in head):  # a noun: it needs the copula 이다
+        base = [(headword, "NNG"), ("이", "VCP")]  # the whole headword is one noun (녹초, not 녹 + 초)
+    else:
         return None
     try:
-        return kiwi().join(base + [(t.form, t.tag) for t in endings])
+        joined = kiwi().join(base + ends)
     except Exception:  # an odd ending: fall back to the dictionary form
         return None
+    if base[-1][0] == "되" and base[-1][1].startswith("V"):  # 됐다 -> 되었다, 돼서 -> 되어서
+        joined = joined.replace("됐", "되었").replace("돼", "되어")
+    return joined
 
 
 def _occurrences(text: str, key: tuple) -> list:
     """[(start, end, ending tokens)] for every word in `text` whose stem is `key`, in any conjugation."""
     tokens, found = tokenize(text), []
     for i in range(len(tokens) - len(key) + 1):
-        if tuple((t.form, base_tag(t.tag)) for t in tokens[i:i + len(key)]) != key:
+        if tuple((t.form, _cls(t.tag)) for t in tokens[i:i + len(key)]) != key:
             continue
         start = tokens[i].start
         if start and text[start - 1].isalnum():  # in the middle of another word

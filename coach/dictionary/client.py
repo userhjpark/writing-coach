@@ -1,5 +1,6 @@
 """Search and view requests. Raw responses are cached so R1 can compare against them."""
 import hashlib
+import re
 from pathlib import Path
 
 import requests
@@ -12,6 +13,8 @@ BASE = "https://opendict.korean.go.kr/api"
 KINDS = ("word", "idiom", "proverb")
 MAX_SENSES = 4  # view requests per search
 MAX_SIMILAR = 2  # extra candidates per search, from the 비슷한말 of the results
+MAX_POINTER_WORDS = 3  # a definition this short, ending in 다, only points to another form
+MARKER = re.compile(r"^\((?:속되게|낮잡아|비속하게)\)\s*")
 BY = ("headword", "meaning")  # meaning: search the 뜻풀이 (advanced=y, target=9)
 
 
@@ -94,7 +97,48 @@ class DictionaryClient:
                 **view,
                 "example_note": None if view["examples"] else "예문 없음",
             })
-        return results + self._similar_candidates(results, kind)
+        return self._prefer_plain(results, kind) + self._similar_candidates(results, kind)
+
+    @staticmethod
+    def pointer(definition: str, headword: str) -> str | None:
+        """The plainer form a definition only points to ("(속되게) 녹초가 되다." -> 녹초가 되다), else None.
+        A real definition is longer than a few words, so it is never taken for a pointer."""
+        text = MARKER.sub("", str(definition or "").strip()).rstrip(". ").strip()
+        words = text.split()
+        if (not text or len(words) > MAX_POINTER_WORDS or not text.endswith("다") or "," in text
+                or "(" in text or text == headword):
+            return None
+        return text
+
+    def _plain_entry(self, target: str, kind: str) -> dict | None:
+        """The dictionary entry whose headword is exactly `target`, or None. Dictionary calls only."""
+        for where in dict.fromkeys([kind, "idiom" if " " in target else "word"]):
+            try:
+                for raw, code in self._hits(target, where)[:MAX_SENSES]:
+                    if target not in variants(raw) and display_headword(raw) != target:
+                        continue
+                    view = parse_view(self._request("view", {"method": "target_code", "q": code}, f"view_{code}.json"))
+                    if view:
+                        return {"target_code": code, "kind": where, "headword_raw": raw,
+                                "headword": display_headword(raw), "variants": variants(raw), **view,
+                                "example_note": None if view["examples"] else "예문 없음"}
+            except DictionaryError:
+                continue
+        return None
+
+    def _prefer_plain(self, results: list, kind: str) -> list:
+        """Suggest the plain, common form: an entry marked (속되게), or whose definition only points to another
+        form, is replaced by that form when the dictionary has it. Otherwise the entry stays."""
+        plain, known = [], {r["target_code"] for r in results}
+        for result in results:
+            target = self.pointer(result["definition"], result["headword"])
+            found = self._plain_entry(target, kind) if target else None
+            if found is None:
+                plain.append(result)
+            elif found["target_code"] not in known:
+                known.add(found["target_code"])
+                plain.append({**found, "plainer_than": result["headword"]})
+        return plain
 
     def _similar_candidates(self, results: list, kind: str) -> list:
         """The 비슷한말 of the results as extra candidates: dictionary calls only, no model call.
