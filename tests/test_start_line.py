@@ -82,3 +82,10 @@ def test_the_pencil_and_bubble_stay_left_and_only_the_tip_box_is_centered():
     assert "flex-direction:column" in row and "align-items:flex-start" in row
     tips = rule(".nc-row.nc-start .nc-tips")
     assert "align-self:center" in tips
+
+
+def test_the_stat_line_is_centered_in_the_start_window_and_only_there():
+    from test_design_feedback import rule
+    css = rule('.st-key-window_start [data-testid="stCaptionContainer"]')
+    assert "text-align:center" in css
+    assert "stCaptionContainer" not in mascot.MASCOT_CSS
