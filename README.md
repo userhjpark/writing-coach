@@ -9,3 +9,11 @@
 Locally: `pip install -r requirements.txt`, put `OPENROUTER_API_KEY` and `OPENDICT_KEY` in `.env`, then `streamlit run app.py`.
 
 Streamlit Community Cloud: set the main file to `app.py` and paste the keys into the app's Secrets (see `.streamlit/secrets.toml.example`). The deployed app keeps writing only in the browser session and never saves it on the server.
+
+## Notes
+
+R5-추가 (final draft vs. my rewrite after using the coach): 4 of 5 friends chose the rewrite (pass). Four of the five had also answered the original R5; one had not seen the first survey and chose the rewrite in all 3 pairs. All five were asked to compare only the two texts in each pair.
+
+## Known limitations
+
+- The four friends who answered both surveys may have recognized the drafts from the original R5.

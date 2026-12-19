@@ -12,14 +12,14 @@ must (exactly half fails). At least 5 friends.
   Result: PASS
 
   Per friend: friends 1-4 chose the rewrite in 3 of 3 pairs; friend 5 chose it in 1 of 3 pairs
-  (does not count). Per pair, the rewrite was chosen by 5, 4 and 4 of 5 friends (pairs 1, 2, 3).
+  (does not count). The new friend answered A A B (rewrite in 3 of 3). Per pair, the rewrite was chosen by 5, 4 and 4 of 5 friends (pairs 1, 2, 3).
 
 Only counts are saved here. The individual answers (records/r5_rewrite/responses.json) are not
 committed.
 
 Caveats (from REQUIREMENTS.md):
 - All five are my friends, and five is the minimum number allowed.
-- Number of friends who also answered the original R5 and may recognize the drafts: not recorded yet.
-  It must be filled in before the README.
+- Four of the five friends also answered the original R5 and may recognize the drafts; one is new and
+  did not see the first survey. All five were asked to compare only the two texts in each pair.
 - A rewrite is a second pass by the same writer. This shows that a rewrite after coaching reads
   better; it does not show how much the coach contributed beyond my own second pass.

@@ -302,3 +302,7 @@ Checked in the browser, both modes. All tests pass.
 1. Recorded the five friends' answers in records/r5_rewrite/responses.json as friend1..friend5 (no names; the folder is not committed). The key is pair 1 A, pair 2 A, pair 3 B = my rewrite. Four friends answered A A B (rewrite in 3 of 3 pairs); one answered A B A (rewrite in 1 of 3). I was not told which friend gave A B A, so it is friend5; the count does not depend on that.
 2. `tally_r5.py --kind rewrite`: 4 of 5 friends chose my rewrite (80.0%). PASS under the rule committed on 12/17 before the survey (at least 2 of 3 pairs per friend, more than half of the friends, at least 5 friends). Saved to data/eval/r5_rewrite_result.txt (counts only).
 3. Still open from the committed caveat: how many of the five also answered the original R5 is not recorded. The README must report it.
+
+## 12/19 (R5-추가 correction: overlap with the original R5; no live calls)
+1. Correction from me: four of the five R5-추가 friends also answered the original R5; one is new and did not see the first survey. The new friend answered A A B (rewrite in 3 of 3 pairs). All five were asked to compare only the two texts in each pair. This closes the open item from the previous entry.
+2. Recorded in data/eval/r5_rewrite_result.txt (counts only) and in the README (a Notes sentence and one line under Known limitations). The pass rule and the result (4 of 5, PASS) are unchanged.
