@@ -445,6 +445,9 @@ if state.get("draft") and (suggested or dropping or state.get("box_opened")):
         st.markdown("**내 대답**")
         st.text(my_answer)
     # Starts as the user's own draft, exactly; nothing is ever inserted for them.
+    if "pending_revised" in state:
+        state["revised_input"] = state.pop("pending_revised")
+        state["prefilled"] = state["draft"]
     if state.get("prefilled") != state["draft"] or "revised_input" not in state:
         state["revised_input"] = state["prefilled"] = state["draft"]
         state.pop("answer_put", None)
@@ -511,8 +514,7 @@ def edit_sentence(number):
     new = state[f"redo_{number}"]
     changed = replace_sentence(state.get("revised_input", state["draft"]), item["sentence"], new,
                                near=item["start"])
-    if changed is None:
-        st.toast("고쳐 쓴 글에서 그 문장을 찾지 못했어요.")
+    if changed is None:  # the main box was edited meanwhile: the button syncs it, so nothing to complain about here
         return
     state["revised_input"] = changed
     state["prefilled"] = state["draft"]
@@ -526,9 +528,17 @@ def rejudge_sentence(number):
     judgement = state["judgement"]
     item = judgement["sentences"][number]
     # The sentence as it stands in the rewrite box now (I may have edited the main box, not the small one).
-    now = current_sentence(state.get("revised_input", state["draft"]), state["draft"], item,
-                           [s["sentence"] for s in judgement["sentences"]])
-    if now is None:
+    box = state.get("revised_input", state["draft"])
+    now = current_sentence(box, state["draft"], item, [s["sentence"] for s in judgement["sentences"]])
+    small = state.get(f"redo_{number}")
+    if small and small.strip() and small.strip() != item["sentence"]:  # I edited the small box: it is the source
+        small = small.strip()
+        if now is not None:  # the same place in the main box takes the text, so both stay in sync
+            synced = replace_sentence(box, now["sentence"], small, near=now["start"])
+            if synced is not None:
+                box = state["pending_revised"] = synced  # the box is already drawn: it takes this on the next run
+        now = {"sentence": small, "start": item["start"], "original": (now or item)["original"]}
+    elif now is None:
         st.error("고쳐 쓴 글에서 이 문장을 찾지 못했어요. 고친 문장이 글에 그대로 들어 있는지 확인하고 다시 눌러 주세요.")
         return
     item = {**item, "sentence": now["sentence"], "original": now["original"]}
@@ -538,7 +548,7 @@ def rejudge_sentence(number):
     if not result["sentences"]:
         st.error(result["error"] or result["message"] or "코치가 판정을 보내오지 않았어요. 잠시 뒤에 다시 눌러 주세요.")  # stays until the next click
         return
-    revised = state["revised_input"]
+    revised = box if "pending_revised" in state else state["revised_input"]
     new_items = [{**sentence, "original": item["original"], "tries": item.get("tries", 0) + 1}
                  for sentence in result["sentences"]]
     judgement["sentences"][number : number + 1] = new_items
