@@ -297,3 +297,8 @@ Screenshots: start and write pages in both modes. All tests pass.
 3. The speech bubble text is one step smaller (17px, same as the tips; it was 23px) with less padding (10px 18px), so the button's label is the larger text on the window.
 4. The tip box fits its content: all six tips are stacked in one grid cell, so the box is as wide and as tall as the longest tip (one line when there is room, wrapping below the bubble when not), instead of a fixed height.
 Checked in the browser, both modes. All tests pass.
+
+## 12/19 (R5-추가 tallied; no live calls)
+1. Recorded the five friends' answers in records/r5_rewrite/responses.json as friend1..friend5 (no names; the folder is not committed). The key is pair 1 A, pair 2 A, pair 3 B = my rewrite. Four friends answered A A B (rewrite in 3 of 3 pairs); one answered A B A (rewrite in 1 of 3). I was not told which friend gave A B A, so it is friend5; the count does not depend on that.
+2. `tally_r5.py --kind rewrite`: 4 of 5 friends chose my rewrite (80.0%). PASS under the rule committed on 12/17 before the survey (at least 2 of 3 pairs per friend, more than half of the friends, at least 5 friends). Saved to data/eval/r5_rewrite_result.txt (counts only).
+3. Still open from the committed caveat: how many of the five also answered the original R5 is not recorded. The README must report it.

@@ -1,0 +1,25 @@
+R5-추가 result (counted with scripts/tally_r5.py --kind rewrite on 2026-12-19)
+
+Blind pairs: 3 (final draft vs my own rewrite after using the coach, entries 1 to 3 in file order,
+order randomized, sources hidden).
+Friends: 5 (each answered separately).
+
+Pass rule (committed in REQUIREMENTS.md on 12/17, before the survey was sent): a friend counts as
+choosing the rewrite if they picked it in at least 2 of the 3 pairs. More than half of the friends
+must (exactly half fails). At least 5 friends.
+
+  Friends who chose the rewrite: 4 of 5 (80.0%)
+  Result: PASS
+
+  Per friend: friends 1-4 chose the rewrite in 3 of 3 pairs; friend 5 chose it in 1 of 3 pairs
+  (does not count). Per pair, the rewrite was chosen by 5, 4 and 4 of 5 friends (pairs 1, 2, 3).
+
+Only counts are saved here. The individual answers (records/r5_rewrite/responses.json) are not
+committed.
+
+Caveats (from REQUIREMENTS.md):
+- All five are my friends, and five is the minimum number allowed.
+- Number of friends who also answered the original R5 and may recognize the drafts: not recorded yet.
+  It must be filled in before the README.
+- A rewrite is a second pass by the same writer. This shows that a rewrite after coaching reads
+  better; it does not show how much the coach contributed beyond my own second pass.
