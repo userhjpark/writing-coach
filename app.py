@@ -529,7 +529,7 @@ def rejudge_sentence(number):
         result = judge_revision(services.model, item["original"], item["sentence"],
                                 suggested["suggestions"] if suggested else [], log)
     if not result["sentences"]:
-        st.toast(result["error"] or result["message"] or "판정을 받지 못했어요.")
+        st.error(result["error"] or result["message"] or "코치가 판정을 보내오지 않았어요. 잠시 뒤에 다시 눌러 주세요.")  # stays until the next click
         return
     revised = state["revised_input"]
     new_items = [{**sentence, "original": item["original"]} for sentence in result["sentences"]]

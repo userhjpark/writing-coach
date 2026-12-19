@@ -10,7 +10,8 @@ import requests
 URL = "https://openrouter.ai/api/v1/chat/completions"
 SESSION_LIMIT = 10
 DAILY_LIMIT = 300  # a local safety cap (OpenRouter's own limit is 1000 free-model calls a UTC day)
-PUBLIC_DAILY_LIMIT = 60  # the public Streamlit Cloud page: one cap shared by every visitor
+PUBLIC_DAILY_LIMIT = 150  # the public Streamlit Cloud page: one cap shared by every visitor (60 until 12/20)
+PUBLIC_SESSION_LIMIT = 30  # per visit to the public page: one full run (send, question, suggestions, judge, re-judge) fits
 CLICK_LIMIT = 3  # one button press, retries included
 SPACING = 3.0
 
@@ -109,8 +110,9 @@ class ModelClient:
             raise LimitError(f"Stopped after {CLICK_LIMIT} model calls for one click.",
                              ko=f"버튼 한 번에 모델을 부를 수 있는 한도({CLICK_LIMIT}번)에 닿아서 멈췄어요. 잠시 뒤에 다시 눌러 주세요.")
         if self.session_calls >= self.session_limit:
-            raise LimitError(f"This session reached its limit of {self.session_limit} model calls.",
-                             ko=f"이번 실행에서는 모델을 {self.session_limit}번까지만 부를 수 있는데, 그 한도에 닿았어요.")
+            ko = ("이번 방문에서 코치를 부를 수 있는 횟수를 다 썼어요. 새로고침하면 다시 쓸 수 있어요." if self.public else
+                  f"이번 실행에서 코치를 부를 수 있는 횟수({self.session_limit}번)를 다 썼어요. 새로고침하거나 앱을 다시 실행하면 다시 쓸 수 있어요.")
+            raise LimitError(f"This session reached its limit of {self.session_limit} model calls.", ko=ko)
         if self.remaining_today() == 0:
             if self.public:
                 ko = (f"오늘 이 공개 페이지에서 코치를 부를 수 있는 횟수({self.daily_limit}번)를 모두 썼어요. "

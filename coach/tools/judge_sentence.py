@@ -85,8 +85,11 @@ def expression_used(revised: str, entry: dict) -> bool:
     return False
 
 
+NOT_JUDGED = ("코치가 이 문장의 판정을 보내오지 않았어요. 글을 한 글자 고친 뒤 ‘판정 받기’를 다시 누르면 다시 받아요.")
+
+
 def _not_judged(item: dict) -> dict:
-    return {**item, "natural": None, "reason": "이 문장은 판정을 받지 못했어요.", "question": "",
+    return {**item, "natural": None, "reason": NOT_JUDGED, "question": "",
             "strength": "", "to_work_on": "", "part": "", "alternatives": [], "example": "",
             "example_opened": False}
 

@@ -102,7 +102,7 @@ def test_150_calls_then_a_friendly_korean_message(tmp_path):
 def test_the_cap_is_shared_by_every_visitor(tmp_path):
     path = tmp_path / "u.json"
     post = Post()
-    for visitor in range(6):
+    for visitor in range(15):
         c = public_client(path, post)
         for _ in range(10):
             c.complete([], [])

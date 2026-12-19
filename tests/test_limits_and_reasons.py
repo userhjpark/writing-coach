@@ -52,7 +52,7 @@ def test_the_session_limit_says_why_and_how_to_get_calls_back_on_the_public_page
 
 def test_the_session_limit_says_why_locally_too():
     message = refused(10, False, 10).user_message
-    assert "횟수를 다 썼어요" in message and "10번" in message and "다시" in message
+    assert "횟수(10번)를 다 썼어요" in message and "다시 쓸 수 있어요" in message
     assert "한도에 닿았어요" not in message
 
 

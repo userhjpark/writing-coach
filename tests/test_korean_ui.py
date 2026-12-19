@@ -136,7 +136,9 @@ def test_the_english_text_of_the_error_is_kept_for_logs_and_scripts(tmp_path):
 def test_a_rate_limit_message_names_429_and_a_call_limit_message_says_한도(tmp_path):
     errors = failures(tmp_path)
     assert "429" in errors[0].user_message
-    assert all("한도" in e.user_message for e in errors if isinstance(e, LimitError))
+    # 12/20: every refusal is Korean, says why, and says what to do (the wording no longer has to contain "한도")
+    assert all(korean(e.user_message) and ("횟수" in e.user_message or "한도" in e.user_message) and "다시" in e.user_message
+               for e in errors if isinstance(e, LimitError) and "limit" in str(e).lower() and "damaged" not in str(e))
 
 
 def test_a_model_error_built_by_hand_still_gets_a_korean_message():

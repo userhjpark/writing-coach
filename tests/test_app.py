@@ -73,7 +73,7 @@ def test_without_a_model_only_detection_runs_and_nothing_is_written():
 def test_deployed_app_has_the_capped_coach_and_saves_nothing(tmp_path, monkeypatch):
     monkeypatch.setattr("coach.services.PUBLIC_USAGE", tmp_path / "public_usage.json")
     services = build_services(Settings("k", "k", source="secrets", save_records=False))
-    assert services.model is not None and services.model.daily_limit == 60
+    assert services.model is not None and services.model.daily_limit == 150
     assert not services.store.enabled and services.log.path is None
 
 

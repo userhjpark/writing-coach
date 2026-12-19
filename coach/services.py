@@ -10,7 +10,7 @@ from pathlib import Path
 
 from coach import config
 from coach.agent.log import DecisionLog
-from coach.agent.model import PUBLIC_DAILY_LIMIT, ModelClient
+from coach.agent.model import PUBLIC_DAILY_LIMIT, PUBLIC_SESSION_LIMIT, ModelClient
 from coach.dictionary.client import DictionaryClient
 from coach.memory import MemoryStore
 from coach.tools.save_record import RecordStore
@@ -49,7 +49,7 @@ def build_services(settings=None) -> Services:
     if settings.source != "env":  # the public page: the coach, capped, and nothing a visitor writes is saved
         try:
             model = ModelClient(settings.openrouter_api_key, settings.agent_model, usage_path=PUBLIC_USAGE,
-                                daily_limit=PUBLIC_DAILY_LIMIT, public=True)
+                                daily_limit=PUBLIC_DAILY_LIMIT, session_limit=PUBLIC_SESSION_LIMIT, public=True)
         except ValueError:  # the model name is not on the allowlist
             return _detection_only("지금은 유행어와 반복 표현 찾기만 돼요. 설정한 모델은 이 앱에서 쓸 수 없는 모델이에요.",
                                    hosted=True)
