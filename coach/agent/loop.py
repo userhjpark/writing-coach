@@ -5,6 +5,7 @@ Only the tools listed for a stage can run. Free text from the model is never sho
 import json
 
 from coach.agent import prompts
+from coach.note import friendly_note
 from coach.agent.guard import check_message, check_proposal
 from coach.agent.levels import (HIGHER, SLANG_MEANINGS, check_option, drop_options, is_slang,
                                 target_phrases, usable_levels)
@@ -155,8 +156,10 @@ def question_stage(model, draft: str, findings: dict, log) -> dict:
                     blocked_text=str(args.get("question", ""))[:200])
             return result, None
         reason = safe_reason(args["reason"], draft)
+        # the log keeps the model's full reason; the page shows a short, friendly note made from it
+        note = friendly_note("" if reason.startswith("(") else reason, result["about"], draft)
         log.add("ask_question", "asked", reason)
-        log.add("choose_action", "ask", reason)
+        log.add("choose_action", "ask", reason, note=note)
         return result, {**result, "action": "ask"}
 
     error = None

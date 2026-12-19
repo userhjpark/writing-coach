@@ -39,7 +39,7 @@ def coach_thoughts(entries: list) -> list:
     lines = []
     for entry in entries:
         label = _line(entry)
-        reason = str(entry.get("reason") or "").strip()
+        reason = str(entry.get("note") or entry.get("reason") or "").strip()  # the friendly note, if there is one
         if label is None or not HANGUL.search(reason) or reason.startswith("("):
             continue
         lines.append({"label": label, "reason": reason[:MAX_LENGTH]})

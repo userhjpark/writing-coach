@@ -17,7 +17,7 @@ from coach.finish import expressions_used, save_finished_text
 from coach.drops import MARKERS, clean, drop_word, marked_view, restore_word
 from coach.highlight import edit_view, highlight
 from coach.marginalia import number_phrases
-from coach.insertion import droppable_words, replace_predicate
+from coach.insertion import droppable_words, insert_headword, not_found_text
 from coach.loanwords import add_loanwords
 from coach.log_view import describe
 from coach.mascot import show_greeting
@@ -73,29 +73,30 @@ def toggle_insert(key, phrase, headword):
     only an overused intensifier is dropped.
     """
     text = state.get("revised_input", state["draft"])
-    inserted = state.setdefault("inserted", {})  # phrase -> (toggle key, "[headword]", what stands there)
+    inserted = state.setdefault("inserted", {})  # phrase -> (toggle key, "[headword]", what stands there, my words)
     current = inserted.pop(phrase, None)
     if current:
-        other, _, standing = current
-        text = text.replace(standing, phrase, 1)
+        other, _, standing, original = current
+        text = text.replace(standing, original, 1)  # my own words come back, exactly as they were
         if other != key:
             state[other] = False
     if state[key]:
-        if phrase in text:
-            standing, token = replace_predicate(phrase, headword, droppable_words(state["findings"]))
-            text = text.replace(phrase, standing, 1)
-            inserted[phrase] = (key, token, standing)
+        found = insert_headword(text, phrase, headword, droppable_words(state["findings"]),
+                                max(state["draft"].find(phrase), 0))
+        if found:
+            text = found.text
+            inserted[phrase] = (key, found.token, found.standing, found.original)
         else:
             state[key] = False
-            st.toast("고쳐 쓴 글에서 그 구절을 찾지 못했어요.")
+            st.toast(not_found_text(phrase))
     state["revised_input"] = text
 
 
 def remove_inserted():
     """Before new suggestions replace the toggles, put my own words back."""
-    for phrase, (key, token, standing) in state.pop("inserted", {}).items():
+    for phrase, (key, token, standing, original) in state.pop("inserted", {}).items():
         if "revised_input" in state:
-            state["revised_input"] = state["revised_input"].replace(standing, phrase, 1)
+            state["revised_input"] = state["revised_input"].replace(standing, original, 1)
     for key in [k for k in state if str(k).startswith("insert_")]:
         del state[key]
 
@@ -337,7 +338,7 @@ if state.get("draft") and question and question["action"] == "ask":
     first = first_decision(log.entries)
     if first:  # the agent's own judgement comes first, in its own sheet
         with st.container(key="sheet_decision"):
-            st.markdown(f"**{first['label']}**: {ui_text(first['reason'])}")
+            st.markdown(ui_text(first["reason"]))  # one short, friendly sentence
     with st.container(key="sheet_question"):
         st.info(question["question"])
     answer = st.text_area("내 대답", key="answer_input", max_chars=500)
@@ -412,7 +413,7 @@ if state.get("draft") and (suggested or dropping or state.get("box_opened")):
     # A text box cannot highlight, so show underneath it the inserted words and the spots
     # where I left something out. The markers for left-out words are invisible characters.
     revised, gaps = marked_view(edited)
-    inserted_spans = [[at, at + len(token)] for _, token, _ in state.get("inserted", {}).values()
+    inserted_spans = [[at, at + len(token)] for _, token, _, _ in state.get("inserted", {}).values()
                       if (at := revised.find(token)) >= 0]
     if inserted_spans or gaps:
         st.html(edit_view(revised, inserted_spans, gaps))

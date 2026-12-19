@@ -285,12 +285,12 @@ def test_the_toggle_puts_the_headword_in_brackets_and_takes_it_out_again(tmp_pat
     at, services = slang_page(tmp_path)
     insert_toggle(at).set_value(True).run()
     assert not at.exception
-    inserted = "마지막 공연은 [발이 넓다]. 집에 와서 바로 잤다."
+    inserted = "마지막 공연은 [발이 넓었다]. 집에 와서 바로 잤다."  # the tense of 레전드였다 stays
     assert at.text_area(key="revised_input").value == inserted
-    assert any(">[발이 넓다]</mark>" in h.proto.body for h in at.get("html"))
+    assert any(">[발이 넓었다]</mark>" in h.proto.body for h in at.get("html"))
     insert_toggle(at).set_value(False).run()
     assert at.text_area(key="revised_input").value == SLANG_DRAFT
-    assert not any("[발이 넓다]" in h.proto.body for h in at.get("html"))
+    assert not any("[발이 넓었다]" in h.proto.body for h in at.get("html"))
     assert services.store.entries()[0]["draft"] == SLANG_DRAFT
 
 
