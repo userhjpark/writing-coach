@@ -421,7 +421,7 @@ if suggested:
                     st.text(f"예문: {display_example(example)}")
                 key = f"insert_{entry['target_code']}_{state['draft'].find(phrase)}"
                 st.toggle("넣어 보기", key=key, on_change=toggle_insert,
-                          args=(key, phrase, entry["headword"]))
+                          args=(key, phrase, entry.get("insert_as") or entry["headword"]))
             for proposal in [p for p in ai if p["replaces"] == phrase]:
                 st.markdown(f"**{proposal['expression']}**")
                 st.caption(AI_LABEL)

@@ -101,7 +101,7 @@ def overused_in_phrase(phrase: str, draft: str, findings: dict) -> list:
 
 
 def _fits_grown_up(entry: dict, for_slang: bool) -> bool:
-    if entry["kind"] == "idiom":
+    if entry["kind"] == "idiom" or entry.get("insert_as"):  # insert_as: a noun entry that goes in as "녹초가 되다"
         return True
     if entry["kind"] != "word":
         return False

@@ -56,7 +56,7 @@ def test_it_goes_into_the_box_as_the_plain_form_with_my_tense():
     plain = search("녹초를 부르다")[0]
     assert plain["insert_as"] == "녹초가 되다"
     from coach.insertion import insert_headword
-    assert insert_headword("진짜 피곤했다.", "진짜 피곤했다", plain["insert_as"], set(), 0).text == "[녹초가 되었다]."
+    assert insert_headword("진짜 피곤했다.", "진짜 피곤했다", plain["insert_as"], {"진짜"}, 0).text == "[녹초가 되었다]."
 
 
 def test_when_neither_form_exists_the_entry_is_kept_as_it_is():
@@ -87,14 +87,23 @@ def test_the_page_shows_the_noun_entry_and_inserts_the_plain_form(tmp_path):
         call("ask_question", question="그때 어떤 마음이었나요?", about="진짜 너무 피곤했다", reason="근거"),
         call("search_dictionary", query="녹초를 부르다", kind="idiom", reason="확인"),
         call("suggest_expressions", reason="맞다", suggestions=[
-            {"target_code": "9537", "level": "일상", "replaces": "진짜 너무 피곤했다"}])),
+            {"target_code": "9537", "level": "어른스럽게", "replaces": "진짜 너무 피곤했다"}])),
         dictionary=DictionaryClient("k", cache_dir=None, get=RealLikeDictionary()),
         store=RecordStore(tmp_path, enabled=True), log=DecisionLog())
     at = send(start(services), "진짜 너무 피곤했다. 그래서 일찍 잤다.")
     at.button(key="suggest").click().run()
     assert not at.exception
     markdown = " ".join(m.value for m in at.markdown)
-    assert "녹초를 부르다" not in markdown and "**녹초**" in markdown
+    assert "**녹초를 부르다**" not in markdown and "**녹초**" in markdown
     (toggle,) = [t for t in at.toggle if t.label == "넣어 보기"]
     toggle.set_value(True).run()
     assert at.text_area(key="revised_input").value == "[녹초가 되었다]. 그래서 일찍 잤다."
+
+
+def test_the_plain_form_can_be_offered_at_everyday_and_grown_up_but_not_as_a_literary_idiom():
+    from coach.agent.levels import usable_levels
+    plain = search("녹초를 부르다")[0]
+    assert usable_levels(plain) == ["일상", "어른스럽게"]
+    bare_noun = {**plain}
+    del bare_noun["insert_as"]
+    assert usable_levels(bare_noun) == ["일상"]  # a plain noun alone is still everyday only

@@ -110,6 +110,12 @@ class DictionaryClient:
             return None
         return text
 
+    @staticmethod
+    def insert_form(target: str):
+        """("녹초", "녹초가 되다") for a pointer of the shape "<noun>이/가 되다", else None."""
+        match = re.fullmatch(r"(\S+?)(?:이|가) 되다", target)
+        return (match.group(1), target) if match else None
+
     def _plain_entry(self, target: str, kind: str) -> dict | None:
         """The dictionary entry whose headword is exactly `target`, or None. Dictionary calls only."""
         for where in dict.fromkeys([kind, "idiom" if " " in target else "word"]):
@@ -133,6 +139,13 @@ class DictionaryClient:
         for result in results:
             target = self.pointer(result["definition"], result["headword"])
             found = self._plain_entry(target, kind) if target else None
+            if found is None and target and self.insert_form(target):
+                # The dictionary has no entry "녹초가 되다", but it has the noun 녹초 (example: "{녹초가} 되어 잠이 들다."):
+                # suggest the noun's entry, and the box gets the plain form the definition names.
+                noun, form = self.insert_form(target)
+                found = self._plain_entry(noun, "word")
+                if found is not None:
+                    found = {**found, "insert_as": form}
             if found is None:
                 plain.append(result)
             elif found["target_code"] not in known:
