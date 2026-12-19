@@ -24,13 +24,17 @@ TIPS = [
 ]
 
 # No font-family here on purpose: everything inherits the page's font (the same as the buttons).
-# The bubble is pencil yellow with ink text, the tip box is a plain white sheet with a thin ink border.
+# The bubble is pencil yellow with ink text. The tip box is a pale-yellow sticky note (no border, rounded corners)
+# with a small "팁" label that stays put while the tips take turns. It is a true crossfade: the old tip fades out
+# while the next fades in, both over 0.4 s and starting together, so at least one of them is at 50% or more at every
+# moment; each tip is fully solid for the rest of its 5 seconds.
 MASCOT_CSS = """
 .nc-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;padding:8px 4px}
 .nc-row.nc-start{flex-direction:column;align-items:flex-start}
 .nc-wait,.nc-greet{display:flex;align-items:center}
 .nc-wait{gap:12px}.nc-greet{gap:22px}
 .nc-pencil{animation:nc-bob 1.6s ease-in-out infinite}
+.nc-greet .nc-pencil{animation:nc-wave 1.3s ease-in-out .5s 1 both;transform-origin:50% 90%}
 .nc-wait .nc-pencil{width:64px;height:64px}
 .nc-greet .nc-pencil{width:112px;height:112px}
 .nc-name{font-size:.8rem;line-height:1.4;color:#1f1b16}
@@ -41,16 +45,19 @@ MASCOT_CSS = """
 .nc-bubble{position:relative;background:#ffd84d;color:#1f1b16;border-radius:16px;padding:10px 18px}
 .nc-greet .nc-bubble{padding:10px 18px;font-size:1rem;line-height:1.5;max-width:20em;word-break:keep-all}
 .nc-bubble:before{content:"";position:absolute;left:-12px;top:50%;margin-top:-10px;border-style:solid;border-width:10px 12px 10px 0;border-color:transparent #ffd84d transparent transparent}
-.nc-tips{display:grid;flex:0 1 auto;max-width:100%;box-sizing:border-box;border:1px solid #1f1b16;border-radius:4px;background:#ffffff;color:#1f1b16;font-size:1rem;line-height:1.55;word-break:keep-all}
+.nc-tips{display:grid;position:relative;flex:0 1 auto;max-width:100%;box-sizing:border-box;border:0;border-radius:12px;background:#fff4c2;color:#1f1b16;font-size:1rem;line-height:1.55;word-break:keep-all;padding-left:2.9rem}
+.nc-tip-label{position:absolute;left:.8rem;top:50%;transform:translateY(-50%);padding:.05em .5em;border-radius:4px;background:#ffd84d;color:#1f1b16;font-size:.8rem;line-height:1.5}
 .nc-row.nc-start .nc-tips{align-self:center;flex:0 1 auto}
-.nc-tip-item{grid-area:1/1;padding:.45em 1em;opacity:0;animation:nc-tip 30s infinite;word-break:keep-all;overflow-wrap:break-word}
+.nc-tip-item{grid-area:1/1;padding:.5em 1em .5em 0;opacity:0;animation:nc-tip 30s infinite;word-break:keep-all;overflow-wrap:break-word}
 .nc-tip-item:nth-child(2){animation-delay:5s}.nc-tip-item:nth-child(3){animation-delay:10s}
 .nc-tip-item:nth-child(4){animation-delay:15s}.nc-tip-item:nth-child(5){animation-delay:20s}.nc-tip-item:nth-child(6){animation-delay:25s}
 @media (max-width:560px){.nc-greet .nc-pencil{width:80px;height:80px}.nc-tips{flex-basis:100%}}
 @keyframes nc-bob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-6px) rotate(6deg)}}
 @keyframes nc-line{0%{opacity:0}4%,30%{opacity:1}34%,100%{opacity:0}}
-@keyframes nc-tip{0%{opacity:0}2%,15%{opacity:1}17%,100%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.nc-pencil{animation:none}
+@keyframes nc-tip{0%{opacity:0}1.3%,16.67%{opacity:1}17.97%,100%{opacity:0}}
+@keyframes nc-wave{0%{transform:rotate(0)}20%{transform:rotate(-14deg)}45%{transform:rotate(12deg)}70%{transform:rotate(-7deg)}100%{transform:rotate(0)}}
+@keyframes nc-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.nc-pencil,.nc-greet .nc-pencil{animation:none}
 .nc-lines span{animation:none}.nc-lines span:first-child{opacity:1}
 .nc-tip-item{animation:none}.nc-tip-item:first-child{opacity:1}}
 """
@@ -77,8 +84,9 @@ def _pencil() -> str:
 
 def _tips() -> str:
     """The tip box beside the mascot: one tip at a time, taking turns by CSS."""
-    items = "".join(f'<div class="nc-tip-item">{html.escape(tip, quote=False)}</div>' for tip in TIPS)
-    return f'<div class="nc-tips">{items}</div>'
+    items = "".join(f'<div class="nc-tip-item">{html.escape(tip.removeprefix("팁: "), quote=False)}</div>'
+                    for tip in TIPS)  # the word 팁 is the small label, so the tips themselves do not repeat it
+    return f'<div class="nc-tips"><span class="nc-tip-label">팁</span>{items}</div>'
 
 
 def mascot_html() -> str:
