@@ -1,0 +1,24 @@
+R3 result (expression-level judgments vs. the AI judge), 2026-12-19
+Pass rule (committed before the runs): the majority verdict of three runs by another model matches my judgment on at least 85% of the 30 items (26 of 30).
+
+Judge model: Z.ai GLM 5.3 (a different company from the coach). Prompt, items, levels text and settings were the same in all three runs.
+Endpoints:
+  Run 1 (2026-12-17): z-ai/glm-5.3:free  (free endpoint)
+  Run 2 (2026-12-18): z-ai/glm-5.3:free  (free endpoint)
+  Run 3 (2026-12-19): z-ai/glm-5.3       (PAID endpoint of the same model)
+Why run 3 used the paid endpoint: the free endpoint answered HTTP 429 on the first item for about 45 minutes, so the run was stopped.
+The paid endpoint of the same model exists on OpenRouter (listed price: $0.0000000697 per input token, $0.0000014 per output token;
+about $0.005 for 30 items at the prompt size here). Runs 1 and 2 used the free endpoint. Run 3 made 30 calls, none failed.
+
+Each run alone against my judgments:
+  Run 1: 23 of 30 (76.7%)
+  Run 2: 24 of 30 (80.0%)
+  Run 3: 23 of 30 (76.7%)
+
+Majority of the three runs against my judgments: 23 of 30 (76.7%)  ->  FAIL (needs 26 of 30, 85%)
+
+Disagreements (7): i02, i08, i09, i13, i22, i24, i26.
+  I judged 과함 and the judge majority said 괜찮음: 5 items. I judged 괜찮음 and the judge majority said 과함: 2 items.
+  (My judgments: 21 괜찮음, 9 과함.) The three runs agreed with each other on 29 of 30 items; run 3 gave the same verdict as run 1 on all 30,
+  so the miss comes from the judge disagreeing with me, not from noise between runs or from the endpoint.
+Nothing in the pass rule, the items, my judgments or the prompt was changed after seeing the results.
