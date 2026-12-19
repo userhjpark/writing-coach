@@ -110,7 +110,7 @@ def run_samples(samples: list, model, dictionary, store, taken: dict, have: set,
         if stage["error"]:
             show(f"{sample['id']}: {stage['error']}")
             limited = limited + 1 if "429" in stage["error"] else 0
-            if limited >= STOP_AFTER_429 or "limit" in stage["error"]:
+            if limited >= STOP_AFTER_429 or "한도" in stage["error"]:
                 show("Stopped: the model keeps failing (HTTP 429 or a call limit). Saved texts are kept.")
                 break
             continue

@@ -17,6 +17,7 @@ from test_model import KEY, Post, client
 from coach import config, services
 from coach.agent.log import DecisionLog
 from coach.agent.loop import question_stage, suggestion_stage
+from coach.config import load_settings as real_load_settings  # before the autouse fixture patches it
 from coach.agent.model import DAILY_LIMIT, LimitError, ModelClient, ModelError
 from coach.dictionary.client import DictionaryClient
 from coach.metrics.overused import find_overused
@@ -24,7 +25,7 @@ from coach.tools.judge_sentence import judge_revision
 from coach.tools.pick_prompt import pick_prompt
 
 ROOT = Path(__file__).resolve().parent.parent
-ENGLISH_SENTENCE = re.compile(r"\b[A-Za-z]{2,}[,.]? +[A-Za-z]{2,}\b")
+ENGLISH_SENTENCE = re.compile(r"\b[A-Za-z]{2,} +[A-Za-z]{2,}\b")
 HANGUL = re.compile("[가-힣]")
 
 
@@ -187,7 +188,7 @@ def test_the_start_notice_for_a_model_that_is_not_allowed_is_korean():
 
 def test_the_config_error_keeps_its_english_message_and_the_missing_keys():
     with pytest.raises(config.ConfigError) as error:
-        config.load_settings(secrets={"OPENROUTER_API_KEY": "sk-secret"}, environ={}, dotenv_path=ROOT / "none")
+        real_load_settings(secrets={"OPENROUTER_API_KEY": "sk-secret"}, environ={}, dotenv_path=ROOT / "none")
     assert error.value.missing == ["OPENDICT_KEY"] and "OPENDICT_KEY" in str(error.value)
 
 

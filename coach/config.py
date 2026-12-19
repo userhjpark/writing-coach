@@ -20,7 +20,11 @@ DEFAULT_AGENT_MODEL = "anthropic/claude-haiku-5.5"
 
 
 class ConfigError(RuntimeError):
-    """A required key is missing."""
+    """A required key is missing. `missing` lists the names (never the values)."""
+
+    def __init__(self, message: str = "", missing: list | None = None):
+        super().__init__(message)
+        self.missing = list(missing or [])
 
 
 @dataclass(frozen=True)
@@ -61,7 +65,8 @@ def load_settings(
     if missing:
         raise ConfigError(
             "Missing " + ", ".join(missing)
-            + ". Set them in .env locally or in the app's Secrets on Streamlit Community Cloud."
+            + ". Set them in .env locally or in the app's Secrets on Streamlit Community Cloud.",
+            missing=missing,
         )
     return Settings(
         openrouter_api_key=str(values["OPENROUTER_API_KEY"]),

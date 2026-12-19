@@ -3,6 +3,7 @@ import json
 import random
 from pathlib import Path
 
+from coach.korean import topic
 from coach.metrics.morph import base_tag, tokenize
 
 PROMPTS = Path(__file__).resolve().parent.parent.parent / "data" / "prompts.json"
@@ -31,20 +32,20 @@ def pick_prompt(records: list, category: str | None = None, path: Path = PROMPTS
 
     categories = sorted({p["category"] for p in prompts})
     if category in categories:
-        why = "You chose this category."
+        why = f"{topic(NAMES.get(category, category))} 직접 고른 종류예요."
     else:
         written = {c: [r["draft"] for r in records if r.get("category") == c] for c in categories}
         untried = [c for c in categories if not written[c]]
         if untried:
-            category, why = untried[0], "No writing in this category yet."
+            category, why = untried[0], f"{NAMES.get(untried[0], untried[0])}에 대한 글은 아직 없어요."
         else:
             vocabulary = {c: _vocabulary(written[c]) for c in categories}
             size = min(len(v) for v in vocabulary.values()) or 1  # compare equal lengths
             category = min(categories, key=lambda c: len(set(vocabulary[c][:size])) / size)
-            why = "Lowest share of distinct words among your categories."
+            why = f"{topic(NAMES.get(category, category))} 지금까지 쓴 종류 중 서로 다른 단어의 비율이 가장 낮아요."
 
     used = {r.get("prompt_id") for r in records}
     pool = [p for p in prompts if p["category"] == category]
     chosen = random.choice([p for p in pool if p["id"] not in used] or pool)
     return {**{k: chosen[k] for k in ("id", "category", "text")},
-            "reason": f"{NAMES.get(category, category)}: {why}", "error": None}
+            "reason": why, "error": None}

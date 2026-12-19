@@ -34,15 +34,18 @@ def build_services(settings=None) -> Services:
         try:
             settings = config.load_settings()
         except config.ConfigError as error:
-            return _detection_only(f"지금은 유행어와 반복 표현 찾기만 돼요. ({error})")
+            names = ", ".join(error.missing)
+            return _detection_only("지금은 유행어와 반복 표현 찾기만 돼요. 코치를 켜는 데 필요한 키를 찾지 못했어요."
+                                   + (f" 없는 키: {names}." if names else "")
+                                   + " .env나 앱의 Secrets에 넣고 다시 실행해 주세요.")
     if settings.source != "env":
         return _detection_only("공개 페이지에서는 유행어와 반복 표현 찾기만 돼요.")
     save = settings.save_records
     try:
         model = ModelClient(settings.openrouter_api_key, settings.agent_model,
                             usage_path=RECORDS / "usage.json")
-    except ValueError as error:
-        return _detection_only(str(error))
+    except ValueError:  # the model name is not on the allowlist
+        return _detection_only("지금은 유행어와 반복 표현 찾기만 돼요. 설정한 모델은 이 앱에서 쓸 수 없는 모델이에요.")
     return Services(
         model=model,
         dictionary=DictionaryClient(settings.opendict_key, cache_dir=CACHE),

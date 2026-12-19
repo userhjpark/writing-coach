@@ -50,7 +50,7 @@ def test_when_the_model_never_asks_a_fixed_question_is_asked():
     model = FakeModel(ModelError("down"))
     result, log = stage(model, WITH_SLANG)
     assert result["action"] == "ask" and result["question"] == FALLBACK_QUESTION
-    assert result["error"] == "down"
+    assert result["error"] == ModelError("down").user_message  # the screen gets the Korean sentence
 
 
 def test_instructions_inside_the_draft_cannot_skip_the_question():

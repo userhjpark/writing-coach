@@ -181,7 +181,7 @@ def judge_revision(model, draft: str, revised: str, suggestions: list, log) -> d
         calls = parse_calls(model.complete(messages, [SCHEMA]))
     except ModelError as error:
         log.add("judge_sentence", "failed", str(error))
-        return {**result, "error": str(error)}
+        return {**result, "error": error.user_message}
     args = next((a for _, name, a in calls if name == "report_judgements" and a), {})
     answers = {a.get("number"): a for a in args.get("results") or [] if isinstance(a, dict)}
     if not any(number in answers for number in range(1, len(changed) + 1)):

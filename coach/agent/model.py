@@ -31,11 +31,24 @@ def utc_today() -> str:
 
 
 class ModelError(RuntimeError):
-    """The message is safe to show: it never contains the key. `status` is the HTTP status, if any."""
+    """The message is safe to show: it never contains the key. `status` is the HTTP status, if any.
 
-    def __init__(self, message: str = "", status: int | None = None):
+    `str(error)` is English, for logs and scripts. `user_message` is the Korean sentence the app shows."""
+
+    def __init__(self, message: str = "", status: int | None = None, ko: str | None = None):
         super().__init__(message)
         self.status = status
+        self._ko = ko
+
+    @property
+    def user_message(self) -> str:
+        if self._ko:
+            return self._ko
+        if self.status == 429:
+            return "모델이 요청을 너무 많이 받았다고 해요(HTTP 429). 잠시 뒤에 다시 눌러 주세요."
+        if self.status:
+            return f"모델이 HTTP {self.status} 오류를 돌려줬어요. 잠시 뒤에 다시 눌러 주세요."
+        return "모델과 이야기하다가 문제가 생겼어요. 잠시 뒤에 다시 눌러 주세요."
 
 
 class LimitError(ModelError):
@@ -66,7 +79,8 @@ class ModelClient:
             try:
                 return json.loads(self._usage_path.read_text(encoding="utf-8"))
             except ValueError:
-                raise LimitError("The call counter file is damaged; not calling the model.") from None
+                raise LimitError("The call counter file is damaged; not calling the model.",
+                             ko="호출 기록 파일이 망가져서 한도를 확인할 수 없어, 모델을 부르지 않았어요. records/usage.json을 확인해 주세요.") from None
         return self._memory_usage
 
     def remaining_today(self) -> int:
@@ -75,11 +89,14 @@ class ModelClient:
     def _count(self):
         """Count before sending: failed requests use up the quota too."""
         if self._click_calls is not None and self._click_calls >= CLICK_LIMIT:
-            raise LimitError(f"Stopped after {CLICK_LIMIT} model calls for one click.")
+            raise LimitError(f"Stopped after {CLICK_LIMIT} model calls for one click.",
+                             ko=f"버튼 한 번에 모델을 부를 수 있는 한도({CLICK_LIMIT}번)에 닿아서 멈췄어요. 잠시 뒤에 다시 눌러 주세요.")
         if self.session_calls >= self.session_limit:
-            raise LimitError(f"This session reached its limit of {self.session_limit} model calls.")
+            raise LimitError(f"This session reached its limit of {self.session_limit} model calls.",
+                             ko=f"이번 실행에서는 모델을 {self.session_limit}번까지만 부를 수 있는데, 그 한도에 닿았어요.")
         if self.remaining_today() == 0:
-            raise LimitError(f"Today's limit of {DAILY_LIMIT} model calls is used up.")
+            raise LimitError(f"Today's limit of {DAILY_LIMIT} model calls is used up.",
+                             ko=f"오늘은 모델을 {DAILY_LIMIT}번까지만 부를 수 있는데, 그 한도를 다 썼어요. " + RESET_NOTE)
         self.session_calls += 1
         if self._click_calls is not None:
             self._click_calls += 1
@@ -93,7 +110,7 @@ class ModelClient:
     def complete(self, messages: list, tools: list) -> dict:
         """Return the assistant message. Retries once on connection errors, 429, and 5xx."""
         for attempt in (1, 2):
-            status = None
+            status = ko = None
             self._count()
             if self._last is not None:
                 wait = SPACING - (self._clock() - self._last)
@@ -109,17 +126,20 @@ class ModelClient:
                 )
             except (requests.ConnectionError, requests.Timeout) as error:
                 problem = f"Could not reach the model ({type(error).__name__})."
+                ko = "모델에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요."
             except requests.RequestException as error:
-                raise ModelError(f"The model request failed ({type(error).__name__}).") from None
+                raise ModelError(f"The model request failed ({type(error).__name__}).",
+                                 ko="모델에 요청을 보내지 못했어요. 잠시 뒤에 다시 눌러 주세요.") from None
             else:
                 if response.status_code == 200:
                     try:
                         return response.json()["choices"][0]["message"]
                     except (ValueError, KeyError, IndexError, TypeError):
-                        raise ModelError("The model's response had an unexpected shape.") from None
+                        raise ModelError("The model's response had an unexpected shape.",
+                                         ko="모델의 답을 읽을 수 없었어요. 다시 눌러 주세요.") from None
                 status = response.status_code
                 problem = f"The model returned HTTP {status}."
                 if status != 429 and status < 500:
                     raise ModelError(problem, status)
             if attempt == 2:
-                raise ModelError(problem, status)
+                raise ModelError(problem, status, ko)

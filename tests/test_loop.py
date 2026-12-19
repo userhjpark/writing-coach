@@ -86,7 +86,7 @@ def test_dictionary_error_goes_back_to_the_model():
 
 def test_model_failure_is_a_result_with_a_fallback_question():
     result = run_question(FakeModel(ModelError("down")))
-    assert result["error"] == "down" and result["question"] == FALLBACK_QUESTION
+    assert result["error"] == ModelError("down").user_message and result["question"] == FALLBACK_QUESTION
 
 
 def rewritten_quote():

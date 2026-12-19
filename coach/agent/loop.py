@@ -164,7 +164,7 @@ def question_stage(model, draft: str, findings: dict, log) -> dict:
         result = _run(model, messages, lambda n: [ask_question.SCHEMA], handle, "ask_question", log)
     except ModelError as problem:
         log.add("ask_question", "failed", str(problem))
-        result, error = None, str(problem)
+        result, error = None, problem.user_message
     if result is None:
         log.add("ask_question", "fallback",
                 "No acceptable question from the model, so a fixed question without quotes is asked.")
@@ -359,7 +359,7 @@ def suggestion_stage(model, dictionary, draft: str, findings: dict, answer: str,
     except ModelError as error:
         log.add("suggest_expressions", "failed", str(error))
         if not held:
-            return {"suggestions": [], "drops": hints, "proposals": [], "error": str(error)}
+            return {"suggestions": [], "drops": hints, "proposals": [], "error": error.user_message}
         result = None
     if result is None and held:
         result = finish(held, "No 멋드러지게 option followed, so the earlier choices are shown.")
