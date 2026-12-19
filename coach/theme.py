@@ -49,7 +49,8 @@ CSS = """
   --bg-top:light-dark(#e3f0fb,#445a88); --bg-bottom:light-dark(#bcd8f2,#33466f);
   --fg:light-dark(#0e2340,#f3ecdc); --pen:light-dark(#650d09,#ffcdc0);
   --glow:light-dark(rgba(255,255,255,.55),rgba(150,180,240,.06));
-  --ui:'Gowun Dodum',sans-serif; --writing:'Gowun Batang',serif; --display:'Archivo Black','Arial Black',sans-serif;
+  --ui:'Gowun Dodum','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Segoe UI Symbol','Apple Symbols',sans-serif;
+  --writing:'Gowun Batang','Noto Serif KR','AppleMyungjo','Batang',serif; --display:'Archivo Black','Arial Black',sans-serif;
 }
 [data-testid="stApp"]{background-color:var(--bg);background-image:__PAPER__,radial-gradient(ellipse 70% 55% at 50% 12%,var(--glow),transparent 70%),linear-gradient(to bottom,var(--bg-top),var(--bg-bottom));
   background-size:512px 512px,auto,auto;background-blend-mode:soft-light,normal,normal;background-attachment:fixed}
