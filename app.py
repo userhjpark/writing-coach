@@ -17,6 +17,7 @@ from coach.finish import expressions_used, save_finished_text
 from coach.drops import MARKERS, clean, drop_word, marked_view, restore_word
 from coach.highlight import edit_view, highlight
 from coach.marginalia import number_phrases
+from coach.answer_insert import insert_answer, remove_answer
 from coach.insertion import droppable_words, insert_headword, not_found_text
 from coach.loanwords import add_loanwords
 from coach.log_view import describe
@@ -95,6 +96,28 @@ def toggle_insert(key, phrase, headword):
             state[key] = False
             st.toast(not_found_text(phrase))
     state["revised_input"] = text
+
+
+def toggle_answer():
+    """Put my own answer into the rewrite box, word for word, or take it out again. No model is asked."""
+    text = state.get("revised_input", state["draft"])
+    put = state.pop("answer_put", None)
+    if put:
+        back = remove_answer(text, put["standing"])
+        if back is None:  # I changed the inserted answer myself: leave my text alone
+            st.toast("넣었던 대답을 이미 고치셨네요. 글에서 직접 지워 주세요.")
+            return
+        state["revised_input"] = back
+        log.add("insert_answer", "removed", "The user took their answer out of the rewrite again.")
+        return
+    answer = state.get("answer_input", "").strip()
+    if not answer:
+        return
+    about = (state.get("question") or {}).get("about", "")
+    done = insert_answer(text, answer, about, state["draft"])
+    state["revised_input"] = done.text
+    state["answer_put"] = {"standing": done.standing, "answer": done.answer}
+    log.add("insert_answer", "inserted", "The user put their own answer into the rewrite, word for word.")
 
 
 def remove_inserted():
@@ -420,18 +443,28 @@ if state.get("draft") and (suggested or dropping or state.get("box_opened")):
     # Starts as the user's own draft, exactly; nothing is ever inserted for them.
     if state.get("prefilled") != state["draft"] or "revised_input" not in state:
         state["revised_input"] = state["prefilled"] = state["draft"]
+        state.pop("answer_put", None)
     edited = st.text_area("고쳐 쓴 글", key="revised_input", height=200, max_chars=3000)
     # A text box cannot highlight, so show underneath it the inserted words and the spots
     # where I left something out. The markers for left-out words are invisible characters.
     revised, gaps = marked_view(edited)
     inserted_spans = [[at, at + len(token)] for _, token, _, _ in state.get("inserted", {}).values()
                       if (at := revised.find(token)) >= 0]
+    put = state.get("answer_put")
+    answer_at = revised.find(put["answer"]) if put else -1
+    if answer_at >= 0:  # my own answer, highlighted like the inserted expressions
+        inserted_spans.append([answer_at, answer_at + len(put["answer"])])
     if inserted_spans or gaps:
         st.html(edit_view(revised, inserted_spans, gaps))
         if gaps:
             st.caption("빨간 ∧ 표시가 뺀 자리예요. 다시 켜면 내 말이 돌아와요.")
         if inserted_spans:
-            st.caption("초록색은 넣어 본 표현이에요.")
+            st.caption("초록색은 넣어 본 표현과 내 대답이에요." if answer_at >= 0 and len(inserted_spans) > 1
+                       else "초록색은 내가 넣어 본 내 대답이에요." if answer_at >= 0 else "초록색은 넣어 본 표현이에요.")
+    if my_answer:  # under the box: my answer can go into my text, word for word
+        st.markdown("내 대답을 글에 넣어 볼까요?")
+        st.button("내 대답 빼기" if put else "내 대답 넣어 보기", key="insert_answer", on_click=toggle_answer)
+        st.caption("대답을 넣은 뒤 글에 맞게 다듬어 보세요.")
     if st.button("이대로 완료하기", key="finish"):
         finish_now(revised)
     if services.model and action_button("판정 받기", "judge", revised):

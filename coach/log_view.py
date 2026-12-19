@@ -114,6 +114,8 @@ REASONS = {
     "The model did not return any judgement.": "모델이 판정을 하나도 돌려주지 않았어요.",
     # the page
     "The user finished their rewrite.": "고쳐 쓴 글을 완료했어요.",
+    "The user put their own answer into the rewrite, word for word.": "내 대답을 한 글자도 바꾸지 않고 고쳐 쓴 글에 넣었어요.",
+    "The user took their answer out of the rewrite again.": "넣었던 내 대답을 고쳐 쓴 글에서 다시 뺐어요.",
     "The user chose to keep the marks.": "ㅋㅋ나 ㅠㅠ 같은 표시를 그대로 두기로 했어요.",
     "The user asked to see the coach's example sentence.": "예시 문장을 보고 싶다고 해서 보여 줬어요.",
     "A word looks like a chat spelling of slang, so the user is asked before anything is decided.":
@@ -157,7 +159,7 @@ STEP_NAMES = {
     "find_overused": "유행어와 반복 표현 찾기", "ask_question": "질문하기", "choose_action": "다음 할 일 고르기",
     "search_dictionary": "사전 검색", "suggest_expressions": "표현 제안", "judge_sentence": "문장 판정",
     "save_record": "저장", "pick_prompt": "글감 고르기", "chat_spelling": "채팅 표기 확인",
-    "laughter": "ㅋㅋ나 ㅠㅠ 표시", "show_example": "예시 문장", "finish": "완료",
+    "laughter": "ㅋㅋ나 ㅠㅠ 표시", "show_example": "예시 문장", "finish": "완료", "insert_answer": "내 대답 넣기",
 }
 
 
