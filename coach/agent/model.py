@@ -8,7 +8,7 @@ from pathlib import Path
 import requests
 
 URL = "https://openrouter.ai/api/v1/chat/completions"
-SESSION_LIMIT = 10
+SESSION_LIMIT = 30  # was 10; 30 so a recorded demo cannot hit it (the daily cap below is the real guard)
 DAILY_LIMIT = 300  # a local safety cap (OpenRouter's own limit is 1000 free-model calls a UTC day)
 PUBLIC_DAILY_LIMIT = 150  # the public Streamlit Cloud page: one cap shared by every visitor (60 until 12/20)
 PUBLIC_SESSION_LIMIT = 30  # per visit to the public page: one full run (send, question, suggestions, judge, re-judge) fits

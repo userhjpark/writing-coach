@@ -85,9 +85,9 @@ def test_other_errors_stop_at_once(response):
     assert post.calls == 1
 
 
-def test_ten_calls_per_session():
+def test_thirty_calls_per_session():  # 12/20: was 10; a recorded demo must not hit it
     c = client(Post())
-    for _ in range(10):
+    for _ in range(30):
         c.complete([], [])
     with pytest.raises(LimitError):
         c.complete([], [])

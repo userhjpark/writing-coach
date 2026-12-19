@@ -1,7 +1,7 @@
 """12/20: a grader trying the public page once hit the 10-calls-per-session limit during a full run (send, question,
 suggestions, judge, re-judge one sentence), and the re-judge only said "이 문장은 판정을 받지 못했어요." with no reason.
 
-Public page: 30 calls per session, 150 a day for everyone. Local: unchanged (10 per session, 300 a day).
+Public page: 30 calls per session, 150 a day for everyone. Local: 30 per session (since 12/20), 300 a day.
 Every refusal says why in Korean, and a sentence that got no verdict says why too."""
 import pytest
 from fakes import FakeModel, Response, call
@@ -25,7 +25,7 @@ class Post:
 
 def test_the_limits():
     assert (PUBLIC_SESSION_LIMIT, PUBLIC_DAILY_LIMIT) == (30, 150)
-    assert (SESSION_LIMIT, DAILY_LIMIT) == (10, 300)  # local stays as it is
+    assert (SESSION_LIMIT, DAILY_LIMIT) == (30, 300)  # local: 30 per session since 12/20 (was 10); the daily cap stays 300
 
 
 def test_the_public_page_builds_its_client_with_30_per_session(tmp_path):
@@ -51,8 +51,8 @@ def test_the_session_limit_says_why_and_how_to_get_calls_back_on_the_public_page
 
 
 def test_the_session_limit_says_why_locally_too():
-    message = refused(10, False, 10).user_message
-    assert "횟수(10번)를 다 썼어요" in message and "다시 쓸 수 있어요" in message
+    message = refused(30, False, 30).user_message
+    assert "횟수(30번)를 다 썼어요" in message and "다시 쓸 수 있어요" in message
     assert "한도에 닿았어요" not in message
 
 
