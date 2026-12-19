@@ -16,7 +16,7 @@ from test_y2k_direction import contrast
 
 from coach import mascot, theme
 
-CAPTION = "AI가 내 글과 대답을 읽고 사전에서 바꿔 쓸 표현을 찾아요. 대답에 답장은 안 해요."
+CAPTION = "AI가 내 글과 대답을 참고해서 사전에서 바꿔 쓸 표현을 찾아요."
 HEAD_ONE, HEAD_TWO = "1단계 생각 더하기", "2단계 표현 바꾸기"
 
 
