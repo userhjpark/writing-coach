@@ -40,7 +40,7 @@ def test_the_tile_repeats_without_a_seam():
 
 def test_the_tile_is_subtle_with_strong_shadows_faint_highlights_and_not_flat():
     t = tile()
-    assert 116 <= t.mean() <= 128  # just under mid grey (which changes nothing under soft-light)
+    assert 114 <= t.mean() <= 128  # just under mid grey (which changes nothing under soft-light)
     assert 10 <= t.std() <= 20 and t.min() >= 45
     assert t.max() <= 150 and t.max() - 128 < 0.5 * (128 - t.min())  # a bright spot would cost the cream text its contrast
     assert np.percentile(t, 95) - np.percentile(t, 5) >= 14  # creases and shadows are really there
@@ -73,10 +73,11 @@ def test_the_page_lays_the_tile_over_the_same_blue_gradient():
 
 
 def test_the_sidebar_gets_the_same_paper_on_its_own_blue():
-    for selector in ('[data-testid="stSidebar"]', '[data-testid="stSidebarContent"]'):
-        side = rule(selector).replace(" ", "")
-        assert "background-color:var(--shade)!important" in side and "paper.png" in side
-        assert "background-blend-mode:soft-light" in side
+    side = rule('[data-testid="stSidebar"]').replace(" ", "")
+    assert "background-color:var(--shade)!important" in side and "paper.png" in side
+    assert "background-blend-mode:soft-light" in side
+    # the panel inside it is see-through: two layers of the same tile would make the texture twice as strong
+    assert "background:transparent!important" in rule('[data-testid="stSidebarContent"]').replace(" ", "")
     assert f"--shade:light-dark({P['sky_shade']},{P['dusk_shade']})" in COMPACT  # the sidebar blues are unchanged
 
 

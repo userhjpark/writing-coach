@@ -71,7 +71,7 @@ def test_the_switch_sits_in_the_sidebar_not_over_the_toolbar_and_the_page_paints
     block = re.search(r"\.st-key-theme_switch\{([^}]*)\}", css).group(1)
     assert "position:fixed" not in block and "position:absolute" not in block  # no longer over the toolbar icons
     assert "right:" not in block and "top:" not in block
-    assert re.search(r'\[data-testid="stSidebar"\]\{[^}]*background:var\(--shade\)', css)
+    assert re.search(r'\[data-testid="stSidebar"\]\{[^}]*background-color:var\(--shade\)', css)  # its own blue (plus the paper, 12/20)
     assert re.search(r'\[data-testid="stApp"\][^{]*\{[^}]*background-color:var\(--bg\)', css)
 
 

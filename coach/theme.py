@@ -26,11 +26,8 @@ PALETTE = {
     "clip_blue": "#3f6aa8", "clip_steel": "#aeb6c2", "wire": "#6b6b6b",
 }
 
-# A faint felt: white speckle noise over the background colour.
-_FELT = ("url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E"
-         "%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E"
-         "%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E"
-         "%3Crect width='160' height='160' filter='url(%23n)' opacity='.06'/%3E%3C/svg%3E\")")
+# The crumpled-paper tile (scripts/make_paper.py): a grey image laid over the blue gradient with soft-light, so the blues stay.
+_PAPER = 'url("app/static/paper.png")'
 # A paper clip (grey wire), a small blue binder clip, a heart for the window title bars, three window buttons.
 _PAPER_CLIP = ("url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='54' viewBox='0 0 22 54'%3E"
                "%3Cpath d='M6 44V12a5 5 0 0 1 10 0v30a3 3 0 0 1-6 0V15' fill='none' stroke='%236b6b6b' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E\")")
@@ -51,15 +48,16 @@ CSS = """
   --bg:light-dark(#c9e0f6,#3d5281); --shade:light-dark(#b4d3f0,#2e3f66);
   --bg-top:light-dark(#e3f0fb,#445a88); --bg-bottom:light-dark(#bcd8f2,#33466f);
   --fg:light-dark(#0e2340,#f3ecdc); --pen:light-dark(#650d09,#ffcdc0);
-  --glow:light-dark(rgba(255,255,255,.55),rgba(150,180,240,.2));
+  --glow:light-dark(rgba(255,255,255,.55),rgba(150,180,240,.06));
   --ui:'Gowun Dodum',sans-serif; --writing:'Gowun Batang',serif; --display:'Archivo Black','Arial Black',sans-serif;
 }
-[data-testid="stApp"]{background-color:var(--bg);background-image:__FELT__,radial-gradient(ellipse 70% 55% at 50% 12%,var(--glow),transparent 70%),linear-gradient(to bottom,var(--bg-top),var(--bg-bottom));
-  background-attachment:fixed}
+[data-testid="stApp"]{background-color:var(--bg);background-image:__PAPER__,radial-gradient(ellipse 70% 55% at 50% 12%,var(--glow),transparent 70%),linear-gradient(to bottom,var(--bg-top),var(--bg-bottom));
+  background-size:512px 512px,auto,auto;background-blend-mode:soft-light,normal,normal;background-attachment:fixed}
 [data-testid="stApp"],[data-testid="stApp"] *{word-break:keep-all;overflow-wrap:anywhere}
 [data-testid="stAppViewContainer"],[data-testid="stMain"],[data-testid="stHeader"]{background:none!important}
-[data-testid="stSidebar"]{background:var(--shade)!important}
-[data-testid="stSidebarContent"]{background:var(--shade)!important}
+[data-testid="stSidebar"]{background-color:var(--shade)!important;background-image:__PAPER__!important;
+  background-size:512px 512px!important;background-blend-mode:soft-light!important}
+[data-testid="stSidebarContent"]{background:transparent!important}
 [data-testid="stSidebar"] *{color:var(--fg)}
 .st-key-theme_switch{width:auto;padding:.3rem .6rem}
 .st-key-theme_switch label p{font-size:.92rem}
@@ -164,7 +162,7 @@ __MASCOT__
 hr{border:0;border-top:1px solid var(--fg)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.st-key-window_start{opacity:1;transform:none}}
 """
-for _name, _value in (("__MASCOT__", MASCOT_CSS), ("__FELT__", _FELT), ("__PAPER_CLIP__", _PAPER_CLIP), ("__BINDER_CLIP__", _BINDER_CLIP),
+for _name, _value in (("__MASCOT__", MASCOT_CSS), ("__PAPER__", _PAPER), ("__PAPER_CLIP__", _PAPER_CLIP), ("__BINDER_CLIP__", _BINDER_CLIP),
                       ("__HEART__", _HEART), ("__WINDOW_BUTTONS__", _WINDOW_BUTTONS)):
     CSS = CSS.replace(_name, _value)
 
