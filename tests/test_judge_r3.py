@@ -123,7 +123,7 @@ def test_a_resumed_run_keeps_the_model_it_started_with(tmp_path):
     assert asked == [MODELS[0]]
 
 
-def test_all_three_runs_use_the_model_of_the_first_run(tmp_path):
+def test_runs_one_and_two_use_the_model_of_the_first_run(tmp_path):
     asked = []
 
     def factory(model):
@@ -139,6 +139,7 @@ def test_all_three_runs_use_the_model_of_the_first_run(tmp_path):
     judge(tmp_path, factory=factory, today=TODAY + timedelta(days=1))
     assert asked == ["other/model:free"]
     assert saved(tmp_path / "runs", 2)["model"] == "other/model:free"
+    assert "endpoint" not in saved(tmp_path / "runs", 2)  # runs 1 and 2 are the free endpoint, as before
 
 
 def test_if_the_model_fails_on_the_first_item_the_run_stops_after_one_probe(tmp_path):
@@ -392,3 +393,77 @@ def test_the_judge_client_may_make_enough_calls_for_forty_429s():
     assert judge_r3.MAX_429 == 40 and judge_r3.BACKOFF_START == 60 and judge_r3.BACKOFF_MAX == 600
     from coach.agent.model import DAILY_LIMIT
     assert judge_r3.SESSION_LIMIT < DAILY_LIMIT
+
+
+# --- 12/19: the free endpoint kept answering HTTP 429, so run 3 uses the paid endpoint of the same model ---
+
+def paid_run3(tmp_path, fake=None):
+    runs_one_and_two_done(tmp_path)
+    asked = []
+
+    def factory(model):
+        asked.append(model)
+        return fake or FakeJudge(model)
+
+    runs, _ = judge(tmp_path, factory=factory, today=date(2026, 12, 19), sleep=lambda s: None, show=lambda line: None)
+    return runs, asked
+
+
+def test_the_paid_endpoint_is_the_same_model_without_free_and_is_allowed():
+    from coach.agent.model import JUDGE_MODEL, PAID_JUDGE_MODEL, REAL_ALLOWED
+    assert PAID_JUDGE_MODEL == "z-ai/glm-5.3" and JUDGE_MODEL == PAID_JUDGE_MODEL + ":free"
+    assert PAID_JUDGE_MODEL in REAL_ALLOWED and JUDGE_MODEL in REAL_ALLOWED
+    assert judge_r3.MODELS == (JUDGE_MODEL,)  # runs 1 and 2 are untouched
+
+
+def test_run_3_asks_the_paid_endpoint_and_records_why(tmp_path):
+    runs, asked = paid_run3(tmp_path)
+    run = saved(runs, 3)
+    assert asked == ["z-ai/glm-5.3"] and run["model"] == "z-ai/glm-5.3" and run["complete"] is True
+    assert run["endpoint"] == "paid"
+    assert "free endpoint" in run["endpoint_note"] and "429" in run["endpoint_note"]
+    assert "same model" in run["endpoint_note"] and "runs 1 and 2" in run["endpoint_note"]
+
+
+def test_runs_one_and_two_stay_on_the_free_endpoint_in_their_files(tmp_path):
+    runs, _ = paid_run3(tmp_path)
+    assert saved(runs, 1)["model"] == saved(runs, 2)["model"] == MODELS[0]
+    assert "endpoint" not in saved(runs, 1) and "endpoint" not in saved(runs, 2)
+
+
+def test_run_3_keeps_the_prompt_the_items_and_the_settings(tmp_path):
+    seen = []
+
+    class Spy(FakeJudge):
+        def complete(self, messages, tools):
+            seen.append(messages)
+            return super().complete(messages, tools)
+
+    judge(tmp_path / "first", factory=lambda model: Spy(model))  # a run on the free endpoint
+    runs_one_and_two_done(tmp_path / "second")
+    seen.clear()
+    judge(tmp_path / "second", factory=lambda model: Spy(model), today=date(2026, 12, 19))
+    assert len(seen) == 30
+    again = list(seen)
+    seen.clear()
+    judge(tmp_path / "third", factory=lambda model: Spy(model))
+    assert again == seen  # the same 30 messages as a free run: same prompt, items and levels text
+
+
+def test_a_run_3_saved_halfway_resumes_on_the_paid_endpoint_it_started_with(tmp_path):
+    runs_one_and_two_done(tmp_path)
+    judge(tmp_path, factory=lambda model: FakeJudge(model, fail=set(IDS[10:])), today=date(2026, 12, 19),
+          sleep=lambda s: None, show=lambda line: None)
+    asked = []
+    judge(tmp_path, factory=lambda model: asked.append(model) or FakeJudge(model), today=date(2026, 12, 20),
+          sleep=lambda s: None)
+    assert asked == ["z-ai/glm-5.3"] and saved(tmp_path / "runs", 3)["endpoint"] == "paid"
+
+
+def test_the_report_lists_each_run_and_its_endpoint(tmp_path):
+    runs, _ = paid_run3(tmp_path)
+    result = report(runs, MINE)
+    assert result["models"] == [MODELS[0], MODELS[0], "z-ai/glm-5.3"]
+    assert result["endpoints"] == ["free", "free", "paid"]
+    assert result["per_run"] == [{"matches": 30, "total": 30, "percent": 100.0, "passed": True}] * 3
+    assert result["matches"] == 30 and result["passed"] is True
