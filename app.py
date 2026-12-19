@@ -25,7 +25,7 @@ from coach.log_view import describe
 from coach.mascot import show_greeting
 from coach.mascot import waiting as coach_waiting
 from coach.privacy import privacy_line
-from coach.sentence_edit import refresh_positions, replace_sentence
+from coach.sentence_edit import current_sentence, refresh_positions, replace_sentence
 from coach.situation import OVER, order_options, ui_level, ui_text
 from coach.page_counts import count_label, for_page
 from coach.metrics.chat_spelling import apply_answers, find_spelling_candidates, question as spelling_question
@@ -525,6 +525,13 @@ def rejudge_sentence(number):
     """Judge only this sentence: one model call. The other sentences keep their verdicts."""
     judgement = state["judgement"]
     item = judgement["sentences"][number]
+    # The sentence as it stands in the rewrite box now (I may have edited the main box, not the small one).
+    now = current_sentence(state.get("revised_input", state["draft"]), state["draft"], item,
+                           [s["sentence"] for s in judgement["sentences"]])
+    if now is None:
+        st.error("고쳐 쓴 글에서 이 문장을 찾지 못했어요. 고친 문장이 글에 그대로 들어 있는지 확인하고 다시 눌러 주세요.")
+        return
+    item = {**item, "sentence": now["sentence"], "original": now["original"]}
     with coach_waiting():
         result = judge_revision(services.model, item["original"], item["sentence"],
                                 suggested["suggestions"] if suggested else [], log)
@@ -532,12 +539,14 @@ def rejudge_sentence(number):
         st.error(result["error"] or result["message"] or "코치가 판정을 보내오지 않았어요. 잠시 뒤에 다시 눌러 주세요.")  # stays until the next click
         return
     revised = state["revised_input"]
-    new_items = [{**sentence, "original": item["original"]} for sentence in result["sentences"]]
+    new_items = [{**sentence, "original": item["original"], "tries": item.get("tries", 0) + 1}
+                 for sentence in result["sentences"]]
     judgement["sentences"][number : number + 1] = new_items
     judgement["sentences"] = refresh_positions(judgement["sentences"], revised)
     judgement["revised"] = revised
-    if len(new_items) == 1:  # the same box stays, and its button says it was sent for this text
-        state[f"done_rejudge_{number}"] = state.get(f"redo_{number}", item["sentence"])
+    if len(new_items) == 1:  # the small box starts again from the judged sentence, and its button says it was sent
+        state.pop(f"redo_{number}", None)
+        state[f"done_rejudge_{number}"] = new_items[0]["sentence"]
     else:  # the sentence became several: the boxes start again from the sentences as they stand
         for key in [k for k in state if str(k).startswith(("redo_", "done_rejudge_"))]:
             del state[key]
@@ -565,6 +574,8 @@ if judgement:
                     st.warning(f"자연스럽지만 아직 남은 표현이 있어요: {names}")
                 elif item["natural"] is True:
                     st.success("자연스러워요.")
+                elif item["natural"] is False and item.get("tries"):  # I already sent it back once
+                    st.warning("다시 봤는데 아직 조금 어색해요.")
                 elif item["natural"] is False:
                     st.warning("조금 어색해요. 다시 써 볼까요?")
                 if item["strength"]:
@@ -591,6 +602,8 @@ if judgement:
                     state.setdefault(f"redo_{number}", item["sentence"])
                     st.text_area("이 문장 다시 쓰기", key=f"redo_{number}", height=80, max_chars=500,
                                  on_change=edit_sentence, args=(number,))
+                    if item.get("tries", 0) >= 2:
+                        st.info("이대로 완료해도 괜찮아요. 마지막 결정은 내가 해요.")
                     if item.get("stale"):
                         st.caption("고쳤어요. 아래 버튼으로 이 문장만 다시 판정받아 보세요.")
                     if services.model and action_button("이 문장만 다시 판정", f"rejudge_{number}",

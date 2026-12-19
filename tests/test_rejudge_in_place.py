@@ -31,18 +31,18 @@ def item(sentence=FIRST, start=0):
 
 
 def test_the_sentence_is_found_unchanged_when_the_main_box_still_has_it():
-    assert current_sentence(REVISED, DRAFT_TEXT, item(), []) == FIRST
+    assert current_sentence(REVISED, DRAFT_TEXT, item(), [])["sentence"] == FIRST
 
 
 def test_when_the_main_box_was_edited_the_changed_sentence_in_its_place_is_judged():
     box = f"{NEW} {SECOND}"
-    assert current_sentence(box, DRAFT_TEXT, item(), [FIRST, SECOND]) == NEW
+    assert current_sentence(box, DRAFT_TEXT, item(), [FIRST, SECOND])["sentence"] == NEW
 
 
 def test_a_sentence_held_by_another_card_is_never_taken():
     box = f"{NEW} {SECOND}"
-    assert current_sentence(box, DRAFT_TEXT, item(), [FIRST, NEW]) is None or \
-        current_sentence(box, DRAFT_TEXT, item(), [FIRST, NEW]) != NEW
+    found = current_sentence(box, DRAFT_TEXT, item(), [FIRST, NEW])
+    assert found is None or found["sentence"] != NEW
 
 
 def test_nothing_found_returns_none():

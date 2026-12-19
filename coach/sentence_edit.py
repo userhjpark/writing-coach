@@ -24,3 +24,18 @@ def refresh_positions(sentences: list, revised: str) -> list:
         fixed.append({**item, "start": at, "end": at + len(item["sentence"])})
         cursor = at + len(item["sentence"])
     return fixed
+
+
+def current_sentence(box: str, draft: str, item: dict, judged_texts) -> dict | None:
+    """The sentence a card stands for, as it stands in the rewrite box NOW: {"sentence", "start", "original"}, or None.
+
+    If the card's own sentence is still in the box, it is that. If I edited the box itself, it is the changed sentence
+    nearest to the card's place that no other card holds. (The small edit box may still hold the old sentence.)"""
+    from coach.metrics.changes import changed_sentences  # local import: this module is imported by the page early
+    if item["sentence"] in box:
+        return {"sentence": item["sentence"], "start": item["start"], "original": item["original"]}
+    others = set(judged_texts) - {item["sentence"]}
+    found = [c for c in changed_sentences(draft, box) if c["sentence"] not in others]
+    if not found:
+        return None
+    return min(found, key=lambda c: abs(c["start"] - item["start"]))
