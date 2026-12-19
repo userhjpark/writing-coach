@@ -306,3 +306,7 @@ Checked in the browser, both modes. All tests pass.
 ## 12/19 (R5-추가 correction: overlap with the original R5; no live calls)
 1. Correction from me: four of the five R5-추가 friends also answered the original R5; one is new and did not see the first survey. The new friend answered A A B (rewrite in 3 of 3 pairs). All five were asked to compare only the two texts in each pair. This closes the open item from the previous entry.
 2. Recorded in data/eval/r5_rewrite_result.txt (counts only) and in the README (a Notes sentence and one line under Known limitations). The pass rule and the result (4 of 5, PASS) are unchanged.
+
+## 12/19 (R3 run 3 attempt: stopped after three HTTP 429s; no result)
+1. Started R3 judge run 3 on 12/19 (UTC day 12/19, about 06:20 to 06:30 UTC) with `z-ai/glm-5.3:free`, the same judge and settings as runs 1 and 2 (runs 1 and 2 are complete, 30 of 30 each). Three invocations in a row failed on the first item with HTTP 429, so I stopped as instructed. No answer was saved and `run3.json` does not exist. The local call counter for 12/19 shows 6 calls used (the client counted 2 per invocation).
+2. There is no R3 result yet: runs 1 and 2 (76.7% and 80.0%) are unchanged, and the majority result needs run 3. The next step is to run `scripts/judge_r3.py` again later; it resumes without asking for answers already saved.
