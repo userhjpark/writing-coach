@@ -91,7 +91,7 @@ def test_the_window_buttons_in_the_title_bar_are_unchanged():
 def test_a_quiet_glow_sits_behind_the_window_in_light_and_dark():
     stage = block(CSS, '[data-testid="stApp"]')
     assert "radial-gradient(ellipse70%55%at50%12%,var(--glow),transparent70%)" in stage
-    assert re.search(r"--glow:light-dark\(rgba\(255,255,255,\.55\),rgba\(150,180,240,\.2\)\)", COMPACT)
+    assert re.search(r"--glow:light-dark\(rgba\(255,255,255,\.55\),rgba\(150,180,240,\.06\)\)", COMPACT)
     assert "linear-gradient(tobottom,var(--bg-top),var(--bg-bottom))" in stage  # the base is unchanged
 
 

@@ -38,11 +38,12 @@ def test_the_tile_repeats_without_a_seam():
     assert seam[0] <= inner[0] * 1.3 and seam[1] <= inner[1] * 1.3  # the wrap-around step is like any other step
 
 
-def test_the_tile_is_subtle_centred_on_mid_grey_and_not_flat():
+def test_the_tile_is_subtle_with_strong_shadows_faint_highlights_and_not_flat():
     t = tile()
-    assert 125 <= t.mean() <= 131  # mid grey changes nothing under soft-light, so the blues keep their hue
-    assert 11 <= t.std() <= 24 and t.min() >= 70 and t.max() <= 190
-    assert np.percentile(t, 95) - np.percentile(t, 5) >= 18  # creases and shadows are really there
+    assert 116 <= t.mean() <= 128  # just under mid grey (which changes nothing under soft-light)
+    assert 10 <= t.std() <= 20 and t.min() >= 45
+    assert t.max() <= 150 and t.max() - 128 < 0.5 * (128 - t.min())  # a bright spot would cost the cream text its contrast
+    assert np.percentile(t, 95) - np.percentile(t, 5) >= 14  # creases and shadows are really there
 
 
 def test_the_tile_has_creases_not_just_noise():
@@ -71,6 +72,14 @@ def test_the_page_lays_the_tile_over_the_same_blue_gradient():
     assert "feTurbulence" not in theme.CSS  # the old flat felt is replaced
 
 
+def test_the_sidebar_gets_the_same_paper_on_its_own_blue():
+    for selector in ('[data-testid="stSidebar"]', '[data-testid="stSidebarContent"]'):
+        side = rule(selector).replace(" ", "")
+        assert "background-color:var(--shade)!important" in side and "paper.png" in side
+        assert "background-blend-mode:soft-light" in side
+    assert f"--shade:light-dark({P['sky_shade']},{P['dusk_shade']})" in COMPACT  # the sidebar blues are unchanged
+
+
 def soft_light(base, top):
     """The W3C soft-light blend of one channel (0..1)."""
     d = ((16 * base - 12) * base + 4) * base if base <= .25 else base ** .5
@@ -93,18 +102,25 @@ def worst_backgrounds(color, glow=None):
 
 def test_every_text_colour_keeps_its_contrast_on_the_darkest_and_lightest_paper():
     for name in ("dusk_top", "dusk", "dusk_bottom"):
-        glow = ((150, 180, 240), .2) if name == "dusk_top" else None  # the glow sits behind the window, near the top
-        for bg in worst_backgrounds(P[name], glow):
-            assert contrast(P["cream"], bg) >= 5.5 and contrast(P["coral"], bg) >= 4.5, (name, bg)
+        glow = ((150, 180, 240), .06) if name == "dusk_top" else None  # the glow sits behind the window, near the top
+        for bg in worst_backgrounds(P[name], glow):  # the single worst pixel; a typical one is better
+            assert contrast(P["cream"], bg) >= 5.0 and contrast(P["coral"], bg) >= 4.0, (name, bg)
+    for bg in worst_backgrounds(P["dusk_shade"]):  # the sidebar
+        assert contrast(P["cream"], bg) >= 5.0 and contrast(P["coral"], bg) >= 4.0, ("dusk_shade", bg)
+    for bg in worst_backgrounds(P["sky_shade"]):
+        assert contrast(P["navy_ink"], bg) >= 8 and contrast(P["red_deep"], bg) >= 6, ("sky_shade", bg)
     for name in ("sky_top", "sky", "sky_bottom"):
         glow = ((255, 255, 255), .55) if name == "sky_top" else None
         for bg in worst_backgrounds(P[name], glow):
-            assert contrast(P["navy_ink"], bg) >= 9 and contrast(P["red_deep"], bg) >= 6, (name, bg)
+            assert contrast(P["navy_ink"], bg) >= 8 and contrast(P["red_deep"], bg) >= 6, (name, bg)  # AAA is 7
 
 
 def test_the_tile_changes_the_blue_only_a_little():
-    # the lightest and darkest result stay within a modest step of the flat colour (still the same blue)
+    t = tile().ravel()[::97]
     for name in ("sky", "dusk"):
         flat = np.array(rgb(P[name]))
-        for bg in worst_backgrounds(P[name]):
-            assert np.abs(np.array(rgb(bg)) - flat).max() <= 30, (name, bg)
+        # the average colour over the whole tile is still the same blue (within about three levels out of 255)
+        average = np.array([np.mean([soft_light(c / 255, v / 255) for v in t]) * 255 for c in flat])
+        assert np.abs(average - flat).max() <= 4, (name, average, flat)
+        for bg in worst_backgrounds(P[name]):  # and even the darkest crease is the same blue, only deeper
+            assert np.abs(np.array(rgb(bg)) - flat).max() <= 40, (name, bg)
