@@ -58,18 +58,23 @@ def highlight(text, items, notes=()):
     return f'<div style="white-space:pre-wrap;font-family:\'Gowun Batang\',serif">{"".join(out)}</div>'
 
 
-def edit_view(text, inserted, gaps):
+def edit_view(text, inserted, gaps, marks=()):
     """The rewrite box's text with a small red caret where I left a word out (the next word is not
-    marked) and a green mark on each inserted [expression]."""
-    events = sorted([(s, 0, e) for s, e in inserted] + [(g, 1, g) for g in gaps])
+    marked), a green mark on each inserted [expression], and the red pen under what is still left
+    (`marks`: [(start, end, type)])."""
+    events = sorted([(s, 0, e, "") for s, e in inserted] + [(g, 1, g, "") for g in gaps]
+                    + [(s, 2, e, kind) for s, e, kind in marks])
     out, last = [], 0
-    for start, kind, end in events:
+    for start, kind, end, label in events:
         if start < last:
             continue
         out.append(html.escape(text[last:start]))
         if kind == 1:
             out.append(CARET)
             last = start
+        elif kind == 2:
+            out.append(f'<mark style="{STYLES.get(label, STYLES["repetition"])}">{html.escape(text[start:end])}</mark>')
+            last = end
         else:
             out.append(f'<mark style="{INSERTED}">{html.escape(text[start:end])}</mark>')
             last = end

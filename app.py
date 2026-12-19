@@ -16,6 +16,7 @@ from coach.compare_view import change_marks
 from coach.finish import expressions_used, save_finished_text
 from coach.drops import MARKERS, clean, drop_word, marked_view, restore_word
 from coach.highlight import edit_view, highlight
+from coach.remaining import line as remaining_line, marks as remaining_marks, mask_inserts
 from coach.marginalia import number_phrases
 from coach.answer_insert import insert_answer, remove_answer
 from coach.insertion import droppable_words, insert_headword, not_found_text
@@ -457,13 +458,15 @@ if state.get("draft") and (suggested or dropping or state.get("box_opened")):
     answer_at = revised.find(put["answer"]) if put else -1
     if answer_at >= 0:  # my own answer, highlighted like the inserted expressions
         inserted_spans.append([answer_at, answer_at + len(put["answer"])])
-    if inserted_spans or gaps:
-        st.html(edit_view(revised, inserted_spans, gaps))
+    left = counts_after(mask_inserts(revised), state.get("period", []))["items"]  # what is still left, live
+    if inserted_spans or gaps or left:
+        st.html(edit_view(revised, inserted_spans, gaps, remaining_marks(left)))
         if gaps:
             st.caption("빨간 ∧ 표시가 뺀 자리예요. 다시 켜면 내 말이 돌아와요.")
         if inserted_spans:
             st.caption("초록색은 넣어 본 표현과 내 대답이에요." if answer_at >= 0 and len(inserted_spans) > 1
                        else "초록색은 내가 넣어 본 내 대답이에요." if answer_at >= 0 else "초록색은 넣어 본 표현이에요.")
+    st.caption(remaining_line(left))
     if my_answer:  # under the box: my answer can go into my text, word for word
         st.markdown("내 대답을 글에 넣어 볼까요?")
         st.button("내 대답 빼기" if put else "내 대답 넣어 보기", key="insert_answer", on_click=toggle_answer)

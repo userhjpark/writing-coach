@@ -424,3 +424,6 @@ A slang card with no suggestion (e.g. 개꿀, 폼 미쳤다) now has one more li
 
 ## 12/20 (item 2: caption under the suggest button)
 Now "AI가 내 글과 대답을 참고해서 사전에서 바꿔 쓸 표현을 찾아요." (the sentence "대답에 답장은 안 해요." is removed).
+
+## 12/20 (item 3: 아직 남은 말, live, under the rewrite box)
+The red marks only showed on the first draft. Now `coach/remaining.py` runs the same detector (`counts_after`, code only, no model call) on the current rewrite with the [ ] inserts masked by spaces of the same length (so they do not count and positions stay right). Under the box: "아직 남은 말: 진짜 3번, 너무 1번, 개꿀" (habit words and repeats with counts, slang by name, with a count only if used twice or more; text order), or "유행어와 말버릇을 모두 고쳤어요." when nothing is left. The preview under the box (`edit_view(..., marks=)`) underlines those words in red, like the first draft. 973 tests pass.
