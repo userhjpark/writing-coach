@@ -22,6 +22,7 @@ from coach.loanwords import add_loanwords
 from coach.log_view import describe
 from coach.mascot import show_greeting
 from coach.mascot import waiting as coach_waiting
+from coach.privacy import privacy_line
 from coach.sentence_edit import refresh_positions, replace_sentence
 from coach.situation import OVER, order_options, ui_level, ui_text
 from coach.page_counts import count_label, for_page
@@ -183,12 +184,6 @@ if not state.get("started"):  # the start screen: the pencil says 안녕! and on
     st.stop()
 
 st.title("글쓰기 표현 코치")
-if store.enabled:
-    st.caption("쓴 글은 이 컴퓨터의 records/ 폴더에 저장되고, 코치를 위해 AI 모델에 전송됩니다.")
-elif services.model:
-    st.caption("쓴 글은 저장되지 않지만, 코치를 위해 AI 모델에 전송됩니다.")
-else:
-    st.caption("쓴 글은 이 브라우저 세션 안에서만 쓰이고 서버에 저장되지 않습니다. 창을 닫으면 사라집니다.")
 if services.notice:
     st.warning(services.notice)
 
@@ -236,7 +231,9 @@ own = st.text_input("직접 글감 입력 (선택)", key="own_prompt")
 
 draft = st.text_area("하고 싶은 말을 써 보세요", height=200, max_chars=2000, key="draft_input")
 
-if action_button("코치에게 보내기", "send", draft):
+sent = action_button("코치에게 보내기", "send", draft)
+st.caption(privacy_line(bool(services.model), store.enabled, services.hosted))  # directly under the button
+if sent:
     if not draft.strip():
         st.warning("먼저 글을 써 주세요.")
     else:

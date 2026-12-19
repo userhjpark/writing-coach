@@ -23,10 +23,11 @@ class Services:
     notice: str = ""
     memory: MemoryStore = field(default_factory=MemoryStore)  # session only unless saving is on
     rewrites_dir: Path | None = None  # where 이대로 완료하기 saves my finished text; None writes nothing
+    hosted: bool = False  # the public page: no model, no dictionary, nothing saved
 
 
-def _detection_only(notice: str) -> Services:
-    return Services(None, None, RecordStore(RECORDS, enabled=False), DecisionLog(), notice)
+def _detection_only(notice: str, hosted: bool = False) -> Services:
+    return Services(None, None, RecordStore(RECORDS, enabled=False), DecisionLog(), notice, hosted=hosted)
 
 
 def build_services(settings=None) -> Services:
@@ -39,7 +40,7 @@ def build_services(settings=None) -> Services:
                                    + (f" 없는 키: {names}." if names else "")
                                    + " .env나 앱의 Secrets에 넣고 다시 실행해 주세요.")
     if settings.source != "env":
-        return _detection_only("공개 페이지에서는 유행어와 반복 표현 찾기만 돼요.")
+        return _detection_only("공개 페이지에서는 유행어와 반복 표현 찾기만 돼요.", hosted=True)
     save = settings.save_records
     try:
         model = ModelClient(settings.openrouter_api_key, settings.agent_model,
