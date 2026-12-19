@@ -73,9 +73,12 @@ def test_the_start_screen_without_records_shows_the_friendly_sentence(tmp_path):
     assert FRIENDLY in [c.value for c in at.caption]
 
 
-def test_the_greeting_group_is_centered_in_the_window_and_the_waiting_mascot_is_not():
+def test_the_pencil_and_bubble_stay_left_and_only_the_tip_box_is_centered():
     from test_design_feedback import rule
     assert 'class="nc-row nc-start"' in mascot.greeting_html()
     assert "nc-start" not in mascot.mascot_html()
-    css = rule(".nc-row.nc-start")
-    assert "justify-content:center" in css
+    row = rule(".nc-row.nc-start")
+    assert "justify-content:center" not in row  # the pencil and the bubble are not centered
+    assert "flex-direction:column" in row and "align-items:flex-start" in row
+    tips = rule(".nc-row.nc-start .nc-tips")
+    assert "align-self:center" in tips
