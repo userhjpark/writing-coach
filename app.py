@@ -60,7 +60,7 @@ def mark_done(key, current):
 # what to look up in the dictionary; the coach does not reply to it, and it is never put into my text.
 STEP_ONE, STEP_TWO = "1단계 생각 더하기", "2단계 표현 바꾸기"  # not ① ②: those number the phrases below
 OWN_WORDS = "이 말 대신 무엇이 어땠는지 내 말로 풀어 써 보세요."
-SUGGEST_CAPTION = "AI가 내 글과 대답을 읽고 사전에서 바꿔 쓸 표현을 찾아요. 대답에 답장은 안 해요."
+SUGGEST_CAPTION = "AI가 내 글과 대답을 참고해서 사전에서 바꿔 쓸 표현을 찾아요."
 
 st.set_page_config(page_title="글쓰기 표현 코치")
 apply_theme()

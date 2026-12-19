@@ -421,3 +421,6 @@ Measured live in Chrome with the day and the night theme: the tip is the pale-ye
 
 ## 12/20 (last changes, item 1: a slang card without a dictionary suggestion)
 A slang card with no suggestion (e.g. 개꿀, 폼 미쳤다) now has one more line under its question: "이 말 대신 무엇이 어땠는지 내 말로 풀어 써 보세요." Cards with a suggestion do not get it.
+
+## 12/20 (item 2: caption under the suggest button)
+Now "AI가 내 글과 대답을 참고해서 사전에서 바꿔 쓸 표현을 찾아요." (the sentence "대답에 답장은 안 해요." is removed).
